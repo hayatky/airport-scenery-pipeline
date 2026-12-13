@@ -1,0 +1,84 @@
+{
+  "blender": "5.3.1",
+  "baseline_triangles": 1474944,
+  "lods": [
+    {
+      "lod": 0,
+      "triangles": 14624,
+      "glass_triangles": 256,
+      "vertices": 9782,
+      "gltf_vertices": 29373,
+      "materials": 2,
+      "boundary_edges": 0,
+      "reduction_percent": 99.009,
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "degenerate_uv_meshes": 0,
+      "edit_passed": true
+    },
+    {
+      "lod": 1,
+      "triangles": 5452,
+      "glass_triangles": 256,
+      "vertices": 3662,
+      "gltf_vertices": 11013,
+      "materials": 2,
+      "boundary_edges": 0,
+      "reduction_percent": 99.63,
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "degenerate_uv_meshes": 0,
+      "edit_passed": true
+    },
+    {
+      "lod": 2,
+      "triangles": 1752,
+      "glass_triangles": 104,
+      "vertices": 1194,
+      "gltf_vertices": 3609,
+      "materials": 2,
+      "boundary_edges": 0,
+      "reduction_percent": 99.881,
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "degenerate_uv_meshes": 0,
+      "edit_passed": true
+    },
+    {
+      "lod": 3,
+      "triangles": 256,
+      "glass_triangles": 0,
+      "vertices": 184,
+      "gltf_vertices": 573,
+      "materials": 1,
+      "boundary_edges": 0,
+      "reduction_percent": 99.983,
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "degenerate_uv_meshes": 0,
+      "edit_passed": true
+    }
+  ],
+  "edit": {
+    "jamb_width_m": [
+      0.18999862670898438,
+      0.22999954223632812
+    ],
+    "vent_min_x_m": [
+      22.5,
+      22.899999618530273
+    ],
+    "band_rgb": [
+      87,
+      115,
+      139
+    ]
+  },
+  "official_export": false,
+  "sdk_built": false,
+  "verified_in_sim": false
+}

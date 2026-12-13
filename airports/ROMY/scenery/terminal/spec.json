@@ -1,0 +1,1203 @@
+{
+  "reference": "v0.1.0",
+  "design": {
+    "center_world_m": [
+      -148.0,
+      -413.0,
+      0
+    ],
+    "group_world_m": [
+      -148.0,
+      -405.0,
+      0.0
+    ],
+    "slab_world_m": [
+      [
+        -204.0,
+        -433.5,
+        -0.095
+      ],
+      [
+        -92.0,
+        -392.5,
+        0.018
+      ]
+    ],
+    "portal_x_m": [
+      -44,
+      11.5,
+      53
+    ],
+    "entrance_x_m": [
+      -40.25,
+      0,
+      40.25
+    ],
+    "delta_xy_m": [
+      -128.0,
+      -16.5
+    ],
+    "east_north_m": [
+      -66.54788153759448,
+      -110.5786121402249
+    ],
+    "placement": {
+      "approximate": true,
+      "lat": 24.77936506,
+      "lon": 125.29741186,
+      "heading": 308.385443
+    }
+  },
+  "baseline": {
+    "objects": 56,
+    "triangles": 1474944,
+    "bounds_world_m": [
+      [
+        -252.16,
+        -476.138,
+        -0.14967
+      ],
+      [
+        -43.84,
+        -383.64001,
+        23.41
+      ]
+    ]
+  },
+  "included": [
+    {
+      "section": "10",
+      "name": "Doors / curtain walls",
+      "vertices": 8040,
+      "triangles": 12060,
+      "bounds_world_m": [
+        [
+          -207.59,
+          -433.85449,
+          0.0
+        ],
+        [
+          -88.41,
+          -392.23001,
+          11.0
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "Foundation / porches",
+      "vertices": 2008,
+      "triangles": 3012,
+      "bounds_world_m": [
+        [
+          -219.0,
+          -443.0,
+          -0.095
+        ],
+        [
+          -77.0,
+          -392.5,
+          10.48
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "Level 2 / atrium openings",
+      "vertices": 2264,
+      "triangles": 3912,
+      "bounds_world_m": [
+        [
+          -206.0,
+          -433.5,
+          3.923
+        ],
+        [
+          -90.0,
+          -392.5,
+          6.231
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "M I Y A K O • type",
+      "vertices": 1028,
+      "triangles": 1012,
+      "bounds_world_m": [
+        [
+          -152.92038,
+          -383.82001,
+          12.1894
+        ],
+        [
+          -143.12038,
+          -383.64001,
+          12.79868
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "Upper floor and observation terraces",
+      "vertices": 5788,
+      "triangles": 9648,
+      "bounds_world_m": [
+        [
+          -206.685,
+          -433.88,
+          9.36
+        ],
+        [
+          -89.315,
+          -383.875,
+          15.4
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "中央口    Main Entrance • type",
+      "vertices": 3472,
+      "triangles": 3440,
+      "bounds_world_m": [
+        [
+          -149.80304,
+          -433.759,
+          3.02801
+        ],
+        [
+          -146.18304,
+          -433.74301,
+          3.22692
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "出発口    Departures • type",
+      "vertices": 3666,
+      "triangles": 3648,
+      "bounds_world_m": [
+        [
+          -190.05176,
+          -433.759,
+          3.00231
+        ],
+        [
+          -186.43175,
+          -433.74301,
+          3.22542
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "到着口    Arrivals • type",
+      "vertices": 2940,
+      "triangles": 2904,
+      "bounds_world_m": [
+        [
+          -109.55807,
+          -433.759,
+          3.02908
+        ],
+        [
+          -105.93806,
+          -433.74301,
+          3.22992
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "自動ドア • type",
+      "vertices": 1676,
+      "triangles": 1680,
+      "bounds_world_m": [
+        [
+          -190.07425,
+          -433.73199,
+          1.3254
+        ],
+        [
+          -189.49225,
+          -433.716,
+          1.37085
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "自動ドア.001 • type",
+      "vertices": 1676,
+      "triangles": 1680,
+      "bounds_world_m": [
+        [
+          -186.99625,
+          -433.73199,
+          1.3254
+        ],
+        [
+          -186.41425,
+          -433.716,
+          1.37085
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "自動ドア.002 • type",
+      "vertices": 1676,
+      "triangles": 1680,
+      "bounds_world_m": [
+        [
+          -149.82425,
+          -433.73199,
+          1.3254
+        ],
+        [
+          -149.24225,
+          -433.716,
+          1.37085
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "自動ドア.003 • type",
+      "vertices": 1676,
+      "triangles": 1680,
+      "bounds_world_m": [
+        [
+          -146.74625,
+          -433.73199,
+          1.3254
+        ],
+        [
+          -146.16425,
+          -433.716,
+          1.37085
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "自動ドア.004 • type",
+      "vertices": 1676,
+      "triangles": 1680,
+      "bounds_world_m": [
+        [
+          -109.57426,
+          -433.73199,
+          1.3254
+        ],
+        [
+          -108.99226,
+          -433.716,
+          1.37085
+        ]
+      ]
+    },
+    {
+      "section": "10",
+      "name": "自動ドア.005 • type",
+      "vertices": 1676,
+      "triangles": 1680,
+      "bounds_world_m": [
+        [
+          -106.49625,
+          -433.73199,
+          1.3254
+        ],
+        [
+          -105.91425,
+          -433.716,
+          1.37085
+        ]
+      ]
+    },
+    {
+      "section": "11",
+      "name": "Glass ridge",
+      "vertices": 3184,
+      "triangles": 4248,
+      "bounds_world_m": [
+        [
+          -149.88499,
+          -432.845,
+          14.34
+        ],
+        [
+          -146.11501,
+          -394.595,
+          20.25838
+        ]
+      ]
+    },
+    {
+      "section": "11",
+      "name": "Lateral hip -1",
+      "vertices": 98102,
+      "triangles": 172450,
+      "bounds_world_m": [
+        [
+          -210.03799,
+          -444.6149,
+          5.0
+        ],
+        [
+          -149.535,
+          -397.48108,
+          20.33
+        ]
+      ]
+    },
+    {
+      "section": "11",
+      "name": "Lateral hip 1",
+      "vertices": 96416,
+      "triangles": 169484,
+      "bounds_world_m": [
+        [
+          -146.465,
+          -444.6149,
+          5.0
+        ],
+        [
+          -85.962,
+          -397.4866,
+          20.33
+        ]
+      ]
+    },
+    {
+      "section": "11",
+      "name": "Sign and central balcony",
+      "vertices": 1016,
+      "triangles": 1704,
+      "bounds_world_m": [
+        [
+          -165.48932,
+          -440.16031,
+          9.14
+        ],
+        [
+          -130.51068,
+          -423.84,
+          13.551
+        ]
+      ]
+    },
+    {
+      "section": "11",
+      "name": "Twin crown -1",
+      "vertices": 35577,
+      "triangles": 62107,
+      "bounds_world_m": [
+        [
+          -169.03799,
+          -431.99799,
+          10.19
+        ],
+        [
+          -149.67,
+          -395.54254,
+          23.41
+        ]
+      ]
+    },
+    {
+      "section": "11",
+      "name": "Twin crown 1",
+      "vertices": 35449,
+      "triangles": 61915,
+      "bounds_world_m": [
+        [
+          -146.33,
+          -431.99799,
+          10.19
+        ],
+        [
+          -126.962,
+          -395.54254,
+          23.41
+        ]
+      ]
+    },
+    {
+      "section": "11",
+      "name": "宮 古 空 港 • type",
+      "vertices": 2316,
+      "triangles": 2300,
+      "bounds_world_m": [
+        [
+          -154.93443,
+          -436.63998,
+          12.34967
+        ],
+        [
+          -140.93443,
+          -436.28,
+          13.87528
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Covered walk -1",
+      "vertices": 65838,
+      "triangles": 116736,
+      "bounds_world_m": [
+        [
+          -252.16,
+          -476.138,
+          0.0
+        ],
+        [
+          -147.84,
+          -442.98999,
+          6.74964
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Covered walk 1",
+      "vertices": 65838,
+      "triangles": 116736,
+      "bounds_world_m": [
+        [
+          -148.16,
+          -476.138,
+          0.0
+        ],
+        [
+          -43.84,
+          -442.98999,
+          6.74964
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 01",
+      "vertices": 22480,
+      "triangles": 38920,
+      "bounds_world_m": [
+        [
+          -219.10042,
+          -444.69901,
+          0.0
+        ],
+        [
+          -208.29199,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 02",
+      "vertices": 22480,
+      "triangles": 38920,
+      "bounds_world_m": [
+        [
+          -209.80042,
+          -444.69901,
+          0.0
+        ],
+        [
+          -198.992,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 03",
+      "vertices": 22480,
+      "triangles": 38920,
+      "bounds_world_m": [
+        [
+          -200.50043,
+          -444.69901,
+          0.0
+        ],
+        [
+          -189.692,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 04",
+      "vertices": 22432,
+      "triangles": 38848,
+      "bounds_world_m": [
+        [
+          -192.465,
+          -444.69901,
+          0.11
+        ],
+        [
+          -180.392,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 05",
+      "vertices": 22480,
+      "triangles": 38920,
+      "bounds_world_m": [
+        [
+          -181.90042,
+          -444.69901,
+          0.0
+        ],
+        [
+          -171.092,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 06",
+      "vertices": 22480,
+      "triangles": 38920,
+      "bounds_world_m": [
+        [
+          -172.60042,
+          -444.69901,
+          0.0
+        ],
+        [
+          -161.79201,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 07",
+      "vertices": 22480,
+      "triangles": 38920,
+      "bounds_world_m": [
+        [
+          -163.30042,
+          -444.69901,
+          0.0
+        ],
+        [
+          -152.492,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 08",
+      "vertices": 24000,
+      "triangles": 41736,
+      "bounds_world_m": [
+        [
+          -154.00041,
+          -444.82501,
+          0.0
+        ],
+        [
+          -142.7579,
+          -433.34,
+          14.36
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 09",
+      "vertices": 22480,
+      "triangles": 38920,
+      "bounds_world_m": [
+        [
+          -144.70042,
+          -444.69901,
+          0.0
+        ],
+        [
+          -133.892,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 10",
+      "vertices": 22480,
+      "triangles": 38920,
+      "bounds_world_m": [
+        [
+          -135.40042,
+          -444.69901,
+          0.0
+        ],
+        [
+          -124.592,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 11",
+      "vertices": 22480,
+      "triangles": 38920,
+      "bounds_world_m": [
+        [
+          -126.10042,
+          -444.69901,
+          0.0
+        ],
+        [
+          -115.292,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 12",
+      "vertices": 22480,
+      "triangles": 38920,
+      "bounds_world_m": [
+        [
+          -116.80042,
+          -444.69901,
+          0.0
+        ],
+        [
+          -105.992,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 13",
+      "vertices": 22432,
+      "triangles": 38848,
+      "bounds_world_m": [
+        [
+          -108.765,
+          -444.69901,
+          0.11
+        ],
+        [
+          -96.692,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 14",
+      "vertices": 22480,
+      "triangles": 38920,
+      "bounds_world_m": [
+        [
+          -98.20042,
+          -444.69901,
+          0.0
+        ],
+        [
+          -87.392,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "12",
+      "name": "Gable bay 15",
+      "vertices": 22496,
+      "triangles": 38944,
+      "bounds_world_m": [
+        [
+          -88.90042,
+          -444.69901,
+          0.0
+        ],
+        [
+          -77.95,
+          -433.44,
+          7.95
+        ]
+      ]
+    },
+    {
+      "section": "13",
+      "name": "Elevated corridor -1",
+      "vertices": 24000,
+      "triangles": 42172,
+      "bounds_world_m": [
+        [
+          -204.17758,
+          -392.89801,
+          0.0
+        ],
+        [
+          -147.96049,
+          -385.10199,
+          11.26964
+        ]
+      ]
+    },
+    {
+      "section": "13",
+      "name": "Elevated corridor 1",
+      "vertices": 27720,
+      "triangles": 48768,
+      "bounds_world_m": [
+        [
+          -196.62,
+          -397.83499,
+          0.0
+        ],
+        [
+          -91.82243,
+          -383.75662,
+          12.41238
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "01 • type",
+      "vertices": 408,
+      "triangles": 404,
+      "bounds_world_m": [
+        [
+          -158.14799,
+          -392.298,
+          3.78688
+        ],
+        [
+          -157.778,
+          -392.28201,
+          3.89469
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "02 • type",
+      "vertices": 576,
+      "triangles": 572,
+      "bounds_world_m": [
+        [
+          -166.18263,
+          -392.298,
+          3.78688
+        ],
+        [
+          -165.81264,
+          -392.28201,
+          3.89469
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "03 • type",
+      "vertices": 652,
+      "triangles": 648,
+      "bounds_world_m": [
+        [
+          -174.18291,
+          -392.298,
+          3.78661
+        ],
+        [
+          -173.81291,
+          -392.28201,
+          3.89495
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "04 • type",
+      "vertices": 504,
+      "triangles": 504,
+      "bounds_world_m": [
+        [
+          -182.18718,
+          -392.298,
+          3.78688
+        ],
+        [
+          -181.81717,
+          -392.28201,
+          3.89469
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "05 • type",
+      "vertices": 604,
+      "triangles": 600,
+      "bounds_world_m": [
+        [
+          -190.18207,
+          -392.298,
+          3.78661
+        ],
+        [
+          -189.81206,
+          -392.28201,
+          3.89469
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "06 • type",
+      "vertices": 580,
+      "triangles": 580,
+      "bounds_world_m": [
+        [
+          -198.18375,
+          -392.298,
+          3.78661
+        ],
+        [
+          -197.81375,
+          -392.28201,
+          3.89469
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "07 • type",
+      "vertices": 420,
+      "triangles": 416,
+      "bounds_world_m": [
+        [
+          -138.18192,
+          -392.298,
+          3.78688
+        ],
+        [
+          -137.81192,
+          -392.28201,
+          3.89469
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "08 • type",
+      "vertices": 624,
+      "triangles": 628,
+      "bounds_world_m": [
+        [
+          -130.18472,
+          -392.298,
+          3.78674
+        ],
+        [
+          -129.81473,
+          -392.28201,
+          3.89482
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "09 • type",
+      "vertices": 596,
+      "triangles": 596,
+      "bounds_world_m": [
+        [
+          -122.18263,
+          -392.298,
+          3.78688
+        ],
+        [
+          -121.81263,
+          -392.28201,
+          3.89508
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "10 • type",
+      "vertices": 408,
+      "triangles": 404,
+      "bounds_world_m": [
+        [
+          -114.20215,
+          -392.298,
+          3.78688
+        ],
+        [
+          -113.83215,
+          -392.28201,
+          3.89469
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "11 • type",
+      "vertices": 240,
+      "triangles": 232,
+      "bounds_world_m": [
+        [
+          -106.16477,
+          -392.298,
+          3.78896
+        ],
+        [
+          -105.79477,
+          -392.28201,
+          3.89339
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "12 • type",
+      "vertices": 408,
+      "triangles": 400,
+      "bounds_world_m": [
+        [
+          -98.19979,
+          -392.298,
+          3.78818
+        ],
+        [
+          -97.8298,
+          -392.28201,
+          3.89469
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "Central balcony • transfer piers and glazing",
+      "vertices": 816,
+      "triangles": 1288,
+      "bounds_world_m": [
+        [
+          -159.0645,
+          -439.46674,
+          5.11
+        ],
+        [
+          -136.9355,
+          -430.57999,
+          14.668
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "Open exterior stair / western end",
+      "vertices": 1206,
+      "triangles": 1904,
+      "bounds_world_m": [
+        [
+          -215.179,
+          -411.30499,
+          -0.14967
+        ],
+        [
+          -211.355,
+          -393.465,
+          9.15
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "Pier soffits and gallery skirting",
+      "vertices": 8312,
+      "triangles": 14004,
+      "bounds_world_m": [
+        [
+          -204.41501,
+          -392.54001,
+          0.01
+        ],
+        [
+          -91.585,
+          -385.45499,
+          9.14
+        ]
+      ]
+    },
+    {
+      "section": "14",
+      "name": "Porte cochère • eaves and rainwater goods",
+      "vertices": 10392,
+      "triangles": 16932,
+      "bounds_world_m": [
+        [
+          -218.17999,
+          -444.9585,
+          0.116
+        ],
+        [
+          -77.818,
+          -433.70001,
+          7.48178
+        ]
+      ]
+    }
+  ],
+  "interior_reference": {
+    "objects": 6,
+    "triangles": 277634,
+    "bounds_world_m": [
+      [
+        -204.40649,
+        -433.51501,
+        -0.36766
+      ],
+      [
+        -91.5935,
+        -392.5,
+        11.486
+      ]
+    ]
+  },
+  "interior_objects": [
+    {
+      "section": "20",
+      "name": "Acoustic ceiling & integrated light",
+      "vertices": 62016,
+      "triangles": 111424,
+      "bounds_world_m": [
+        [
+          -203.99649,
+          -433.40649,
+          4.253
+        ],
+        [
+          -92.0035,
+          -392.59351,
+          4.63
+        ]
+      ]
+    },
+    {
+      "section": "20",
+      "name": "Central stairs",
+      "vertices": 6608,
+      "triangles": 10288,
+      "bounds_world_m": [
+        [
+          -161.27499,
+          -426.88,
+          -0.36766
+        ],
+        [
+          -134.07001,
+          -416.04999,
+          10.05
+        ]
+      ]
+    },
+    {
+      "section": "20",
+      "name": "Porcelain and tactile guides",
+      "vertices": 1704,
+      "triangles": 2556,
+      "bounds_world_m": [
+        [
+          -204.004,
+          -433.51501,
+          0.02
+        ],
+        [
+          -91.996,
+          -392.5,
+          0.055
+        ]
+      ]
+    },
+    {
+      "section": "21",
+      "name": "Airline desks",
+      "vertices": 27608,
+      "triangles": 53244,
+      "bounds_world_m": [
+        [
+          -202.0,
+          -420.51401,
+          0.04
+        ],
+        [
+          -156.0,
+          -416.065,
+          4.3
+        ]
+      ]
+    },
+    {
+      "section": "23",
+      "name": "Atrium flight board",
+      "vertices": 352,
+      "triangles": 560,
+      "bounds_world_m": [
+        [
+          -154.63499,
+          -412.63,
+          7.11
+        ],
+        [
+          -141.36501,
+          -408.76999,
+          9.89
+        ]
+      ]
+    },
+    {
+      "section": "23",
+      "name": "Clerestory / suspended panels",
+      "vertices": 57510,
+      "triangles": 99562,
+      "bounds_world_m": [
+        [
+          -204.40649,
+          -433.43649,
+          4.025
+        ],
+        [
+          -91.5935,
+          -393.5,
+          11.486
+        ]
+      ]
+    }
+  ]
+}

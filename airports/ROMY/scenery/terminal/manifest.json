@@ -1,0 +1,24 @@
+{
+  "asset": "ROMY_Terminal",
+  "prefix": "T_ROMY_Terminal_Opaque",
+  "package": "romy-terminal",
+  "guid": "9981AB89-81F9-4401-B71F-54441EEA7250",
+  "min_size": [
+    35,
+    18,
+    6,
+    0
+  ],
+  "placement": {
+    "approximate": true,
+    "lat": 24.77936506,
+    "lon": 125.29741186,
+    "heading": 308.385443,
+    "exclusion": {
+      "latitudeMinimum": 24.77927506,
+      "latitudeMaximum": 24.77945506,
+      "longitudeMinimum": 125.29731286,
+      "longitudeMaximum": 125.29751086
+    }
+  }
+}

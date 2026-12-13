@@ -1,0 +1,93 @@
+{
+  "total_collections": 52,
+  "total_triangles": 38207256,
+  "layers": {
+    "custom_assets": {
+      "count": 28,
+      "triangles": 4750997,
+      "percent": 12.435,
+      "collections": {
+        "10": "terminal",
+        "11": "terminal",
+        "12": "terminal",
+        "13": "terminal",
+        "14": "terminal",
+        "20": "terminal",
+        "21": "terminal",
+        "22": "terminal",
+        "23": "terminal",
+        "24": "terminal",
+        "25": "terminal",
+        "26": "terminal",
+        "27": "terminal",
+        "28": "terminal",
+        "29": "terminal",
+        "30": "terminal",
+        "31": "terminal",
+        "33": "jetway",
+        "35": "jetway",
+        "36": "jetway",
+        "50": "tower",
+        "54": "tower",
+        "51": "cargo",
+        "52": "maintenance",
+        "53": "maintenance",
+        "55": "rescue",
+        "62": "monument",
+        "75": "arcade"
+      }
+    },
+    "simulator_airport": {
+      "count": 8,
+      "triangles": 659967,
+      "percent": 1.727,
+      "collections": {
+        "38": "airfield",
+        "39": "airfield",
+        "40": "airfield",
+        "41": "airfield",
+        "42": "airfield",
+        "43": "airfield",
+        "44": "airfield",
+        "90": "environment"
+      }
+    },
+    "library_instancing": {
+      "count": 16,
+      "triangles": 32796292,
+      "percent": 85.838,
+      "collections": {
+        "32": "gse",
+        "34": "gse",
+        "37": "gse",
+        "60": "garden",
+        "61": "garden",
+        "63": "garden",
+        "70": "roads_parking",
+        "71": "roads_parking",
+        "72": "roads_parking",
+        "73": "roads_parking",
+        "74": "roads_parking",
+        "76": "roads_parking",
+        "80": "landscape",
+        "81": "landscape",
+        "82": "landscape",
+        "83": "landscape"
+      }
+    }
+  },
+  "shared": {
+    "50": [
+      "tower",
+      "annex"
+    ]
+  },
+  "reference_only": {
+    "90": {
+      "source": "ROMY.blend",
+      "label": "Views & daylight",
+      "triangles": 0,
+      "export": false
+    }
+  }
+}

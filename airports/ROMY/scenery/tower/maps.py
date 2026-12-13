@@ -15,6 +15,13 @@ def mask_msfs_emission(path):
     emission.paste(0, CELLS["door"])
     x, y, r, b = CELLS["red"]
     emission.paste(0, ((x + r) // 2, y, r, (y + b) // 2))
+    # Boost only the packed MSFS map. Preserve black pixels and the shared LIT source.
+    for key in ("lamp", "screen"):
+        region = CELLS[key]
+        emission.paste(
+            emission.crop(region).point(lambda value: min(255, round(value * 1.4))),
+            region,
+        )
     emission.save(path)
 
 

@@ -5,7 +5,9 @@ description = "Reference-to-simulator airport scenery workflow, quality gates, a
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "GPL-3.0-or-later" }
-dependencies = []
+dependencies = [
+    "pillow>=13.0.0",
+]
 
 [dependency-groups]
 dev = [

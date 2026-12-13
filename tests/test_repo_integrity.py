@@ -111,6 +111,7 @@ def test_markdown_local_links_resolve() -> None:
         *sorted(SKILLS_DIR.glob("*/SKILL.md")),
         ROOT / "airports/ROMY/README.md",
         ROOT / "airports/ROMY/AGENTS.md",
+        *sorted((ROOT / "airports/ROMY/scenery").glob("*/*.md")),
     ]
     link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
     broken: list[str] = []

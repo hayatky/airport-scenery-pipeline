@@ -1,0 +1,19 @@
+{
+  "asset": "ROMY_Smoke",
+  "prefix": "T_ROMY_Smoke_Opaque",
+  "package": "romy-smoke-test",
+  "guid": "76F57AF0-91F5-4EED-AE95-B262115A34B2",
+  "min_size": [30, 15, 5, 0],
+  "placement": {
+    "approximate": true,
+    "lat": 24.7804173,
+    "lon": 125.2990649,
+    "heading": 308.305833,
+    "exclusion": {
+      "latitudeMinimum": 24.780345,
+      "latitudeMaximum": 24.780490,
+      "longitudeMinimum": 125.298985,
+      "longitudeMaximum": 125.299145
+    }
+  }
+}

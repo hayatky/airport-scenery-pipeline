@@ -30,7 +30,7 @@ jobs:
         run: uv run ruff format --check .
 
       - name: Syntax check all Python scripts (including legacy ROMY)
-        run: python3 -m compileall -q tools tests airports/ROMY/src airports/ROMY/movie
+        run: python3 -m compileall -q tools targets tests airports/ROMY/src airports/ROMY/movie
 
       - name: Run unit and repository integrity tests
         run: uv run pytest

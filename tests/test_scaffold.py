@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+import json
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from uuid import UUID
+
+from targets.msfs2024.scaffold import project_xml
+from targets.xplane12.scaffold import scaffold
+
+SCENERY = Path("airports/ROMY/scenery")
+CONFIG = json.loads((SCENERY / "smoke_test/manifest.json").read_text(encoding="utf-8"))
+
+
+def test_project_and_persistent_guid(tmp_path):
+    project_xml(tmp_path, CONFIG)
+    first = {p: p.read_bytes() for p in tmp_path.rglob("*.xml")}
+    assert len(first) == 4
+    project_xml(tmp_path, CONFIG)
+    assert all(p.read_bytes() == data for p, data in first.items())
+    package = ET.parse(tmp_path / "Project.xml").findtext("Packages/Package")
+    definition = ET.parse(tmp_path / package.replace("\\", "/"))
+    assert [
+        g.findtext("Type") for g in definition.findall("AssetGroups/AssetGroup")
+    ] == ["ModelLib", "BGL"]
+    sources = tmp_path / "PackageSources"
+    model = ET.parse(sources / "modelLib/ROMY_Smoke/ROMY_Smoke.xml").getroot()
+    scene = ET.parse(sources / "scene/placement.xml")
+    guid = UUID(model.attrib["guid"])
+    assert (
+        guid
+        == UUID(CONFIG["guid"])
+        == UUID(scene.find("SceneryObject/LibraryObject").attrib["name"])
+    )
+    assert guid == UUID("76F57AF0-91F5-4EED-AE95-B262115A34B2")
+    assert scene.find("ExclusionRectangle").attrib["excludeLibraryObjects"] == "TRUE"
+    assert [
+        (lod.get("ModelFile"), int(lod.get("minSize")))
+        for lod in model.findall("LODS/LOD")
+    ] == [(f"ROMY_Smoke_LOD{i}.gltf", v) for i, v in enumerate([30, 15, 5, 0])]
+
+
+def test_xplane_settings_follow_pack(tmp_path):
+    packed = tmp_path / "packed/xplane12"
+    packed.mkdir(parents=True)
+    prefix = CONFIG["prefix"]
+    (packed.parent / f"{prefix}.json").write_text('{"f0":0.06}', encoding="utf-8")
+    for suffix in ("", "_NML", "_LIT"):
+        (packed / f"{prefix}{suffix}.png").touch()
+    scaffold(tmp_path, CONFIG)
+    root = tmp_path / "xplane12"
+    settings = json.loads((root / "placement.json").read_text(encoding="utf-8"))
+    assert not settings["blend_glass"] and settings["normal_metalness"]
+    assert settings["f0"] == 0.06
+    assert len(list((root / "Custom Scenery/ROMY_Smoke/objects").glob("*.png"))) == 3
+
+
+def test_reference_partition():
+    spec = json.loads((SCENERY / "tower/spec.json").read_text(encoding="utf-8"))
+    included = spec["included"]
+    excluded = spec["excluded"]
+    assert {o["name"] for o in included} & {o["name"] for o in excluded} == {
+        "Operations gallery / seams"
+    }
+    assert (
+        sum(o.get("triangles", 0) for o in included + excluded)
+        == spec["all_triangles"]
+        == 78828
+    )
+    for field in ("vertices", "triangles"):
+        assert sum(o[field] for o in included) == spec["baseline"][field]

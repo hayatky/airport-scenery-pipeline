@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Prepare the Custom Scenery tree for OBJ8 and WED."""
+
+import argparse
+import json
+import shutil
+from pathlib import Path
+
+CHECKLIST = """# X-Plane 12 実機未検証
+
+- [ ] XPlane2Blender でシーナリー用 OBJ8 を objects/ に出力する。BLEND_GLASS は使用しない。
+- [ ] 通常アルファで不透明部、ガラスの順に描画する。ガラス越しの卓と背景を確認する。
+- [ ] TEXTURE / TEXTURE_NORMAL / TEXTURE_LIT、NORMAL_METALNESS、GLOBAL_specular 1.0 を確認する。
+- [ ] ATTR_LOD と TRIS を確認する。距離の初期値は 0–500、500–2000、2000–8000 m。
+- [ ] WED で滑走路両端と塔中心を照合し、Objects / Facades の除外範囲と配置を調整する。
+- [ ] X-Plane 12 向け Validate 後に Export Scenery Pack を実行する。
+- [ ] 接地、重複、昼夜の反射・発光、法線の向き、LOD、フレーム時間、VRAM、ツールのバージョンを記録する。
+"""
+
+
+def scaffold(work, config):
+    root = work / "xplane12"
+    package = root / "Custom Scenery" / config["asset"]
+    objects = package / "objects"
+    objects.mkdir(parents=True, exist_ok=True)
+    (package / "Earth nav data").mkdir(exist_ok=True)
+    prefix = config["prefix"]
+    meta = json.loads((work / f"packed/{prefix}.json").read_text(encoding="utf-8"))
+    for suffix in ("", "_NML", "_LIT"):
+        shutil.copy(work / f"packed/xplane12/{prefix}{suffix}.png", objects)
+    placement = dict(
+        config["placement"],
+        obj=f"objects/{config['asset']}.obj",
+        normal_metalness=True,
+        f0=meta["f0"],
+        blend_glass=False,
+        verified_in_sim=False,
+    )
+    (root / "placement.json").write_text(
+        json.dumps(placement, indent=2) + "\n", encoding="utf-8"
+    )
+    (root / "CHECKLIST.md").write_text(CHECKLIST, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("work", type=Path)
+    parser.add_argument("manifest", type=Path)
+    args = parser.parse_args()
+    scaffold(args.work, json.loads(args.manifest.read_text(encoding="utf-8")))

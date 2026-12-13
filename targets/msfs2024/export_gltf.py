@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Export a prepared four-LOD smoke model with the Asobo glTF extension."""
+
+import json
+import sys
+from pathlib import Path
+
+import bpy
+from io_scene_gltf2_msfs_2024.io.exp.msfs_export import Export
+from io_scene_gltf2_msfs_2024.io.exp.textureLib.msfs_texturelib import (
+    export_texturelib_with_gltf,
+)
+
+work = Path(bpy.data.filepath).parent
+config = json.loads(
+    Path(sys.argv[sys.argv.index("--") + 1]).read_text(encoding="utf-8")
+)
+asset = config["asset"]
+prefix = config["prefix"]
+packed = work / "packed"
+meta = json.loads((packed / f"{prefix}.json").read_text())
+if not meta["flip_normal_y"] or meta["msfs_normal_y"] != "-Y":
+    raise ValueError("Pack DirectX normals before exporting")
+settings = bpy.context.scene.msfs_multi_exporter_settings_presets[0]
+settings.enable_msfs_extension = True
+Export.msfs_export_settings = settings
+images = {
+    key: bpy.data.images.load(str(packed / f"msfs2024/{prefix}_{key}.png"))
+    for key in ("ALBD", "COMP", "NORM", "EMIS")
+}
+for mat in list(bpy.data.materials):
+    glass = mat.name.endswith("_Glass")
+    mat.msfs_material_type = "msfs_glass" if glass else "msfs_standard"
+    mat.msfs_alpha_mode = "BLEND" if glass else "OPAQUE"
+    mat.msfs_base_color_texture = images["ALBD"]
+    mat.msfs_occlusion_metallic_roughness_texture = images["COMP"]
+    mat.msfs_normal_texture = images["NORM"]
+    mat.msfs_emissive_texture = images["EMIS"]
+    mat.msfs_emissive_factor = (1, 1, 1)
+    mat.msfs_emissive_scale = 1
+    mat.msfs_metallic_factor = mat.msfs_roughness_factor = 1
+out = work / "official" / asset
+out.mkdir(parents=True, exist_ok=True)
+paths = []
+for i in range(4):
+    name = f"{i + 1}0_LOD{i}"
+    col = bpy.data.collections.get(name) or bpy.data.collections[name + ".000"]
+    col.hide_viewport = col.hide_render = False
+    bpy.context.view_layer.update()
+    bpy.ops.object.select_all(action="DESELECT")
+    for mesh in col.objects:
+        mesh.select_set(True)
+    path = out / f"{asset}_LOD{i}.gltf"
+    result = bpy.ops.export_scene.gltf(
+        filepath=str(path),
+        export_format="GLTF_SEPARATE",
+        export_texture_dir="../texture",
+        use_selection=True,
+        export_tangents=True,
+        export_animations=False,
+    )
+    if result != {"FINISHED"}:
+        raise RuntimeError(result)
+    print(json.loads(path.read_text(encoding="utf-8"))["asset"])
+    paths.append(str(path))
+
+export_texturelib_with_gltf(paths)

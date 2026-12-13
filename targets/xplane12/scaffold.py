@@ -11,7 +11,7 @@ CHECKLIST = """# X-Plane 12 実機未検証
 - [ ] XPlane2Blender でシーナリー用 OBJ8 を objects/ に出力する。BLEND_GLASS は使用しない。
 - [ ] 通常アルファで不透明部、ガラスの順に描画する。ガラス越しの卓と背景を確認する。
 - [ ] TEXTURE / TEXTURE_NORMAL / TEXTURE_LIT、NORMAL_METALNESS、GLOBAL_specular 1.0 を確認する。
-- [ ] ATTR_LOD と TRIS を確認する。距離の初期値は 0–500、500–2000、2000–8000 m。
+- [ ] ATTR_LOD と TRIS を確認する。距離の初期値は 0–500、500–2000、2000–8000、8000–16000 m。
 - [ ] WED で滑走路両端と塔中心を照合し、Objects / Facades の除外範囲と配置を調整する。
 - [ ] X-Plane 12 向け Validate 後に Export Scenery Pack を実行する。
 - [ ] 接地、重複、昼夜の反射・発光、法線の向き、LOD、フレーム時間、VRAM、ツールのバージョンを記録する。

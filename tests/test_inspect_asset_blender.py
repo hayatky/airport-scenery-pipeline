@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import struct
 import subprocess
@@ -20,7 +21,16 @@ def _find_blender() -> str | None:
     mac_app = Path("/Applications/Blender.app/Contents/MacOS/Blender")
     if mac_app.is_file():
         return str(mac_app)
-    return shutil.which("blender")
+    if executable := shutil.which("blender"):
+        return executable
+    if os.name == "nt" and "PROGRAMFILES" in os.environ:
+        lts = (
+            Path(os.environ["PROGRAMFILES"])
+            / "Blender Foundation/Blender 4.5/blender.exe"
+        )
+        if lts.is_file():
+            return str(lts)
+    return None
 
 
 BLENDER_BIN = _find_blender()

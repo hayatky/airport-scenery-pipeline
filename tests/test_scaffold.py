@@ -17,11 +17,17 @@ def test_project_and_persistent_guid(tmp_path):
     assert len(first) == 4
     project_xml(tmp_path, CONFIG)
     assert all(p.read_bytes() == data for p, data in first.items())
-    package = ET.parse(tmp_path / "Project.xml").findtext("Packages/Package")
+    project = ET.parse(tmp_path / "Project.xml").getroot()
+    assert project.get("FolderName") == "Packages"
+    assert project.get("MetadataFolderName") == "PackagesMetadata"
+    package = project.findtext("Packages/Package")
     definition = ET.parse(tmp_path / package.replace("\\", "/"))
-    assert [
-        g.findtext("Type") for g in definition.findall("AssetGroups/AssetGroup")
-    ] == ["ModelLib", "BGL"]
+    assert definition.findtext("PackageOrderHint") == "CUSTOM_LOCAL_SCENERY"
+    types = definition.findall("AssetGroups/AssetGroup/Type")
+    assert [(t.text, t.get("Version")) for t in types] == [
+        ("ModelLib", "1"),
+        ("BGL", "0"),
+    ]
     sources = tmp_path / "PackageSources"
     model = ET.parse(sources / "modelLib/ROMY_Smoke/ROMY_Smoke.xml").getroot()
     scene = ET.parse(sources / "scene/placement.xml")

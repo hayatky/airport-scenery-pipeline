@@ -17,6 +17,8 @@ LIGHT = (820, 740, 1004, 1000)
 
 def material(folder, prefix, glass):
     mat = bpy.data.materials.new("M_ROMY_Smoke_" + ("Glass" if glass else "Opaque"))
+    if mat.node_tree is None:  # Blender 4.x
+        mat.use_nodes = True
     tree = mat.node_tree
     shader = tree.nodes.get("Principled BSDF")
     for i, (role, slot) in enumerate(

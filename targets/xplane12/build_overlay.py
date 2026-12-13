@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Compile a single-tile smoke overlay, then decode and check it with DSFTool."""
+"""Compile a single-tile overlay, then decode and check it with DSFTool."""
 
 import argparse
 import json
@@ -24,12 +24,14 @@ def build(root, tool):
             "latitudeMaximum",
         )
     )
-    if not (
-        lon <= west < p["lon"] < east <= lon + 1
-        and lat <= south < p["lat"] < north <= lat + 1
-    ):
-        raise ValueError("Expected a single-tile exclusion around the object")
+    # The default object's anchor can lie outside the replacement footprint.
+    if not (lon <= west < east <= lon + 1 and lat <= south < north <= lat + 1):
+        raise ValueError("Expected an exclusion in the object's tile")
     box = f"{west}/{south}/{east}/{north}"
+    exclusions = [f"PROPERTY sim/exclude_obj {box}"]
+    if e.get("exclude_fac", True):
+        exclusions.append(f"PROPERTY sim/exclude_fac {box}")
+    properties = "\n".join(exclusions)
     folder = package / "Earth nav data" / f"{lat // 10 * 10:+03d}{lon // 10 * 10:+04d}"
     folder.mkdir(parents=True, exist_ok=True)
     dsf = folder / f"{lat:+03d}{lon:+04d}.dsf"
@@ -47,8 +49,7 @@ PROPERTY sim/east {lon + 1}
 PROPERTY sim/south {lat}
 PROPERTY sim/north {lat + 1}
 PROPERTY sim/require_object 1/0
-PROPERTY sim/exclude_obj {box}
-PROPERTY sim/exclude_fac {box}
+{properties}
 OBJECT_DEF {p["obj"]}
 OBJECT 0 {p["lon"]} {p["lat"]} {p["heading"]}
 """,
@@ -57,6 +58,9 @@ OBJECT 0 {p["lon"]} {p["lat"]} {p["heading"]}
     subprocess.run([tool, "--text2dsf", source, dsf], check=True)
     subprocess.run([tool, "--dsf2text", dsf, result], check=True)
     lines = result.read_text(encoding="utf-8").splitlines()
+    decoded = [line for line in lines if line.startswith("PROPERTY sim/exclude_")]
+    if sorted(decoded) != sorted(exclusions):
+        raise ValueError(decoded)
     for line in source.read_text().splitlines():
         if line.startswith(("PROPERTY ", "OBJECT_DEF ")) and line not in lines:
             raise ValueError(line)

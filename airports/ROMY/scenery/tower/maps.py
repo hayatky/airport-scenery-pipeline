@@ -4,6 +4,28 @@
 from random import Random
 
 SIZE = 2048
+
+
+def mask_msfs_emission(path):
+    """Keep the handle dark and reserve the upper right of red for the wind vane."""
+    from PIL import Image
+
+    with Image.open(path) as image:
+        emission = image.copy()
+    emission.paste(0, CELLS["door"])
+    x, y, r, b = CELLS["red"]
+    emission.paste(0, ((x + r) // 2, y, r, (y + b) // 2))
+    emission.save(path)
+
+
+def separate_unlit_red(mesh):
+    x, y, r, b = CELLS["red"]
+    for loop in mesh.uv_layers.active.data:
+        u, v = loop.uv
+        if x < u * SIZE < r and y < (1 - v) * SIZE < b:
+            loop.uv = ((u + r / SIZE) / 2, (v + 1 - y / SIZE) / 2)
+
+
 CELLS = {
     "wall": (0, 0, 1024, 448),
     "band": (0, 448, 1024, 544),

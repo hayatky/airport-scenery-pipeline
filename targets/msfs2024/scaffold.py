@@ -6,7 +6,15 @@ import json
 import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from uuid import UUID
+from uuid import UUID, uuid5
+
+# SDK Scenery XML Properties, Polygon/Attribute. No flattening or road exclusions.
+BUILDING_EXCLUSIONS = {
+    "ExcludeDetectedBuildings": "{5C1A2387-1F07-47DF-A569-962CF6258E55}",
+    "ExcludeOSMBuildings": "{F3C2635D-9F2F-458F-8663-90B3837BED09}",
+    "ExcludeMSBuildings": "{F78A3074-8AD5-4B8B-92C4-C1C948BB7AA5}",
+    "ExcludeTIN": "{18B58CBF-AE02-4A19-8AA9-3809E8E73400}",
+}
 
 
 def write_xml(path, root):
@@ -63,10 +71,40 @@ def project_xml(root, config):
         scene,
         "ExclusionRectangle",
         excludeLibraryObjects="TRUE",
-        **{k: str(v) for k, v in p["exclusion"].items()},
+        **{
+            k: str(v).upper() if isinstance(v, bool) else str(v)
+            for k, v in p["exclusion"].items()
+        },
     )
+    if vertices := p.get("msfs_building_exclusion"):
+        polygon = ET.SubElement(scene, "Polygon", version="1.0.0", altitude="0")
+        ET.SubElement(
+            polygon,
+            "Attribute",
+            name="UniqueGUID",
+            guid="{359C73E8-06BE-4FB2-ABCB-EC942F7761D0}",
+            type="GUID",
+            value="{"
+            + str(uuid5(UUID(config["guid"]), "building-exclusion")).upper()
+            + "}",
+        )
+        for name, attr_guid in BUILDING_EXCLUSIONS.items():
+            ET.SubElement(
+                polygon, "Attribute", name=name, guid=attr_guid, type="UINT8", value="1"
+            )
+        for lat, lon in vertices:
+            ET.SubElement(polygon, "Vertex", lat=str(lat), lon=str(lon))
+    parent = scene
+    if airport := p.get("msfs_control_tower_airport"):
+        # A procedural Tower belongs to the airport. Supply its replacement
+        # as a child, since an empty Tower can generate another stock model.
+        apt = ET.SubElement(scene, "Airport", **{k: str(v) for k, v in airport.items()})
+        ET.SubElement(apt, "DeleteAirport", deleteAllControlTowers="TRUE")
+        parent = ET.SubElement(
+            apt, "Tower", lat=str(p["lat"]), lon=str(p["lon"]), alt=airport["alt"]
+        )
     obj = ET.SubElement(
-        scene,
+        parent,
         "SceneryObject",
         lat=str(p["lat"]),
         lon=str(p["lon"]),

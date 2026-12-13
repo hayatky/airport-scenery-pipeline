@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Export a prepared four-LOD smoke model with the Asobo glTF extension."""
+"""Export a prepared four-LOD model with the Asobo glTF extension."""
 
 import json
 import sys
@@ -24,6 +24,11 @@ if not meta["flip_normal_y"] or meta["msfs_normal_y"] != "-Y":
 settings = bpy.context.scene.msfs_multi_exporter_settings_presets[0]
 settings.enable_msfs_extension = True
 Export.msfs_export_settings = settings
+if unlit := config.get("msfs_unlit_red_object"):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from airports.ROMY.scenery.tower.maps import separate_unlit_red
+
+    separate_unlit_red(bpy.data.objects[unlit].data)
 images = {
     key: bpy.data.images.load(str(packed / f"msfs2024/{prefix}_{key}.png"))
     for key in ("ALBD", "COMP", "NORM", "EMIS")
@@ -37,7 +42,9 @@ for mat in list(bpy.data.materials):
     mat.msfs_normal_texture = images["NORM"]
     mat.msfs_emissive_texture = images["EMIS"]
     mat.msfs_emissive_factor = (1, 1, 1)
-    mat.msfs_emissive_scale = 1
+    night_scale = None if glass else config.get("msfs_night_emissive_scale")
+    mat.msfs_day_night_cycle = night_scale is not None
+    mat.msfs_emissive_scale = night_scale if night_scale is not None else 1
     mat.msfs_metallic_factor = mat.msfs_roughness_factor = 1
 out = work / "official" / asset
 out.mkdir(parents=True, exist_ok=True)

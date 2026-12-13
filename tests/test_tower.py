@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from uuid import UUID
 
 import pytest
 from PIL import Image
 
-from airports.ROMY.scenery.tower.maps import CELLS, SIZE, generate
+from airports.ROMY.scenery.tower.maps import CELLS, SIZE, generate, mask_msfs_emission
+from targets.msfs2024.scaffold import project_xml
 from targets.xplane12.check_obj import BOUNDS, validate
 
 SCENERY = Path("airports/ROMY/scenery")
@@ -22,6 +24,7 @@ def test_tower_manifest():
         != json.loads((SCENERY / "smoke_test/manifest.json").read_text())["guid"]
     )
     assert CONFIG["min_size"] == [35, 18, 6, 0]
+    assert CONFIG["msfs_night_emissive_scale"] == 12
 
 
 def test_atlas(tmp_path):
@@ -44,6 +47,14 @@ def test_atlas(tmp_path):
                         assert alpha == (255, 255)
                 if role == "Emissive" and name in {"screen", "lamp", "night", "red"}:
                     assert im.crop((x, y, r, b)).getbbox()
+                if role == "Emissive" and name in {"wall", "window"}:
+                    assert im.crop((x, y, r, b)).convert("RGB").getbbox() is None
+    path = tmp_path / f"{prefix}_Emissive.png"
+    mask_msfs_emission(path)
+    with Image.open(path) as emission:
+        assert emission.crop(CELLS["door"]).getbbox() is None
+        assert emission.getpixel((1550, 1970)) == (255, 51, 25)
+        assert emission.getpixel((1750, 1800)) == (0, 0, 0)
 
 
 @pytest.mark.parametrize("smoke", [True, False])
@@ -86,3 +97,52 @@ def test_obj_draw_order(tmp_path, smoke):
             "atlas",
             **options,
         )
+
+
+def test_tower_placement(tmp_path):
+    project_xml(tmp_path, CONFIG)
+    scene = ET.parse(tmp_path / "PackageSources/scene/placement.xml")
+    airport = scene.find("Airport")
+    assert airport.get("ident") == "ROMY"
+    assert [child.tag for child in airport] == ["DeleteAirport", "Tower"]
+    assert airport.find("DeleteAirport").attrib == {"deleteAllControlTowers": "TRUE"}
+    obj = airport.find("Tower/SceneryObject")
+    assert scene.findall(".//SceneryObject") == [obj]
+    flags = {
+        a.get("name")
+        for a in scene.findall("Polygon/Attribute")
+        if a.get("type") == "UINT8" and a.get("value") == "1"
+    }
+    assert flags == {
+        "ExcludeOSMBuildings",
+        "ExcludeMSBuildings",
+        "ExcludeDetectedBuildings",
+        "ExcludeTIN",
+    }
+    vertices = scene.findall("Polygon/Vertex")
+    assert len(vertices) == 4
+    for vertex, (along, landside) in zip(
+        vertices, [(-24, 0), (24, 0), (24, 21), (-24, 21)], strict=True
+    ):
+        north = (float(vertex.get("lat")) - float(obj.get("lat"))) * 110770
+        east = (float(vertex.get("lon")) - float(obj.get("lon"))) * 101130
+        assert 0.784 * north + 0.621 * east == pytest.approx(along, abs=0.1)
+        assert 0.784 * east - 0.621 * north == pytest.approx(landside, abs=0.1)
+    assert CONFIG["placement"]["approximate"] is True
+    assert [obj.get(k) for k in ("lat", "lon", "heading")] == [
+        "24.78036334",
+        "125.29806991",
+        "308.385443",
+    ]
+    assert obj.find("LibraryObject").get("name") == "{" + CONFIG["guid"] + "}"
+    box = scene.find("ExclusionRectangle")
+    assert (
+        box.get("excludeLibraryObjects")
+        == box.get("excludeGenericBuildingObjects")
+        == "TRUE"
+    )
+    assert "excludeBuildings" not in box.attrib
+    for axis, key, scale in (("latitude", "lat", 110770), ("longitude", "lon", 101130)):
+        center = float(obj.get(key))
+        for bound, sign in (("Minimum", -1), ("Maximum", 1)):
+            assert 12 <= sign * (float(box.get(axis + bound)) - center) * scale <= 15.1

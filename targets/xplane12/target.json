@@ -1,7 +1,7 @@
 {
   "id": "xplane12",
-  "status": "planned",
-  "verified_in_sim": false,
+  "status": "verified",
+  "verified_in_sim": true,
   "model": "OBJ8",
   "editor": "XPlane2Blender + WorldEditor",
   "runtime": "Windows PC or macOS",

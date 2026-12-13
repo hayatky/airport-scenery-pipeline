@@ -1,0 +1,47 @@
+{
+  "asset": "ROMY_Jetway",
+  "prefix": "T_ROMY_Jetway_Opaque",
+  "package": "romy-jetway",
+  "guid": "31012C4B-1756-426A-BE7E-026401287FB4",
+  "min_size": [
+    35,
+    18,
+    6,
+    0
+  ],
+  "instances": [
+    {
+      "gate": 3,
+      "approximate": true,
+      "lat": 24.77989147,
+      "lon": 125.29752801,
+      "heading": 276.018827
+    },
+    {
+      "gate": 5,
+      "approximate": true,
+      "lat": 24.7795978,
+      "lon": 125.29727319,
+      "heading": 308.385443
+    },
+    {
+      "gate": 6,
+      "approximate": true,
+      "lat": 24.77920506,
+      "lon": 125.29693241,
+      "heading": 305.205613
+    }
+  ],
+  "placement": {
+    "approximate": true,
+    "lat": 24.7795978,
+    "lon": 125.29727319,
+    "heading": 308.385443,
+    "exclusion": {
+      "latitudeMinimum": 24.7795798,
+      "latitudeMaximum": 24.7796158,
+      "longitudeMinimum": 125.29725319,
+      "longitudeMaximum": 125.29729319
+    }
+  }
+}

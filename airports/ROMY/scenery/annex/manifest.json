@@ -1,0 +1,24 @@
+{
+  "asset": "ROMY_Annex",
+  "prefix": "T_ROMY_Annex_Opaque",
+  "package": "romy-annex",
+  "guid": "F7F3DE52-797A-4EC5-BBFC-8DFC0A311391",
+  "min_size": [
+    35,
+    18,
+    6,
+    0
+  ],
+  "placement": {
+    "approximate": true,
+    "lat": 24.78030181,
+    "lon": 125.29818683,
+    "heading": 308.385443,
+    "exclusion": {
+      "latitudeMinimum": 24.78028381,
+      "latitudeMaximum": 24.78031981,
+      "longitudeMinimum": 125.29816683,
+      "longitudeMaximum": 125.29820683
+    }
+  }
+}

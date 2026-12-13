@@ -1,0 +1,42 @@
+{
+  "baseline": "6047327674e6e94cbad57b6de4035c4982aa186a610b5f42422c105b9a3667b8",
+  "manual": "30814910aabff8c672f57654bed6805898e4826ef750a56dd1201ceff547d267",
+  "edits": {
+    "Tower shaft": {
+      "tag": "scratch edit • Tower shaft",
+      "location": [
+        -147.76300048828125,
+        -405.0,
+        0.0
+      ],
+      "vertex": [
+        123.5,
+        3.5999999046325684,
+        0.023000000044703484
+      ],
+      "n": 724
+    },
+    "Foundation / porches": {
+      "tag": "scratch edit • Foundation / porches",
+      "location": [
+        -147.76300048828125,
+        -405.0,
+        0.0
+      ],
+      "vertex": [
+        -56.0,
+        -28.5,
+        -0.07199999690055847
+      ],
+      "n": 1506
+    }
+  },
+  "reopened_without_source_blend": true,
+  "weak_reference_count": 57,
+  "passed": true,
+  "original_sha256_unchanged": true,
+  "manual_sha256_unchanged": true,
+  "edits_survive_append_and_reopen": true,
+  "regenerated_group": "50 | Tower • operations",
+  "appended_objects": 26
+}

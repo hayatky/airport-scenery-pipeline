@@ -1,0 +1,8 @@
+{
+  "id": "xplane12",
+  "status": "planned",
+  "model": "OBJ8",
+  "editor": "XPlane2Blender + WorldEditor",
+  "runtime": "macOS (Apple Silicon)",
+  "output": "Custom Scenery"
+}

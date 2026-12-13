@@ -1,0 +1,10 @@
+{
+  "cars": 386,
+  "tyre_samples": 1544,
+  "tyre_tolerance_m": 0.029,
+  "tyre_errors": [],
+  "body_intersections": [],
+  "overlapping_vehicles": [],
+  "maximum_abs_difference_m": 0.0004,
+  "passed": true
+}

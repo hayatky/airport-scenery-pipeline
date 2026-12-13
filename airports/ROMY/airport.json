@@ -1,0 +1,23 @@
+{
+  "icao": "ROMY",
+  "release": "v0.1.0",
+  "assets": {
+    "model/ROMY-Airside-Cycles.blend": "f36b2b3e562a8a7bcf6442aaaa7e9e74daea0d0d39f1c80dfebc28ab3589905a",
+    "model/ROMY.blend": "6047327674e6e94cbad57b6de4035c4982aa186a610b5f42422c105b9a3667b8",
+    "movie/ROMY-Silent.mp4": "605f5aaae0b8bdcc1a9e9fd344a2cde591220147fdf9c207a1f13ad90ae8e40b"
+  },
+  "pilot": {
+    "name": "tower",
+    "sections": [
+      "50",
+      "54"
+    ]
+  },
+  "coordinates": {
+    "origin_lat": 24.782777777777778,
+    "origin_lon": 125.2961111111111,
+    "origin_elevation_m": 42.8,
+    "x_true_deg": 38.30583333333333,
+    "approximate": true
+  }
+}

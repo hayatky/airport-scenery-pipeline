@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宮古空港 ｜ Cycles の質感比較</title>
+<style>
+body{margin:2.5vw auto;width:min(94vw,156vh);background:#10191e;color:#f7f1df;font:15px/1.65 system-ui,sans-serif}
+header,nav,footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}strong{font-size:21px}small{letter-spacing:.16em;color:#86dacf}
+button{font:inherit;padding:6px 14px;border:1px solid #648088;color:white;background:none;cursor:pointer;border-radius:5px}button[aria-pressed=true]{background:#96e0d4;color:#112d33;border-color:transparent}
+figure{margin:16px 0;position:relative;aspect-ratio:16/9;overflow:hidden;touch-action:none;cursor:ew-resize;background:#27343a}
+img{width:100%;position:absolute;inset:0;user-select:none;pointer-events:none;transform:scale(var(--z,1));transform-origin:50% 50%}
+#clip{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+figure:after{content:"";position:absolute;top:0;bottom:0;left:var(--p);border-left:2px solid white;box-shadow:0 0 6px #0009}
+input{width:100%;margin:0;accent-color:#96e0d4}a{color:#96e0d4}footer{margin-top:9px}
+</style>
+<header><div><small>MIYAKO AIRPORT　 /　 ROMY</small><br><strong>宮古空港　質感の比較</strong></div>
+<nav><button id="a" aria-pressed="true">02　全景</button><button id="d" aria-pressed="false">32　近景</button><button id="zoom" aria-pressed="false">中央を拡大</button></nav></header>
+<figure style="--p:50%"><img id="after" alt="調整後"><div id="clip"><img id="before" alt="前回"></div></figure>
+<input aria-label="前回の画像を表示する割合" type="range" min="0" max="100" value="50" step=".1">
+<footer><span>左　前回</span><span>境界線を左右に動かして比較</span><a id="full">右　調整後の4K画像 ↗</a></footer>
+<script>
+const el=id=>document.getElementById(id),frame=document.querySelector('figure'),slider=document.querySelector('input')
+function pick(key){
+ const path=key==='a'?'02_Airside':'32_ApronLow'
+ el('before').src=path+'_4K.jpg'
+ el('full').href=el('after').src=path+'_Cycles_4K.jpg'
+ for(const k of ['a','d'])el(k).setAttribute('aria-pressed',key===k)
+}
+for(const k of ['a','d'])el(k).onclick=()=>pick(k)
+pick('a')
+slider.oninput=()=>frame.style.setProperty('--p',slider.value+'%')
+function move(e){const r=frame.getBoundingClientRect();slider.value=100*(e.clientX-r.left)/r.width;slider.oninput()}
+frame.onpointerdown=e=>{frame.setPointerCapture(e.pointerId);move(e)}
+frame.onpointermove=e=>{if(frame.hasPointerCapture(e.pointerId))move(e)}
+el('zoom').onclick=()=>{const on=el('zoom').getAttribute('aria-pressed')==='false';frame.style.setProperty('--z',on?2.8:1);el('zoom').setAttribute('aria-pressed',on)}
+</script></html>

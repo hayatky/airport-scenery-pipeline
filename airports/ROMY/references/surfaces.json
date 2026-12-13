@@ -1,0 +1,254 @@
+{
+  "Runway centre": {
+    "samples": 7152,
+    "tolerance_m": 0.08,
+    "max_deviation_m": 0.0513,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "T1": {
+    "samples": 1297,
+    "tolerance_m": 0.08,
+    "max_deviation_m": 0.047,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "T2": {
+    "samples": 1297,
+    "tolerance_m": 0.08,
+    "max_deviation_m": 0.0495,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Parking west to departures": {
+    "samples": 188,
+    "tolerance_m": 0.15,
+    "max_deviation_m": 0.104,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Parking east to arrivals": {
+    "samples": 188,
+    "tolerance_m": 0.15,
+    "max_deviation_m": 0.104,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Arcade": {
+    "samples": 722,
+    "tolerance_m": 0.15,
+    "max_deviation_m": 0.044,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Drop off to central entrance": {
+    "samples": 50,
+    "tolerance_m": 0.15,
+    "max_deviation_m": 0.051,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Entrance to 2F": {
+    "samples": 72,
+    "tolerance_m": 0.235,
+    "max_deviation_m": 0.1758,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "2F landing": {
+    "samples": 61,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.041,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Check-in to stairs": {
+    "samples": 155,
+    "tolerance_m": 0.235,
+    "max_deviation_m": 0.015,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Departure hall to lounge": {
+    "samples": 100,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.041,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Gate A": {
+    "samples": 108,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.04,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Gate B": {
+    "samples": 191,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.04,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Food and retail street": {
+    "samples": 181,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.02,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Passenger corridor": {
+    "samples": 394,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.0,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "East link": {
+    "samples": 84,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.017,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Arrival escalator": {
+    "samples": 43,
+    "tolerance_m": 0.235,
+    "max_deviation_m": 0.1747,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Arrival to reclaim": {
+    "samples": 49,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.014,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Reclaim to arrivals door": {
+    "samples": 291,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.086,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Stairs and deck": {
+    "samples": 121,
+    "tolerance_m": 0.235,
+    "max_deviation_m": 0.1825,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "PBB6": {
+    "samples": 156,
+    "tolerance_m": 0.24,
+    "max_deviation_m": 0.15,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "PBB5": {
+    "samples": 170,
+    "tolerance_m": 0.24,
+    "max_deviation_m": 0.15,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "PBB3": {
+    "samples": 161,
+    "tolerance_m": 0.24,
+    "max_deviation_m": 0.15,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "West outer stairs": {
+    "samples": 84,
+    "tolerance_m": 0.235,
+    "max_deviation_m": 0.1647,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Meeting room": {
+    "samples": 149,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.02,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Observation rail": {
+    "samples": 88,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.0,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Visitor information": {
+    "samples": 8,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.012,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Nursery": {
+    "samples": 83,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.002,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Locker bank": {
+    "samples": 32,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.002,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Kiosk": {
+    "samples": 13,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.012,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Washroom": {
+    "samples": 39,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.002,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Cash point": {
+    "samples": 7,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.012,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Salt shop": {
+    "samples": 34,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.02,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "West shops": {
+    "samples": 34,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.02,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Restaurant": {
+    "samples": 67,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.02,
+    "outside_tolerance": 0,
+    "examples": []
+  },
+  "Charging desk": {
+    "samples": 62,
+    "tolerance_m": 0.09,
+    "max_deviation_m": 0.001,
+    "outside_tolerance": 0,
+    "examples": []
+  }
+}

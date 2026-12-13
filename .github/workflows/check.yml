@@ -1,0 +1,14 @@
+name: Check scenery inputs
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 -m compileall -q tools airports/ROMY/src airports/ROMY/movie
+      - run: python3 tools/pipeline.py check
+      - run: python3 tools/pipeline.py plan

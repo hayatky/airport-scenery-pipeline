@@ -1,0 +1,96 @@
+{
+  "file": "service.blend",
+  "blender": "5.3.1",
+  "objects": 277,
+  "meshes": 64,
+  "faces_unique": 145330,
+  "faces_instanced": 145330,
+  "materials": 40,
+  "cameras": 177,
+  "origin": "RWY midpoint • 24°46′58″ N 125°17′46″ E approx • 42.8 m",
+  "axis": "038°18′21″ true • toward RWY22 threshold",
+  "collections": {
+    "50 | Tower • operations": {
+      "objects": 26,
+      "bounds": [
+        [
+          -67.5,
+          -445.0,
+          -0.077
+        ],
+        [
+          57.5,
+          -373.0,
+          31.55
+        ]
+      ]
+    },
+    "51 | Cargo • photovoltaic warehouse": {
+      "objects": 45,
+      "bounds": [
+        [
+          -347.5,
+          -448.0,
+          -0.078
+        ],
+        [
+          -208.0,
+          -295.0,
+          9.66
+        ]
+      ]
+    },
+    "52 | Maintenance bays • inferred use": {
+      "objects": 21,
+      "bounds": [
+        [
+          -58.455,
+          -424.0,
+          0.0
+        ],
+        [
+          42.6263,
+          -386.045,
+          10.6015
+        ]
+      ]
+    },
+    "53 | Workshop • equipment": {
+      "objects": 6,
+      "bounds": [
+        [
+          17.391,
+          -419.615,
+          0.008
+        ],
+        [
+          42.609,
+          -385.0995,
+          10.72
+        ]
+      ]
+    },
+    "54 | Tower • console trim": {
+      "objects": 1,
+      "bounds": [
+        [
+          -24.575,
+          -401.2219,
+          22.967
+        ],
+        [
+          -15.425,
+          -391.7781,
+          26.0
+        ]
+      ]
+    },
+    "90 | Views & daylight": {
+      "objects": 178,
+      "bounds": null
+    }
+  },
+  "external": [],
+  "errors": [],
+  "passed": true
+}

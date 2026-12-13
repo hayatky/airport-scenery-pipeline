@@ -4,7 +4,7 @@
 
 ![宮古空港の旅客ターミナル](airports/ROMY/images/01_Terminal.jpg)
 
-[空港全体と内装](airports/ROMY/README.md) · [駐機場からの眺め（4K）](airports/ROMY/images/social/02_Airside_Cycles_4K.jpg) · [Blender モデルと無声映像](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.1.0)
+[空港全体と内装](airports/ROMY/README.md) · [駐機場からの眺め（4K）](airports/ROMY/images/social/02_Airside_Cycles_4K.jpg) · [音楽付き映像と楽曲](airports/ROMY/movie/README.md) · [Blender モデルと無声映像](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.1.0)
 
 ## 現在の到達点
 
@@ -23,7 +23,7 @@ uv run --no-project python tools/pipeline.py verify
 
 - `check` は画像の SHA-256、ギャラリーのリンク、記録済みの検査結果を照合します。Blender での再検査は[空港別の手順](airports/ROMY/AGENTS.md)に従います。
 - `plan` は対象施設のメッシュ数と変換先を表示します。設定は [airport.json](airports/ROMY/airport.json) と [targets](targets/) にあります。
-- `fetch` は編集用のモデルを `airports/ROMY/model/ROMY.blend` に保存します。既存の変更は上書きしません。`verify` は取得済みのファイルを照合します。両コマンドにそれぞれ `--all` を付けると Cycles 用の別シーンと無声映像も対象になります。
+- `fetch` は編集用のモデルを `airports/ROMY/model/ROMY.blend` に保存します。既存の変更は上書きしません。`verify` は取得済みのファイルを照合します。両コマンドにそれぞれ `--all` を付けると Cycles 用の別シーン、音楽付き映像、無声映像、楽曲の WAV ファイルも対象になります。
 
 ローカルで [ギャラリー](airports/ROMY/images/index.html) と [4K 比較](airports/ROMY/images/social/Compare.html) をブラウザーで開けます。モデルの制作環境は macOS と Blender 5.3.1 です。実在の設備には推定を含みます。航法には使用できません。
 

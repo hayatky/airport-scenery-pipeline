@@ -35,7 +35,7 @@ def assets(folder, config, mode, include_extras):
             continue
         check(
             re.fullmatch(
-                r"(model/[A-Za-z0-9-]+\.blend|movie/[A-Za-z0-9-]+\.mp4)", name
+                r"(model/[A-Za-z0-9-]+\.blend|movie/[A-Za-z0-9-]+\.(?:mp4|wav))", name
             ),
             name,
         )
@@ -47,7 +47,9 @@ def assets(folder, config, mode, include_extras):
         )
         if mode == "fetch" and not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
-            url = f"https://github.com/{REPO}/releases/download/{config['release']}/{target.name}"
+            tag = config.get("asset_releases", {}).get(name, config["release"])
+            check(re.fullmatch(r"v\d+\.\d+\.\d+", tag), "Invalid asset release")
+            url = f"https://github.com/{REPO}/releases/download/{tag}/{target.name}"
             with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
                 part = Path(tmp) / target.name
                 with (
@@ -104,7 +106,7 @@ def main():
     parser.add_argument(
         "--all",
         action="store_true",
-        help="Include optional camera study and silent film",
+        help="Include optional camera study, walkthroughs and music",
     )
     args = parser.parse_args()
     check(re.fullmatch("[A-Z]{4}", args.airport), "Expected a four-letter ICAO code")

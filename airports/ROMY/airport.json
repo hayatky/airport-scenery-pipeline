@@ -4,7 +4,9 @@
   "assets": {
     "model/ROMY-Airside-Cycles.blend": "f36b2b3e562a8a7bcf6442aaaa7e9e74daea0d0d39f1c80dfebc28ab3589905a",
     "model/ROMY.blend": "6047327674e6e94cbad57b6de4035c4982aa186a610b5f42422c105b9a3667b8",
-    "movie/ROMY-Silent.mp4": "810e3d4b1feb6f66a14fd0cf878c92b227be0d9bfd86b34006ea43a5f17a7eae"
+    "movie/ROMY-Silent.mp4": "810e3d4b1feb6f66a14fd0cf878c92b227be0d9bfd86b34006ea43a5f17a7eae",
+    "movie/ROMY-Walkthrough.mp4": "6472df946967561847eab9331188089bcd42cf7ecc566a8cfc16f7c4dea20292",
+    "movie/Coral-Air.wav": "5ec6d798139f177d12d6c1e94552a1f525d2a3a44c2c8edebd7131be70b032f2"
   },
   "pilot": {
     "name": "tower",
@@ -19,5 +21,9 @@
     "origin_elevation_m": 42.8,
     "x_true_deg": 38.30583333333333,
     "approximate": true
+  },
+  "asset_releases": {
+    "movie/ROMY-Walkthrough.mp4": "v0.1.1",
+    "movie/Coral-Air.wav": "v0.1.1"
   }
 }

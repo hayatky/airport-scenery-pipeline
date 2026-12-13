@@ -19,3 +19,9 @@ GitHub Releases を含む自作の Blender モデル、画像、映像、文書�
 ## 第三者の権利
 
 [参考資料](airports/ROMY/references/SOURCES.md)の写真、地図、フォント、商標、各 SDK など第三者の権利は許諾対象外です。個々の資料や製品の利用条件をご確認ください。事実や数値そのものに新たな権利を主張しません。
+
+## 音楽
+
+「Coral Air」は ACE Music v1 Flash でローカル生成しました。楽曲単体と映像の音声部分についても、hayatky が許諾できる権利がある範囲で CC BY-SA 4.0 を適用します。生成物に著作権が成立することを保証するものではありません。
+
+[ACE Music v1 Flash の利用規約](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE)第6節では提供元が生成物に権利を主張しないとしています。一方、第5節には生成物を他の AI モデルの学習などに用いることへの制限と例外があります。規約の適用を受ける場合は利用目的をご確認ください。

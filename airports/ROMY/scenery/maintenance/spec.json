@@ -1,0 +1,332 @@
+{
+  "reference": "v0.1.0",
+  "design": {
+    "anchor": "Portal frame",
+    "slab_world_m": [
+      [
+        18.0,
+        -419.0,
+        0.0
+      ],
+      [
+        42.0,
+        -387.0,
+        0.18
+      ]
+    ],
+    "offset_m": [
+      0,
+      0
+    ],
+    "center_world_m": [
+      30.0,
+      -403.0,
+      0
+    ],
+    "main_footprint_m": [
+      24,
+      32
+    ],
+    "delta_xy_m": [
+      50.0,
+      -6.5
+    ],
+    "east_north_m": [
+      36.14246555269345,
+      35.15639605779249
+    ],
+    "placement": {
+      "approximate": true,
+      "lat": 24.78068072,
+      "lon": 125.2984273,
+      "heading": 308.385443
+    }
+  },
+  "baseline": {
+    "triangles": 48084,
+    "bounds_world_m": [
+      [
+        -58.455,
+        -424.0,
+        0.0
+      ],
+      [
+        42.62625,
+        -385.09949,
+        10.72
+      ]
+    ]
+  },
+  "included": [
+    {
+      "section": "52",
+      "name": "Annex floor and entrance 96",
+      "triangles": 332,
+      "bounds_world_m": [
+        [
+          -58.0905,
+          -423.54501,
+          0.003
+        ],
+        [
+          -45.9095,
+          -386.37299,
+          5.47
+        ]
+      ],
+      "evaluated_triangles": 332
+    },
+    {
+      "section": "52",
+      "name": "External trim / 96",
+      "triangles": 5064,
+      "bounds_world_m": [
+        [
+          -58.455,
+          -424.0,
+          0.0
+        ],
+        [
+          11.745,
+          -386.04501,
+          6.172
+        ]
+      ],
+      "evaluated_triangles": 5064
+    },
+    {
+      "section": "52",
+      "name": "Office furnishing 96 / 1",
+      "triangles": 4632,
+      "bounds_world_m": [
+        [
+          -56.78,
+          -421.14001,
+          0.113
+        ],
+        [
+          -47.22,
+          -386.625,
+          3.043
+        ]
+      ],
+      "evaluated_triangles": 4632
+    },
+    {
+      "section": "52",
+      "name": "Portal frame",
+      "triangles": 6572,
+      "bounds_world_m": [
+        [
+          17.37375,
+          -419.5,
+          0.0
+        ],
+        [
+          42.62625,
+          -386.5,
+          10.60153
+        ]
+      ],
+      "evaluated_triangles": 6572
+    },
+    {
+      "section": "52",
+      "name": "Service van",
+      "triangles": 2480,
+      "bounds_world_m": [
+        [
+          32.44051,
+          -413.58051,
+          0.188
+        ],
+        [
+          35.55949,
+          -406.45001,
+          3.979
+        ]
+      ],
+      "evaluated_triangles": 2480
+    },
+    {
+      "section": "52",
+      "name": "宮 古 • type",
+      "triangles": 808,
+      "bounds_world_m": [
+        [
+          33.18451,
+          -406.51801,
+          2.93927
+        ],
+        [
+          34.80451,
+          -406.50201,
+          3.21763
+        ]
+      ],
+      "evaluated_triangles": 808
+    },
+    {
+      "section": "52",
+      "name": "自動ドア.012 • type",
+      "triangles": 1680,
+      "bounds_world_m": [
+        [
+          -53.82425,
+          -422.422,
+          1.4224
+        ],
+        [
+          -53.24225,
+          -422.40601,
+          1.46785
+        ]
+      ],
+      "evaluated_triangles": 1680
+    },
+    {
+      "section": "52",
+      "name": "自動ドア.013 • type",
+      "triangles": 1680,
+      "bounds_world_m": [
+        [
+          -50.74625,
+          -422.422,
+          1.4224
+        ],
+        [
+          -50.16425,
+          -422.40601,
+          1.46785
+        ]
+      ],
+      "evaluated_triangles": 1680
+    },
+    {
+      "section": "52",
+      "name": "関係者入口   Staff.002 • type",
+      "triangles": 3784,
+      "bounds_world_m": [
+        [
+          -53.79598,
+          -422.44901,
+          3.12543
+        ],
+        [
+          -50.17598,
+          -422.43301,
+          3.32564
+        ]
+      ],
+      "evaluated_triangles": 3784
+    },
+    {
+      "section": "53",
+      "name": "Door drives, overhead hoist",
+      "triangles": 1428,
+      "bounds_world_m": [
+        [
+          18.49301,
+          -418.95001,
+          0.22
+        ],
+        [
+          41.50699,
+          -386.64499,
+          7.98
+        ]
+      ],
+      "evaluated_triangles": 1428
+    },
+    {
+      "section": "53",
+      "name": "Parts shelves & workbenches",
+      "triangles": 3456,
+      "bounds_world_m": [
+        [
+          19.47,
+          -418.73749,
+          0.18
+        ],
+        [
+          40.53,
+          -390.48999,
+          4.12
+        ]
+      ],
+      "evaluated_triangles": 3456
+    },
+    {
+      "section": "53",
+      "name": "SERVICE • type",
+      "triangles": 1496,
+      "bounds_world_m": [
+        [
+          23.73023,
+          -418.53799,
+          3.74847
+        ],
+        [
+          25.87023,
+          -418.522,
+          3.95501
+        ]
+      ],
+      "evaluated_triangles": 1496
+    },
+    {
+      "section": "53",
+      "name": "SERVICE.001 • type",
+      "triangles": 1496,
+      "bounds_world_m": [
+        [
+          34.13023,
+          -418.53799,
+          3.74847
+        ],
+        [
+          36.27023,
+          -418.522,
+          3.95501
+        ]
+      ],
+      "evaluated_triangles": 1496
+    },
+    {
+      "section": "53",
+      "name": "Workshop / lift, floor and bench equipment",
+      "triangles": 9016,
+      "bounds_world_m": [
+        [
+          17.39101,
+          -419.61499,
+          0.008
+        ],
+        [
+          42.60899,
+          -385.09949,
+          10.72
+        ]
+      ],
+      "evaluated_triangles": 9016
+    },
+    {
+      "section": "53",
+      "name": "整 備 作 業 棟 • type",
+      "triangles": 4160,
+      "bounds_world_m": [
+        [
+          27.49404,
+          -386.685,
+          7.98244
+        ],
+        [
+          32.49404,
+          -386.66901,
+          8.23892
+        ]
+      ],
+      "evaluated_triangles": 4160
+    }
+  ]
+}

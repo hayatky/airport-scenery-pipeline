@@ -1,0 +1,86 @@
+{
+  "blender": "5.3.1",
+  "exporter": "Khronos glTF Blender I/O v5.3.43",
+  "baseline_triangles": 161588,
+  "instance_count": 1,
+  "lods": [
+    {
+      "lod": 0,
+      "triangles": 3464,
+      "glass_triangles": 192,
+      "vertices": 2298,
+      "gltf_vertices": 6894,
+      "materials": 2,
+      "boundary_edges": 0,
+      "reduction_percent": 97.856,
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "degenerate_uv_meshes": 0,
+      "edit_passed": true
+    },
+    {
+      "lod": 1,
+      "triangles": 1384,
+      "glass_triangles": 192,
+      "vertices": 922,
+      "gltf_vertices": 2766,
+      "materials": 2,
+      "boundary_edges": 0,
+      "reduction_percent": 99.144,
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "degenerate_uv_meshes": 0,
+      "edit_passed": true
+    },
+    {
+      "lod": 2,
+      "triangles": 484,
+      "glass_triangles": 24,
+      "vertices": 322,
+      "gltf_vertices": 966,
+      "materials": 2,
+      "boundary_edges": 0,
+      "reduction_percent": 99.7,
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "degenerate_uv_meshes": 0,
+      "edit_passed": true
+    },
+    {
+      "lod": 3,
+      "triangles": 136,
+      "glass_triangles": 0,
+      "vertices": 90,
+      "gltf_vertices": 270,
+      "materials": 1,
+      "boundary_edges": 0,
+      "reduction_percent": 99.916,
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "degenerate_uv_meshes": 0,
+      "edit_passed": true
+    }
+  ],
+  "edit": {
+    "jamb_width_m": [
+      0.43000030517578125,
+      0.470001220703125
+    ],
+    "vent_min_x_m": [
+      16.899999618530273,
+      17.299999237060547
+    ],
+    "band_rgb": [
+      87,
+      115,
+      139
+    ]
+  },
+  "official_export": false,
+  "sdk_built": false,
+  "verified_in_sim": false
+}

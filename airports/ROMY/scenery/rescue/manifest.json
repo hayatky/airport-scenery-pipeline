@@ -1,0 +1,24 @@
+{
+  "asset": "ROMY_Rescue",
+  "prefix": "T_ROMY_Rescue_Opaque",
+  "package": "romy-rescue",
+  "guid": "E1EE5543-EF5B-4993-9091-B64E1D1C94D5",
+  "min_size": [
+    35,
+    18,
+    6,
+    0
+  ],
+  "placement": {
+    "approximate": true,
+    "lat": 24.77851366,
+    "lon": 125.29519713,
+    "heading": 308.385443,
+    "exclusion": {
+      "latitudeMinimum": 24.77849566,
+      "latitudeMaximum": 24.77853166,
+      "longitudeMinimum": 125.29517713,
+      "longitudeMaximum": 125.29521713
+    }
+  }
+}

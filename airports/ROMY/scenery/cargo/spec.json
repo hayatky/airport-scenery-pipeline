@@ -1,0 +1,620 @@
+{
+  "reference": "v0.1.0",
+  "design": {
+    "anchor": "Annex floor and entrance -157",
+    "slab_world_m": [
+      [
+        -331.5,
+        -437.5,
+        0.007
+      ],
+      [
+        -278.5,
+        -426.5,
+        0.113
+      ]
+    ],
+    "offset_m": [
+      -1,
+      28
+    ],
+    "center_world_m": [
+      -306.0,
+      -404.0,
+      0
+    ],
+    "main_footprint_m": [
+      52,
+      18
+    ],
+    "delta_xy_m": [
+      -286.0,
+      -7.5
+    ],
+    "east_north_m": [
+      -171.71242931053757,
+      -228.83857109384698
+    ],
+    "placement": {
+      "approximate": true,
+      "lat": 24.77829744,
+      "lon": 125.29637195,
+      "heading": 308.385443
+    }
+  },
+  "baseline": {
+    "triangles": 161588,
+    "bounds_world_m": [
+      [
+        -347.5,
+        -448.0,
+        -0.078
+      ],
+      [
+        -208.0,
+        -295.0,
+        9.66
+      ]
+    ]
+  },
+  "included": [
+    {
+      "section": "51",
+      "name": "01.002 • type",
+      "triangles": 404,
+      "bounds_world_m": [
+        [
+          -328.98334,
+          -413.258,
+          6.39833
+        ],
+        [
+          -328.59445,
+          -413.242,
+          6.68583
+        ]
+      ],
+      "evaluated_triangles": 404
+    },
+    {
+      "section": "51",
+      "name": "01.003 • type",
+      "triangles": 404,
+      "bounds_world_m": [
+        [
+          -328.90555,
+          -394.758,
+          6.39833
+        ],
+        [
+          -328.51666,
+          -394.742,
+          6.68583
+        ]
+      ],
+      "evaluated_triangles": 404
+    },
+    {
+      "section": "51",
+      "name": "02.002 • type",
+      "triangles": 572,
+      "bounds_world_m": [
+        [
+          -322.48334,
+          -413.258,
+          6.39833
+        ],
+        [
+          -322.02258,
+          -413.242,
+          6.68583
+        ]
+      ],
+      "evaluated_triangles": 572
+    },
+    {
+      "section": "51",
+      "name": "02.003 • type",
+      "triangles": 572,
+      "bounds_world_m": [
+        [
+          -322.47742,
+          -394.758,
+          6.39833
+        ],
+        [
+          -322.01666,
+          -394.742,
+          6.68583
+        ]
+      ],
+      "evaluated_triangles": 572
+    },
+    {
+      "section": "51",
+      "name": "03.002 • type",
+      "triangles": 648,
+      "bounds_world_m": [
+        [
+          -315.98334,
+          -413.258,
+          6.39764
+        ],
+        [
+          -315.52188,
+          -413.242,
+          6.68653
+        ]
+      ],
+      "evaluated_triangles": 648
+    },
+    {
+      "section": "51",
+      "name": "03.003 • type",
+      "triangles": 648,
+      "bounds_world_m": [
+        [
+          -315.97812,
+          -394.758,
+          6.39764
+        ],
+        [
+          -315.51666,
+          -394.742,
+          6.68653
+        ]
+      ],
+      "evaluated_triangles": 648
+    },
+    {
+      "section": "51",
+      "name": "04.002 • type",
+      "triangles": 504,
+      "bounds_world_m": [
+        [
+          -309.48334,
+          -413.258,
+          6.39833
+        ],
+        [
+          -309.01111,
+          -413.242,
+          6.68583
+        ]
+      ],
+      "evaluated_triangles": 504
+    },
+    {
+      "section": "51",
+      "name": "04.003 • type",
+      "triangles": 504,
+      "bounds_world_m": [
+        [
+          -309.48889,
+          -394.758,
+          6.39833
+        ],
+        [
+          -309.01666,
+          -394.742,
+          6.68583
+        ]
+      ],
+      "evaluated_triangles": 504
+    },
+    {
+      "section": "51",
+      "name": "05.002 • type",
+      "triangles": 600,
+      "bounds_world_m": [
+        [
+          -302.98334,
+          -413.258,
+          6.39764
+        ],
+        [
+          -302.52396,
+          -413.242,
+          6.68583
+        ]
+      ],
+      "evaluated_triangles": 600
+    },
+    {
+      "section": "51",
+      "name": "05.003 • type",
+      "triangles": 600,
+      "bounds_world_m": [
+        [
+          -302.97604,
+          -394.758,
+          6.39764
+        ],
+        [
+          -302.51666,
+          -394.742,
+          6.68583
+        ]
+      ],
+      "evaluated_triangles": 600
+    },
+    {
+      "section": "51",
+      "name": "06.002 • type",
+      "triangles": 580,
+      "bounds_world_m": [
+        [
+          -296.48334,
+          -413.258,
+          6.39764
+        ],
+        [
+          -296.01981,
+          -413.242,
+          6.68583
+        ]
+      ],
+      "evaluated_triangles": 580
+    },
+    {
+      "section": "51",
+      "name": "06.003 • type",
+      "triangles": 580,
+      "bounds_world_m": [
+        [
+          -296.48019,
+          -394.758,
+          6.39764
+        ],
+        [
+          -296.01666,
+          -394.742,
+          6.68583
+        ]
+      ],
+      "evaluated_triangles": 580
+    },
+    {
+      "section": "51",
+      "name": "07.002 • type",
+      "triangles": 416,
+      "bounds_world_m": [
+        [
+          -289.98334,
+          -413.258,
+          6.39833
+        ],
+        [
+          -289.52429,
+          -413.242,
+          6.68583
+        ]
+      ],
+      "evaluated_triangles": 416
+    },
+    {
+      "section": "51",
+      "name": "07.003 • type",
+      "triangles": 416,
+      "bounds_world_m": [
+        [
+          -289.97571,
+          -394.758,
+          6.39833
+        ],
+        [
+          -289.51666,
+          -394.742,
+          6.68583
+        ]
+      ],
+      "evaluated_triangles": 416
+    },
+    {
+      "section": "51",
+      "name": "08.002 • type",
+      "triangles": 628,
+      "bounds_world_m": [
+        [
+          -283.48334,
+          -413.258,
+          6.39799
+        ],
+        [
+          -283.01736,
+          -413.242,
+          6.68618
+        ]
+      ],
+      "evaluated_triangles": 628
+    },
+    {
+      "section": "51",
+      "name": "08.003 • type",
+      "triangles": 628,
+      "bounds_world_m": [
+        [
+          -283.48264,
+          -394.758,
+          6.39799
+        ],
+        [
+          -283.01666,
+          -394.742,
+          6.68618
+        ]
+      ],
+      "evaluated_triangles": 628
+    },
+    {
+      "section": "51",
+      "name": "Air freight pallets",
+      "triangles": 38808,
+      "bounds_world_m": [
+        [
+          -330.29999,
+          -409.24451,
+          0.122
+        ],
+        [
+          -283.70001,
+          -399.75549,
+          2.547
+        ]
+      ],
+      "evaluated_triangles": 38808
+    },
+    {
+      "section": "51",
+      "name": "Annex floor and entrance -157",
+      "triangles": 332,
+      "bounds_world_m": [
+        [
+          -331.59052,
+          -439.54498,
+          0.003
+        ],
+        [
+          -278.40948,
+          -426.37299,
+          5.18
+        ]
+      ],
+      "evaluated_triangles": 332
+    },
+    {
+      "section": "51",
+      "name": "Blue steel roof and solar array",
+      "triangles": 45404,
+      "bounds_world_m": [
+        [
+          -333.72998,
+          -423.435,
+          0.0
+        ],
+        [
+          -278.27002,
+          -384.565,
+          9.66
+        ]
+      ],
+      "evaluated_triangles": 45404
+    },
+    {
+      "section": "51",
+      "name": "Box trucks",
+      "triangles": 9488,
+      "bounds_world_m": [
+        [
+          -323.55951,
+          -421.81049,
+          0.01
+        ],
+        [
+          -287.44049,
+          -414.74951,
+          3.763
+        ]
+      ],
+      "evaluated_triangles": 66704
+    },
+    {
+      "section": "51",
+      "name": "Cargo roof joints and door tracks",
+      "triangles": 16288,
+      "bounds_world_m": [
+        [
+          -332.26501,
+          -417.87,
+          0.012
+        ],
+        [
+          -279.73499,
+          -382.52802,
+          9.018
+        ]
+      ],
+      "evaluated_triangles": 16288
+    },
+    {
+      "section": "51",
+      "name": "Cargo yard",
+      "triangles": 348,
+      "bounds_world_m": [
+        [
+          -347.5,
+          -448.0,
+          -0.078
+        ],
+        [
+          -208.0,
+          -295.0,
+          0.012
+        ]
+      ],
+      "evaluated_triangles": 348
+    },
+    {
+      "section": "51",
+      "name": "Counterbalanced forklift -141.24",
+      "triangles": 1660,
+      "bounds_world_m": [
+        [
+          -289.961,
+          -392.19501,
+          0.018
+        ],
+        [
+          -288.51898,
+          -388.53,
+          2.795
+        ]
+      ],
+      "evaluated_triangles": 8732
+    },
+    {
+      "section": "51",
+      "name": "Counterbalanced forklift -173.69",
+      "triangles": 1660,
+      "bounds_world_m": [
+        [
+          -322.41101,
+          -390.465,
+          0.018
+        ],
+        [
+          -320.96899,
+          -386.79999,
+          2.795
+        ]
+      ],
+      "evaluated_triangles": 8796
+    },
+    {
+      "section": "51",
+      "name": "External trim / -157",
+      "triangles": 4940,
+      "bounds_world_m": [
+        [
+          -331.95502,
+          -440.0,
+          0.0
+        ],
+        [
+          -272.44,
+          -399.91501,
+          5.882
+        ]
+      ],
+      "evaluated_triangles": 4940
+    },
+    {
+      "section": "51",
+      "name": "Office furnishing -157 / 1",
+      "triangles": 19128,
+      "bounds_world_m": [
+        [
+          -331.39502,
+          -437.4245,
+          0.113
+        ],
+        [
+          -278.60498,
+          -426.5705,
+          3.869
+        ]
+      ],
+      "evaluated_triangles": 19128
+    },
+    {
+      "section": "51",
+      "name": "受 付   Reception.001 • type",
+      "triangles": 2936,
+      "bounds_world_m": [
+        [
+          -306.31683,
+          -433.526,
+          0.52122
+        ],
+        [
+          -303.68683,
+          -433.51001,
+          0.69172
+        ]
+      ],
+      "evaluated_triangles": 2936
+    },
+    {
+      "section": "51",
+      "name": "宮古空港  貨物地区 • type",
+      "triangles": 4748,
+      "bounds_world_m": [
+        [
+          -307.3367,
+          -439.68799,
+          3.60635
+        ],
+        [
+          -302.65671,
+          -439.672,
+          3.86229
+        ]
+      ],
+      "evaluated_triangles": 4748
+    },
+    {
+      "section": "51",
+      "name": "自動ドア.010 • type",
+      "triangles": 1680,
+      "bounds_world_m": [
+        [
+          -306.82425,
+          -438.422,
+          1.4224
+        ],
+        [
+          -306.24225,
+          -438.40601,
+          1.46785
+        ]
+      ],
+      "evaluated_triangles": 1680
+    },
+    {
+      "section": "51",
+      "name": "自動ドア.011 • type",
+      "triangles": 1680,
+      "bounds_world_m": [
+        [
+          -303.74625,
+          -438.422,
+          1.4224
+        ],
+        [
+          -303.16425,
+          -438.40601,
+          1.46785
+        ]
+      ],
+      "evaluated_triangles": 1680
+    },
+    {
+      "section": "51",
+      "name": "関係者入口   Staff.001 • type",
+      "triangles": 3784,
+      "bounds_world_m": [
+        [
+          -306.79599,
+          -438.44901,
+          3.12543
+        ],
+        [
+          -303.17599,
+          -438.43301,
+          3.32564
+        ]
+      ],
+      "evaluated_triangles": 3784
+    }
+  ]
+}

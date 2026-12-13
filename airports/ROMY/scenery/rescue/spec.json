@@ -1,0 +1,620 @@
+{
+  "reference": "v0.1.0",
+  "design": {
+    "anchor": "Reinforced concrete apparatus hall",
+    "slab_world_m": [
+      [
+        -373.5,
+        -304.5,
+        -0.079
+      ],
+      [
+        -348.5,
+        -287.5,
+        0.118
+      ]
+    ],
+    "offset_m": [
+      0,
+      0
+    ],
+    "center_world_m": [
+      -361.0,
+      -296.0,
+      0
+    ],
+    "main_footprint_m": [
+      25,
+      17
+    ],
+    "delta_xy_m": [
+      -341.0,
+      100.5
+    ],
+    "east_north_m": [
+      -290.5205395315294,
+      -204.88793549232975
+    ],
+    "placement": {
+      "approximate": true,
+      "lat": 24.77851366,
+      "lon": 125.29519713,
+      "heading": 308.385443
+    }
+  },
+  "baseline": {
+    "triangles": 53068,
+    "bounds_world_m": [
+      [
+        -382.685,
+        -386.0,
+        -0.135
+      ],
+      [
+        -235.0,
+        -267.0,
+        15.01
+      ]
+    ]
+  },
+  "included": [
+    {
+      "section": "55",
+      "name": "1 • type",
+      "triangles": 116,
+      "bounds_world_m": [
+        [
+          -370.05612,
+          -287.996,
+          6.43111
+        ],
+        [
+          -369.97446,
+          -287.98001,
+          6.65389
+        ]
+      ],
+      "evaluated_triangles": 116
+    },
+    {
+      "section": "55",
+      "name": "1.001 • type",
+      "triangles": 116,
+      "bounds_world_m": [
+        [
+          -371.79874,
+          -287.05499,
+          6.06946
+        ],
+        [
+          -371.74207,
+          -287.039,
+          6.22401
+        ]
+      ],
+      "evaluated_triangles": 116
+    },
+    {
+      "section": "55",
+      "name": "1.002 • type",
+      "triangles": 116,
+      "bounds_world_m": [
+        [
+          -368.23672,
+          -287.05499,
+          6.06946
+        ],
+        [
+          -368.18005,
+          -287.039,
+          6.22401
+        ]
+      ],
+      "evaluated_triangles": 116
+    },
+    {
+      "section": "55",
+      "name": "2 • type",
+      "triangles": 284,
+      "bounds_world_m": [
+        [
+          -364.08389,
+          -287.996,
+          6.42944
+        ],
+        [
+          -363.91693,
+          -287.98001,
+          6.65667
+        ]
+      ],
+      "evaluated_triangles": 284
+    },
+    {
+      "section": "55",
+      "name": "2.001 • type",
+      "triangles": 284,
+      "bounds_world_m": [
+        [
+          -365.83862,
+          -287.05499,
+          6.0683
+        ],
+        [
+          -365.72281,
+          -287.039,
+          6.22594
+        ]
+      ],
+      "evaluated_triangles": 284
+    },
+    {
+      "section": "55",
+      "name": "2.002 • type",
+      "triangles": 284,
+      "bounds_world_m": [
+        [
+          -362.27661,
+          -287.05499,
+          6.0683
+        ],
+        [
+          -362.1608,
+          -287.039,
+          6.22594
+        ]
+      ],
+      "evaluated_triangles": 284
+    },
+    {
+      "section": "55",
+      "name": "3.002 • type",
+      "triangles": 360,
+      "bounds_world_m": [
+        [
+          -358.08749,
+          -287.996,
+          6.42611
+        ],
+        [
+          -357.91638,
+          -287.98001,
+          6.65722
+        ]
+      ],
+      "evaluated_triangles": 360
+    },
+    {
+      "section": "55",
+      "name": "3.003 • type",
+      "triangles": 360,
+      "bounds_world_m": [
+        [
+          -359.83902,
+          -287.05499,
+          6.06599
+        ],
+        [
+          -359.72031,
+          -287.039,
+          6.22632
+        ]
+      ],
+      "evaluated_triangles": 360
+    },
+    {
+      "section": "55",
+      "name": "3.004 • type",
+      "triangles": 360,
+      "bounds_world_m": [
+        [
+          -356.27701,
+          -287.05499,
+          6.06599
+        ],
+        [
+          -356.15829,
+          -287.039,
+          6.22632
+        ]
+      ],
+      "evaluated_triangles": 360
+    },
+    {
+      "section": "55",
+      "name": "4 • type",
+      "triangles": 216,
+      "bounds_world_m": [
+        [
+          -352.09222,
+          -287.996,
+          6.43111
+        ],
+        [
+          -351.90778,
+          -287.98001,
+          6.65222
+        ]
+      ],
+      "evaluated_triangles": 216
+    },
+    {
+      "section": "55",
+      "name": "4.001 • type",
+      "triangles": 216,
+      "bounds_world_m": [
+        [
+          -353.84497,
+          -287.05499,
+          6.06946
+        ],
+        [
+          -353.71704,
+          -287.039,
+          6.22285
+        ]
+      ],
+      "evaluated_triangles": 216
+    },
+    {
+      "section": "55",
+      "name": "4.002 • type",
+      "triangles": 216,
+      "bounds_world_m": [
+        [
+          -350.28296,
+          -287.05499,
+          6.06946
+        ],
+        [
+          -350.15503,
+          -287.039,
+          6.22285
+        ]
+      ],
+      "evaluated_triangles": 216
+    },
+    {
+      "section": "55",
+      "name": "Airfield rescue vehicle",
+      "triangles": 11032,
+      "bounds_world_m": [
+        [
+          -353.66,
+          -293.91501,
+          0.01
+        ],
+        [
+          -350.34,
+          -282.79501,
+          3.973
+        ]
+      ],
+      "evaluated_triangles": 79512
+    },
+    {
+      "section": "55",
+      "name": "Apparatus bay • tracks, drains and exposed services",
+      "triangles": 7216,
+      "bounds_world_m": [
+        [
+          -373.0,
+          -302.32501,
+          0.02
+        ],
+        [
+          -348.58499,
+          -287.53851,
+          7.03
+        ]
+      ],
+      "evaluated_triangles": 60112
+    },
+    {
+      "section": "55",
+      "name": "Apparatus forecourt",
+      "triangles": 544,
+      "bounds_world_m": [
+        [
+          -374.51001,
+          -298.67999,
+          0.0
+        ],
+        [
+          -345.625,
+          -285.37836,
+          7.207
+        ]
+      ],
+      "evaluated_triangles": 544
+    },
+    {
+      "section": "55",
+      "name": "Apparatus shed / apron ramp",
+      "triangles": 1764,
+      "bounds_world_m": [
+        [
+          -373.99451,
+          -317.77499,
+          -0.134
+        ],
+        [
+          -336.76999,
+          -273.785,
+          7.262
+        ]
+      ],
+      "evaluated_triangles": 1764
+    },
+    {
+      "section": "55",
+      "name": "Apron and dispatch lane",
+      "triangles": 168,
+      "bounds_world_m": [
+        [
+          -382.685,
+          -386.0,
+          -0.079
+        ],
+        [
+          -235.0,
+          -267.0,
+          0.025
+        ]
+      ],
+      "evaluated_triangles": 168
+    },
+    {
+      "section": "55",
+      "name": "Cab trim",
+      "triangles": 2076,
+      "bounds_world_m": [
+        [
+          -354.02301,
+          -293.685,
+          0.40925
+        ],
+        [
+          -349.97699,
+          -282.793,
+          4.02
+        ]
+      ],
+      "evaluated_triangles": 2076
+    },
+    {
+      "section": "55",
+      "name": "Lookout and annex",
+      "triangles": 1528,
+      "bounds_world_m": [
+        [
+          -357.98001,
+          -304.66501,
+          -0.12
+        ],
+        [
+          -338.73999,
+          -288.30499,
+          15.01
+        ]
+      ],
+      "evaluated_triangles": 1528
+    },
+    {
+      "section": "55",
+      "name": "Lookout window ledges",
+      "triangles": 1648,
+      "bounds_world_m": [
+        [
+          -358.57101,
+          -302.521,
+          7.381
+        ],
+        [
+          -351.42899,
+          -295.40399,
+          11.202
+        ]
+      ],
+      "evaluated_triangles": 1648
+    },
+    {
+      "section": "55",
+      "name": "M I Y A K O   A I R P O R T • type",
+      "triangles": 2304,
+      "bounds_world_m": [
+        [
+          -352.95883,
+          -282.96298,
+          2.0432
+        ],
+        [
+          -351.04883,
+          -282.94699,
+          2.09549
+        ]
+      ],
+      "evaluated_triangles": 2304
+    },
+    {
+      "section": "55",
+      "name": "Reinforced concrete apparatus hall",
+      "triangles": 2996,
+      "bounds_world_m": [
+        [
+          -374.14999,
+          -305.16501,
+          -0.079
+        ],
+        [
+          -347.85001,
+          -286.42001,
+          8.84
+        ]
+      ],
+      "evaluated_triangles": 2996
+    },
+    {
+      "section": "55",
+      "name": "Rescue truck • rear and access ladder",
+      "triangles": 580,
+      "bounds_world_m": [
+        [
+          -353.59,
+          -294.19308,
+          0.72
+        ],
+        [
+          -350.41,
+          -293.82999,
+          3.68
+        ]
+      ],
+      "evaluated_triangles": 4884
+    },
+    {
+      "section": "55",
+      "name": "Side utility pad",
+      "triangles": 552,
+      "bounds_world_m": [
+        [
+          -364.5,
+          -326.72501,
+          -0.135
+        ],
+        [
+          -353.5,
+          -317.27499,
+          2.443
+        ]
+      ],
+      "evaluated_triangles": 552
+    },
+    {
+      "section": "55",
+      "name": "Staff annex and lockers",
+      "triangles": 4020,
+      "bounds_world_m": [
+        [
+          -371.8605,
+          -304.11099,
+          0.003
+        ],
+        [
+          -338.91501,
+          -288.289,
+          8.163
+        ]
+      ],
+      "evaluated_triangles": 4020
+    },
+    {
+      "section": "55",
+      "name": "宮古  01 • type",
+      "triangles": 1212,
+      "bounds_world_m": [
+        [
+          -352.2511,
+          -282.79001,
+          0.99132
+        ],
+        [
+          -351.7211,
+          -282.77402,
+          1.06894
+        ]
+      ],
+      "evaluated_triangles": 1212
+    },
+    {
+      "section": "55",
+      "name": "宮古  01.001 • type",
+      "triangles": 1212,
+      "bounds_world_m": [
+        [
+          -352.28415,
+          -294.155,
+          0.84305
+        ],
+        [
+          -351.74414,
+          -294.13901,
+          0.9212
+        ]
+      ],
+      "evaluated_triangles": 1212
+    },
+    {
+      "section": "55",
+      "name": "宮古空港 • type",
+      "triangles": 2300,
+      "bounds_world_m": [
+        [
+          -353.59799,
+          -285.60751,
+          1.7953
+        ],
+        [
+          -353.582,
+          -283.47751,
+          1.94519
+        ]
+      ],
+      "evaluated_triangles": 2300
+    },
+    {
+      "section": "55",
+      "name": "宮古空港 消防庁舎 • type",
+      "triangles": 4388,
+      "bounds_world_m": [
+        [
+          -365.77478,
+          -286.86798,
+          6.36711
+        ],
+        [
+          -357.0748,
+          -286.85199,
+          6.65351
+        ]
+      ],
+      "evaluated_triangles": 4388
+    },
+    {
+      "section": "55",
+      "name": "宮古空港.001 • type",
+      "triangles": 2300,
+      "bounds_world_m": [
+        [
+          -350.418,
+          -285.58249,
+          1.7953
+        ],
+        [
+          -350.40201,
+          -283.45248,
+          1.94519
+        ]
+      ],
+      "evaluated_triangles": 2300
+    },
+    {
+      "section": "55",
+      "name": "宮古空港.002 • type",
+      "triangles": 2300,
+      "bounds_world_m": [
+        [
+          -352.8252,
+          -293.91699,
+          3.08997
+        ],
+        [
+          -351.15518,
+          -293.901,
+          3.21042
+        ]
+      ],
+      "evaluated_triangles": 2300
+    }
+  ]
+}

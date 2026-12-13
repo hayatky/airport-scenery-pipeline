@@ -1,0 +1,24 @@
+{
+  "asset": "ROMY_Cargo",
+  "prefix": "T_ROMY_Cargo_Opaque",
+  "package": "romy-cargo",
+  "guid": "3C39AB1C-C763-412F-8B7B-BBB0FCE1B75E",
+  "min_size": [
+    35,
+    18,
+    6,
+    0
+  ],
+  "placement": {
+    "approximate": true,
+    "lat": 24.77829744,
+    "lon": 125.29637195,
+    "heading": 308.385443,
+    "exclusion": {
+      "latitudeMinimum": 24.77827944,
+      "latitudeMaximum": 24.77831544,
+      "longitudeMinimum": 125.29635195,
+      "longitudeMaximum": 125.29639195
+    }
+  }
+}

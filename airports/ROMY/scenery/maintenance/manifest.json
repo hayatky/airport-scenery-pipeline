@@ -1,0 +1,24 @@
+{
+  "asset": "ROMY_Maintenance",
+  "prefix": "T_ROMY_Maintenance_Opaque",
+  "package": "romy-maintenance",
+  "guid": "A5C78E0B-25AB-416F-A340-A9FCD0749BB0",
+  "min_size": [
+    35,
+    18,
+    6,
+    0
+  ],
+  "placement": {
+    "approximate": true,
+    "lat": 24.78068072,
+    "lon": 125.2984273,
+    "heading": 308.385443,
+    "exclusion": {
+      "latitudeMinimum": 24.78066272,
+      "latitudeMaximum": 24.78069872,
+      "longitudeMinimum": 125.2984073,
+      "longitudeMaximum": 125.2984473
+    }
+  }
+}

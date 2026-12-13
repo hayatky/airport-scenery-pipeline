@@ -1,8 +1,10 @@
 {
   "id": "xplane12",
   "status": "planned",
+  "verified_in_sim": false,
   "model": "OBJ8",
   "editor": "XPlane2Blender + WorldEditor",
-  "runtime": "macOS (Apple Silicon)",
-  "output": "Custom Scenery"
+  "runtime": "Windows PC or macOS",
+  "output": "Custom Scenery",
+  "skill": "xplane12-export"
 }

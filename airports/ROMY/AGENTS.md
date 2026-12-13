@@ -1,5 +1,7 @@
 # ROMY の編集と検証
 
+> **重要（役割の位置づけ）**：このディレクトリの `model/ROMY.blend`（v0.1.0）と `src/` は、宮古空港の寸法・外観を確認するための **リファレンスモデル** です。X-Plane 12 / MSFS 2024 向けのクリーンなシーナリーアセットを制作・検査する場合は、ルートの [docs/ASSET_SPEC.md](../../docs/ASSET_SPEC.md) および `.agents/skills/`（`scenery-asset-rebuild` / `scenery-asset-qa`）に従い、必ず `work/` 以下の別ファイルとして制作してください。
+
 作業ディレクトリはこのファイルのある airports/ROMY。macOS、Blender 5.3.1 とその付属 Python を使用。再生成時にヒラギノ角ゴシック W6 が必要。補助 Python は uv で実行する。モデルを開くだけなら追加の素材やアドオンは不要。
 
 ## 座標と構成

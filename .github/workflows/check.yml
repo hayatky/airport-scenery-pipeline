@@ -1,7 +1,12 @@
-name: Check scenery inputs
-on: [push, pull_request]
+name: Check scenery pipeline
+
+on:
+  push:
+  pull_request:
+
 permissions:
   contents: read
+
 jobs:
   check:
     runs-on: ubuntu-24.04
@@ -9,6 +14,28 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: python3 -m compileall -q tools airports/ROMY/src airports/ROMY/movie
-      - run: python3 tools/pipeline.py check
-      - run: python3 tools/pipeline.py plan
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dev dependencies
+        run: uv sync --dev --locked
+
+      - name: Lint with ruff
+        run: uv run ruff check .
+
+      - name: Check formatting with ruff
+        run: uv run ruff format --check .
+
+      - name: Syntax check all Python scripts (including legacy ROMY)
+        run: python3 -m compileall -q tools tests airports/ROMY/src airports/ROMY/movie
+
+      - name: Run unit and repository integrity tests
+        run: uv run pytest
+
+      - name: Verify tracked airport inputs and conversion plan
+        run: |
+          uv run --no-project python tools/pipeline.py check
+          uv run --no-project python tools/pipeline.py plan

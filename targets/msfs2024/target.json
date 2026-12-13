@@ -1,8 +1,10 @@
 {
   "id": "msfs2024",
   "status": "planned",
+  "verified_in_sim": false,
   "model": "MSFS 2024 glTF + XML",
   "editor": "MSFS 2024 SDK / Scenery Editor",
   "runtime": "Windows PC",
-  "output": "Community"
+  "output": "Community",
+  "skill": "msfs2024-export"
 }

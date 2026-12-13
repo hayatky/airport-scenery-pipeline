@@ -1,0 +1,37 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: '\.md$'
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ["--maxkb=4096"]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.4
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: pipeline-check
+        name: Pipeline input integrity check
+        entry: python3 tools/pipeline.py check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: compileall-python
+        name: Python syntax check (all scripts)
+        entry: python3 -m compileall -q tools tests airports/ROMY/src airports/ROMY/movie
+        language: system
+        pass_filenames: false
+        types: [python]

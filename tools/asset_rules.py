@@ -21,19 +21,85 @@ FORBIDDEN_PROCEDURAL_NODES: frozenset[str] = frozenset(
     }
 )
 
+REQUIRED_METRIC_KEYS: frozenset[str] = frozenset(
+    {
+        "object_count",
+        "evaluated_triangles",
+        "materials",
+        "objects_without_material",
+        "meshes_without_uv",
+        "degenerate_uv_meshes",
+        "unapplied_scale_objects",
+        "unapplied_rotation_objects",
+        "procedural_material_nodes",
+        "valid_image_count",
+        "opaque_materials_without_images",
+        "non_uv_image_nodes",
+        "unassigned_image_nodes",
+        "unsaved_images",
+        "missing_images",
+        "wire_edges",
+        "over_manifold_edges",
+        "inconsistent_normal_edges",
+        "zero_area_faces",
+    }
+)
+
+ALL_ERROR_RULES: frozenset[str] = frozenset(
+    {
+        "missing_metrics",
+        "empty_selection",
+        "empty_geometry",
+        "triangle_budget",
+        "missing_materials",
+        "unassigned_material",
+        "material_budget",
+        "missing_uv",
+        "degenerate_uv",
+        "unapplied_scale",
+        "unapplied_rotation",
+        "procedural_nodes",
+        "missing_image_textures",
+        "opaque_material_missing_image",
+        "non_uv_image_coordinates",
+        "unassigned_image_nodes",
+        "unsaved_images",
+        "missing_images",
+        "wire_edges",
+        "over_manifold_edges",
+        "inconsistent_normals",
+        "zero_area_faces",
+        "boundary_edges",
+    }
+)
+
+ALL_WARNING_RULES: frozenset[str] = frozenset(
+    {
+        "foundation_floating",
+        "foundation_skirt",
+        "uv_out_of_bounds",
+        "unused_procedural_nodes",
+    }
+)
+
 
 @dataclass(frozen=True)
 class AssetProfile:
-    """Quality thresholds defined by docs/ASSET_SPEC.md."""
+    """Quality thresholds aligned with docs/ASSET_SPEC.md."""
 
     name: str
     max_triangles: int
     max_materials: int
+    require_materials: bool = True
+    require_image_textures: bool = True
     require_uv: bool = True
     allow_procedural_nodes: bool = False
     require_applied_transform: bool = True
-    max_non_manifold_edges: int = 0
+    max_wire_edges: int = 0
+    max_over_manifold_edges: int = 0
+    max_inconsistent_normal_edges: int = 0
     max_zero_area_faces: int = 0
+    max_boundary_edges: int | None = None
     max_missing_images: int = 0
     warn_z_min_above_m: float = 0.05
 
@@ -42,12 +108,16 @@ PROFILES: dict[str, AssetProfile] = {
     "tower": AssetProfile(name="tower", max_triangles=15_000, max_materials=3),
     "tower_lod1": AssetProfile(name="tower_lod1", max_triangles=5_000, max_materials=3),
     "tower_lod2": AssetProfile(name="tower_lod2", max_triangles=1_500, max_materials=3),
+    "tower_lod3": AssetProfile(name="tower_lod3", max_triangles=200, max_materials=1),
     "building": AssetProfile(name="building", max_triangles=30_000, max_materials=4),
     "building_lod1": AssetProfile(
         name="building_lod1", max_triangles=10_000, max_materials=4
     ),
     "building_lod2": AssetProfile(
         name="building_lod2", max_triangles=3_000, max_materials=3
+    ),
+    "building_lod3": AssetProfile(
+        name="building_lod3", max_triangles=300, max_materials=1
     ),
 }
 
@@ -67,7 +137,27 @@ def evaluate_asset_metrics(
     errors: list[dict[str, Any]] = []
     warnings: list[dict[str, Any]] = []
 
-    object_count = int(metrics.get("object_count", 0))
+    missing_keys = sorted(REQUIRED_METRIC_KEYS - set(metrics))
+    if missing_keys:
+        errors.append(
+            {
+                "rule": "missing_metrics",
+                "message": (
+                    f"Metrics payload is missing required key(s): "
+                    f"{', '.join(missing_keys)}."
+                ),
+                "keys": missing_keys,
+            }
+        )
+        return {
+            "passed": False,
+            "profile": asdict(profile),
+            "errors": errors,
+            "warnings": warnings,
+            "metrics": metrics,
+        }
+
+    object_count = int(metrics["object_count"])
     if object_count == 0:
         errors.append(
             {
@@ -76,7 +166,21 @@ def evaluate_asset_metrics(
             }
         )
 
-    triangles = int(metrics.get("evaluated_triangles", 0))
+    triangles = int(metrics["evaluated_triangles"])
+    empty_mesh_objects = list(metrics.get("empty_mesh_objects", []))
+    if object_count > 0 and (triangles <= 0 or empty_mesh_objects):
+        errors.append(
+            {
+                "rule": "empty_geometry",
+                "message": (
+                    f"Inspected scope has empty geometry "
+                    f"(triangles={triangles}, empty_objects={len(empty_mesh_objects)})."
+                ),
+                "triangles": triangles,
+                "objects": empty_mesh_objects,
+            }
+        )
+
     if triangles > profile.max_triangles:
         errors.append(
             {
@@ -90,7 +194,28 @@ def evaluate_asset_metrics(
             }
         )
 
-    materials = list(metrics.get("materials", []))
+    materials = list(metrics["materials"])
+    if profile.require_materials and object_count > 0 and len(materials) == 0:
+        errors.append(
+            {
+                "rule": "missing_materials",
+                "message": "No materials are assigned to any evaluated faces.",
+            }
+        )
+
+    objects_without_material = list(metrics["objects_without_material"])
+    if profile.require_materials and objects_without_material:
+        errors.append(
+            {
+                "rule": "unassigned_material",
+                "message": (
+                    f"{len(objects_without_material)} object(s) have faces without "
+                    "an assigned material."
+                ),
+                "objects": objects_without_material,
+            }
+        )
+
     if len(materials) > profile.max_materials:
         errors.append(
             {
@@ -105,17 +230,29 @@ def evaluate_asset_metrics(
             }
         )
 
-    missing_uv = list(metrics.get("meshes_without_uv", []))
+    missing_uv = list(metrics["meshes_without_uv"])
     if profile.require_uv and missing_uv:
         errors.append(
             {
                 "rule": "missing_uv",
-                "message": f"{len(missing_uv)} mesh(es) lack UV maps.",
-                "meshes": missing_uv,
+                "message": f"{len(missing_uv)} object(s) lack UV maps.",
+                "objects": missing_uv,
             }
         )
 
-    unapplied_scale = list(metrics.get("unapplied_scale_objects", []))
+    degenerate_uv = list(metrics["degenerate_uv_meshes"])
+    if profile.require_uv and degenerate_uv:
+        errors.append(
+            {
+                "rule": "degenerate_uv",
+                "message": (
+                    f"{len(degenerate_uv)} object(s) have zero-area or non-finite UVs."
+                ),
+                "objects": degenerate_uv,
+            }
+        )
+
+    unapplied_scale = list(metrics["unapplied_scale_objects"])
     if profile.require_applied_transform and unapplied_scale:
         errors.append(
             {
@@ -125,53 +262,155 @@ def evaluate_asset_metrics(
             }
         )
 
-    unapplied_rotation = list(metrics.get("unapplied_rotation_objects", []))
+    unapplied_rotation = list(metrics["unapplied_rotation_objects"])
     if profile.require_applied_transform and unapplied_rotation:
         errors.append(
             {
                 "rule": "unapplied_rotation",
-                "message": f"{len(unapplied_rotation)} object(s) have unapplied rotation.",
+                "message": (
+                    f"{len(unapplied_rotation)} object(s) have unapplied rotation."
+                ),
                 "objects": unapplied_rotation,
             }
         )
 
-    procedural = dict(metrics.get("procedural_material_nodes", {}))
+    procedural = dict(metrics["procedural_material_nodes"])
     if not profile.allow_procedural_nodes and procedural:
         errors.append(
             {
                 "rule": "procedural_nodes",
                 "message": (
-                    f"{len(procedural)} material(s) depend on Blender procedural/geometry nodes."
+                    f"{len(procedural)} material(s) depend on connected Blender "
+                    "procedural/geometry nodes."
                 ),
                 "materials": procedural,
             }
         )
 
-    missing_images = list(metrics.get("missing_images", []))
+    valid_image_count = int(metrics["valid_image_count"])
+    if (
+        profile.require_image_textures
+        and object_count > 0
+        and len(materials) > 0
+        and valid_image_count == 0
+    ):
+        errors.append(
+            {
+                "rule": "missing_image_textures",
+                "message": (
+                    "No valid image texture is connected to any active material output."
+                ),
+            }
+        )
+
+    opaque_without_images = list(metrics["opaque_materials_without_images"])
+    if profile.require_image_textures and opaque_without_images:
+        errors.append(
+            {
+                "rule": "opaque_material_missing_image",
+                "message": (
+                    f"{len(opaque_without_images)} opaque material(s) have no "
+                    "connected valid image texture."
+                ),
+                "materials": opaque_without_images,
+            }
+        )
+
+    non_uv_image_nodes = list(metrics["non_uv_image_nodes"])
+    if non_uv_image_nodes:
+        errors.append(
+            {
+                "rule": "non_uv_image_coordinates",
+                "message": (
+                    f"{len(non_uv_image_nodes)} connected Image Texture node(s) "
+                    "use non-UV coordinates (e.g. Object/Generated)."
+                ),
+                "nodes": non_uv_image_nodes,
+            }
+        )
+
+    unassigned_image_nodes = list(metrics["unassigned_image_nodes"])
+    if unassigned_image_nodes:
+        errors.append(
+            {
+                "rule": "unassigned_image_nodes",
+                "message": (
+                    f"{len(unassigned_image_nodes)} connected Image Texture node(s) "
+                    "have no image assigned."
+                ),
+                "nodes": unassigned_image_nodes,
+            }
+        )
+
+    unsaved_images = list(metrics["unsaved_images"])
+    if unsaved_images:
+        errors.append(
+            {
+                "rule": "unsaved_images",
+                "message": (
+                    f"{len(unsaved_images)} connected image(s) are generated or "
+                    "unsaved."
+                ),
+                "images": unsaved_images,
+            }
+        )
+
+    missing_images = list(metrics["missing_images"])
     if len(missing_images) > profile.max_missing_images:
         errors.append(
             {
                 "rule": "missing_images",
-                "message": f"{len(missing_images)} image texture reference(s) are missing on disk.",
+                "message": (
+                    f"{len(missing_images)} connected image texture reference(s) "
+                    "are missing on disk."
+                ),
                 "images": missing_images,
             }
         )
 
-    non_manifold = int(metrics.get("non_manifold_edges", 0))
-    if non_manifold > profile.max_non_manifold_edges:
+    wire_edges = int(metrics["wire_edges"])
+    if wire_edges > profile.max_wire_edges:
         errors.append(
             {
-                "rule": "non_manifold_edges",
+                "rule": "wire_edges",
                 "message": (
-                    f"Found {non_manifold} non-manifold edge(s) "
-                    f"(limit {profile.max_non_manifold_edges})."
+                    f"Found {wire_edges} isolated wire edge(s) "
+                    f"(limit {profile.max_wire_edges})."
                 ),
-                "actual": non_manifold,
-                "limit": profile.max_non_manifold_edges,
+                "actual": wire_edges,
+                "limit": profile.max_wire_edges,
             }
         )
 
-    zero_area = int(metrics.get("zero_area_faces", 0))
+    over_manifold = int(metrics["over_manifold_edges"])
+    if over_manifold > profile.max_over_manifold_edges:
+        errors.append(
+            {
+                "rule": "over_manifold_edges",
+                "message": (
+                    f"Found {over_manifold} edge(s) shared by 3+ faces "
+                    f"(limit {profile.max_over_manifold_edges})."
+                ),
+                "actual": over_manifold,
+                "limit": profile.max_over_manifold_edges,
+            }
+        )
+
+    inconsistent_normals = int(metrics["inconsistent_normal_edges"])
+    if inconsistent_normals > profile.max_inconsistent_normal_edges:
+        errors.append(
+            {
+                "rule": "inconsistent_normals",
+                "message": (
+                    f"Found {inconsistent_normals} edge(s) with inconsistent adjacent "
+                    f"face normals (limit {profile.max_inconsistent_normal_edges})."
+                ),
+                "actual": inconsistent_normals,
+                "limit": profile.max_inconsistent_normal_edges,
+            }
+        )
+
+    zero_area = int(metrics["zero_area_faces"])
     if zero_area > profile.max_zero_area_faces:
         errors.append(
             {
@@ -182,6 +421,36 @@ def evaluate_asset_metrics(
                 ),
                 "actual": zero_area,
                 "limit": profile.max_zero_area_faces,
+            }
+        )
+
+    boundary_edges = int(metrics.get("boundary_edges", 0))
+    if (
+        profile.max_boundary_edges is not None
+        and boundary_edges > profile.max_boundary_edges
+    ):
+        errors.append(
+            {
+                "rule": "boundary_edges",
+                "message": (
+                    f"Found {boundary_edges} open boundary edge(s) "
+                    f"(limit {profile.max_boundary_edges})."
+                ),
+                "actual": boundary_edges,
+                "limit": profile.max_boundary_edges,
+            }
+        )
+
+    unused_procedural = dict(metrics.get("unused_procedural_nodes", {}))
+    if unused_procedural:
+        warnings.append(
+            {
+                "rule": "unused_procedural_nodes",
+                "message": (
+                    f"{len(unused_procedural)} material(s) contain disconnected "
+                    "procedural/geometry nodes; clean them up before release."
+                ),
+                "materials": unused_procedural,
             }
         )
 
@@ -217,10 +486,10 @@ def evaluate_asset_metrics(
             {
                 "rule": "uv_out_of_bounds",
                 "message": (
-                    f"{len(uv_out_of_bounds)} mesh(es) have UVs outside [0, 1]; "
+                    f"{len(uv_out_of_bounds)} object(s) have UVs outside [0, 1]; "
                     "verify whether tiling/trim UVs are intentional."
                 ),
-                "meshes": uv_out_of_bounds,
+                "objects": uv_out_of_bounds,
             }
         )
 

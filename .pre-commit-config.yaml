@@ -14,15 +14,20 @@ repos:
       - id: check-added-large-files
         args: ["--maxkb=4096"]
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.11.4
-    hooks:
-      - id: ruff-check
-        args: ["--fix"]
-      - id: ruff-format
-
   - repo: local
     hooks:
+      - id: ruff-check
+        name: Ruff lint (locked uv environment)
+        entry: uv run --locked ruff check --fix
+        language: system
+        types_or: [python, pyi]
+        exclude: '^airports/ROMY/(src|movie)/'
+      - id: ruff-format
+        name: Ruff format (locked uv environment)
+        entry: uv run --locked ruff format
+        language: system
+        types_or: [python, pyi]
+        exclude: '^airports/ROMY/(src|movie)/'
       - id: pipeline-check
         name: Pipeline input integrity check
         entry: python3 tools/pipeline.py check

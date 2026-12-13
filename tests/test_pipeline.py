@@ -94,11 +94,18 @@ def test_assets_passes_when_checksum_matches(
     model_dir.mkdir()
     blend = model_dir / "ROMY.blend"
     blend.write_bytes(b"clean-blend-bytes")
+    scenery_dir = tmp_path / "scenery"
+    scenery_dir.mkdir()
+    clean_asset = scenery_dir / "ROMY_Tower_clean.blend"
+    clean_asset.write_bytes(b"tower-clean-bytes")
     cfg = {
         "release": "v0.1.0",
         "assets": {
             "model/ROMY.blend": pipeline.digest(blend),
+            "scenery/ROMY_Tower_clean.blend": pipeline.digest(clean_asset),
         },
     }
-    pipeline.assets(tmp_path, cfg, mode="verify", include_extras=False)
-    assert "OK model/ROMY.blend" in capsys.readouterr().out
+    pipeline.assets(tmp_path, cfg, mode="verify", include_extras=True)
+    out = capsys.readouterr().out
+    assert "OK model/ROMY.blend" in out
+    assert "OK scenery/ROMY_Tower_clean.blend" in out

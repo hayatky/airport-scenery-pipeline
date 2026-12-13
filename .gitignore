@@ -13,6 +13,7 @@ work/
 build/
 dist/
 *.blend*
+*.dds
 *.mp4
 *.wav
 *.zip

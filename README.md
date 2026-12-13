@@ -10,14 +10,17 @@
 
 本プロジェクトは、AI 生成 3D モデルをゲーム／シミュレーターへ持ち込む際によく起きる失敗（UV 未展開、過剰なマテリアル数、ノード依存表現、引き継げないトポロジ）を踏まえ、次の 3 原則で運用します。
 
-1. **リファレンスモデルとシーナリーアセットを分離する**：v0.1.0 の `ROMY.blend`（150 マテリアル・約 2,085 万面・UV 欠落多数）は寸法・外観の基準として固定し、そのまま自動変換するのではなく [アセット制作規約](docs/ASSET_SPEC.md) に沿ってクリーンに再構築します。
-2. **人間の制作者基準を満たす**：左右対称で読みやすいトポロジ、論理的なシームと人間可読な UV、1〜3 マテリアルに整理された PBR 画像テクスチャ、適切な原点・基礎スカート・LOD を標準にします。
+1. **リファレンスモデルとシーナリーアセットを分離する**：v0.1.0 の `ROMY.blend`（150 マテリアル・約 2,085 万面・UV 欠落多数）は寸法・外観の基準として固定します。生成コード（`airports/ROMY/src/`）に残る寸法・回転対称構造・素材ベイクは活かしつつ、メッシュ・UV・マテリアルは [アセット制作規約](docs/ASSET_SPEC.md) に沿ってクリーンに再構築します。
+2. **人間の制作者基準と実機仕様を満たす**：対称／回転対称で読みやすいトポロジ、論理的なシームと人間可読な UV（トリムシート／アトラス併用）、標準 PBR 画像テクスチャ、両シミュレーター仕様（X-Plane 12 の NML F0・通常アルファ透過、MSFS 2024 の COMP・DirectX Normal・最終 LOD3）に整合した構造を標準にします。
 3. **Agent Skills と自動品質ゲートで再現性を保つ**：すべての工程を無理に Python スクリプトへ押し込まず、[`.agents/skills/`](.agents/skills/) の標準手順書と、Blender / Python による自動検査（[tools/inspect_asset.py](tools/inspect_asset.py)）を組み合わせて再現可能な工程を作ります。
 
-## 現在の到達点とパイロット対象
+## 現在の到達点と次のステップ
 
-- **完了済み（v0.1.0 / v0.1.1）**：空港全域のリファレンスモデル、生成コード、80 枚の比較用画像、施設ごとのメッシュ集計・検証記録、およびリポジトリ品質管理基盤（規約・Agent Skills・QA ツール・テスト・CI）。
-- **次のパイロット対象**：管制塔本体＋キャブ（コレクション `50` の塔部分＋`54`）をクリーンアセットとして再構築し、X-Plane 12 と MSFS 2024 の両環境で実機検証を行う。
+- **公開済みリリース（v0.1.0 / v0.1.1）**：空港全域のリファレンスモデル、生成コード、80 枚の比較用画像、映像・楽曲、施設ごとのメッシュ集計・検証記録。
+- **`main` ブランチで整備済み**：シーナリー制作規約、Agent Skills（5 スキル）、Blender/Python 自動品質検査（`tools/inspect_asset.py` + `tools/asset_rules.py`）、Blender 統合テストを含む pytest スイート、pre-commit、GitHub Actions CI。
+- **次のステップ（パイロット着手順）**：
+  1. **最小試験モデルでの両シミュレーター疎通（Phase 0.5）**：簡易塔身＋窓 1 区画＋透過＋発光＋方向テスト用 Normal で、Blender 5.3.1 → 両エクスポーター → 実機配置の互換性と座標基準を先に確定する。
+  2. **管制塔本体＋キャブのクリーン再構築と実機検証（Phase 1〜2）**：本制作・QA・実編集テストを経て、X-Plane 12 と MSFS 2024 の両環境で計測・比較する。
 - **検証環境構成**：
   - **macOS**：リポジトリ管理、Blender 5.3.1 でのモデリング・UV/テクスチャ整理・自動 QA 検査
   - **Windows PC（LAN 内）**：MSFS 2024（導入済み）および X-Plane 12（導入可能）での SDK ビルド・配置・実機計測
@@ -33,7 +36,7 @@
 ├── docs/                 # 制作規約（ASSET_SPEC）、工程（WORKFLOW）、開発ガイド（CONTRIBUTING）
 ├── targets/              # シミュレーター別の設定（xplane12 / msfs2024）
 ├── tools/                # 入力検証（pipeline.py）、アセット品質ゲート（asset_rules.py / inspect_asset.py）
-├── tests/                # ユニットテスト・リポジトリ整合性テスト（pytest）
+├── tests/                # ユニットテスト・Blender QA 統合テスト・リポジトリ整合性テスト（pytest）
 ├── AGENTS.md             # ルート開発ルール（人間・AI エージェント共通）
 └── pyproject.toml        # Python / ruff / pytest 設定
 ```
@@ -55,7 +58,7 @@ uv run --no-project python tools/pipeline.py verify
 開発用ツール（lint / format / テスト / pre-commit）をまとめて実行する場合：
 
 ```sh
-uv sync --dev
+uv sync --dev --locked
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
@@ -63,7 +66,7 @@ uv run pre-commit install
 ```
 
 - `check` は画像の SHA-256、ギャラリーのリンク、記録済みの検査結果を照合します。Blender での再検査は [空港別の手順](airports/ROMY/AGENTS.md) に従います。
-- `plan` は対象施設のメッシュ数と変換先を表示します。設定は [airport.json](airports/ROMY/airport.json) と [targets/](targets/) にあります。
+- `plan` は対象セクションのメッシュ集計と変換先を表示します。設定は [airport.json](airports/ROMY/airport.json) と [targets/](targets/) にあります。
 - `fetch` は編集用のリファレンスモデルを `airports/ROMY/model/ROMY.blend` に保存します（既存の変更は上書きしません）。
 - クリーンアセットの自動品質検査は [tools/inspect_asset.py](tools/inspect_asset.py) を使います（手順は [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) を参照）。
 
@@ -71,8 +74,8 @@ uv run pre-commit install
 
 ## ドキュメント一覧
 
-- [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) — シーナリー向け 3D アセット制作規約（トポロジ・対称性・UV・PBR・LOD・命名規則）
-- [docs/WORKFLOW.md](docs/WORKFLOW.md) — リファレンスから両シミュレーター出力までの制作・検証フロー
+- [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) — シーナリー向け 3D アセット制作規約（トポロジ・対称性・UV・PBR・LOD・命名規則・実編集テスト）
+- [docs/WORKFLOW.md](docs/WORKFLOW.md) — 最小疎通試験から管制塔パイロット・両シミュレーター検証までの工程
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — 開発環境構築、チェック手順、公開禁止ファイルルール
 - [AGENTS.md](AGENTS.md) — AI エージェントおよび開発者向けの必須手順
 - [LICENSING.md](LICENSING.md) — ライセンスと再配布条件

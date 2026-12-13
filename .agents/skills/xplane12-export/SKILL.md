@@ -1,6 +1,6 @@
 ---
 name: xplane12-export
-description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom Scenery package (OBJ8, packed NML/LIT textures, BLEND_GLASS, WED placement, and in-sim verification checklist).
+description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom Scenery package (OBJ8, NML with F0/metalness, LIT, alpha glass sorting, WED placement, and in-sim verification checklist).
 ---
 
 # X-Plane 12 Export & Verification
@@ -10,8 +10,8 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 ## 前提と環境
 
 - 入力：`docs/ASSET_SPEC.md` 準拠のクリーンソース（`.blend` および共通 PBR テクスチャ）
-- ツール：XPlane2Blender（対応 Blender バージョンを確認）、WorldEditor（WED）、X-Plane 12 本体（Windows PC または macOS）
-- **重要**：制作環境の Blender 5.3.1 と XPlane2Blender の対応バージョンが異なる場合は、クリーンソースから標準中間形式（glTF 等）で書き出し、XPlane2Blender 対応版の Blender（例：4.2 LTS）へ読み込んでエクスポートする。
+- ツール：XPlane2Blender（実際に動作確認した Blender バージョンを記録）、WorldEditor（WED）、X-Plane 12 本体（Windows PC または macOS）
+- **互換性の先行検証**：制作環境（Blender 5.3.1）と XPlane2Blender の対応バージョンが異なる場合は、本制作前に最小試験モデルで中間形式または互換 Blender 経由の書き出し（原点・軸・UV・法線・透過・LOD）を検証し、動作したツールバージョンを記録する。
 
 ## 手順
 
@@ -21,21 +21,23 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 
 | X-Plane テクスチャ | チャンネル構成 | 備考 |
 | --- | --- | --- |
-| `<asset>.png` / `.dds` | RGB = BaseColor (sRGB), A = Opacity | 透過ガラスがない場合は不透明。AO は必要に応じ弱く合成 |
-| `<asset>_NML.png` | R = Normal X, G = Normal Y (OpenGL `+Y`), B = Metallic, A = Glossiness (`1 - Roughness`) | `NORMAL_METALNESS` と組み合わせて使用 |
-| `<asset>_LIT.png` / `.dds` | RGB = Emissive (sRGB) | 夜間発光がある場合のみ |
+| `<asset>.png` / `.dds` | RGB = BaseColor (sRGB), A = Opacity | 透過部以外は不透明。AO は必要に応じ弱く合成 |
+| `<asset>_NML.png` | R = Normal X, G = Normal Y (OpenGL `+Y`), **B = F0 / Metalness**, A = Glossiness (`1 - Roughness`) | `NORMAL_METALNESS` と併用。**非金属でも B=0 にせず、コンクリート 0.02〜0.04・ガラス 0.06 等の正面反射率 F0 を材質別に設定する** |
+| `<asset>_LIT.png` / `.dds` | RGB = Emissive (sRGB) | 夜間発光がある場合のみ。輝度は実機で調整する |
 
-※ X-Plane OBJ8 は原則 **1 OBJ = 1 テクスチャセット**。不透明部と透過ガラス（`BLEND_GLASS`）を分ける場合は、必要に応じてガラスを別 OBJ に分離するか、アトラス構成と描画順（ガラスを最後）を厳密に管理する。
+### 2. ガラス透過と OBJ8 エクスポート設定（XPlane2Blender）
 
-### 2. OBJ8 エクスポート設定（XPlane2Blender）
+> **重要（`BLEND_GLASS` 禁止）**：`BLEND_GLASS` は航空機用であり、シーナリー（`EXPORT_TYPE_SCENERY` / `INSTANCED_SCENERY`）では使用できません（XPlane2Blender でもエラーになります）。シーナリー用ガラスに `BLEND_GLASS` を指定しないでください。
 
 1. コレクション単位で Root Collection を設定し、ファイル名（例：`ROMY_Tower.obj`）を指定する。
 2. マテリアル／OBJ 設定を確認する：
    - `NORMAL_METALNESS` 有効、`GLOBAL_specular 1.0`
-   - ガラス部には `BLEND_GLASS` を設定し、不透明面の後に描画されるようにする
-   - LOD 距離を設定する（例：`LOD0` 0–500 m、`LOD1` 500–2000 m、`LOD2` 2000–8000 m。実機で調整）
-   - 夜間発光がある場合は `_LIT` テクスチャを割り当てる
-3. OBJ8 をエクスポートし、生成された `.obj` のヘッダー（`TEXTURE`, `TEXTURE_NORMAL`, `TEXTURE_LIT`, `NORMAL_METALNESS`, `BLEND_GLASS`, `ATTR_LOD`）をテキストで確認する。
+   - **ガラス表現**：通常のアルファ透過と描画順（不透明な内装・外殻を先に描き、透過ガラスを後に描く）を基本とし、必要に応じて透過部の OBJ 分離や、遠景 LOD での不透明窓表現への切替を比較・検証する。
+   - LOD 距離を設定する（例：`LOD0` 0–500 m、`LOD1` 500–2000 m、`LOD2` 2000–8000 m。実機で調整）。
+   - 夜間発光がある場合は `_LIT` テクスチャを割り当てる。
+3. OBJ8 をエクスポートし、生成された `.obj` を確認する：
+   - ヘッダーの `TEXTURE`, `TEXTURE_NORMAL`, `TEXTURE_LIT`, `NORMAL_METALNESS` を確認する。
+   - 描画命令セクションで `ATTR_LOD` の範囲と各 LOD に割り当てられた `TRIS` ブロック（実際の頂点・三角形数と描画順）を確認する。
 
 ### 3. WorldEditor（WED）での配置とパッケージ化
 
@@ -46,14 +48,14 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 
 ### 4. 実機検証と記録
 
-実機（X-Plane 12）で以下を確認し、結果を `targets/xplane12/` 配下の検証ログ（または `work/` の計測記録）に残す：
+実機（X-Plane 12）で以下を確認し、結果を検証記録（`airports/<ICAO>/scenery/<asset>/` または `work/`）に残す：
 
-- [ ] 昼間・薄暮・夜間の外観（色味・粗さ・金属感・夜間発光）
-- [ ] ガラスの透過とキャブ内部の視認性（Z-fighting や透過抜けがないか）
+- [ ] 昼間・薄暮・夜間の外観（非金属の F0 反射、金属感、粗さ、`_LIT` 発光輝度）
+- [ ] ガラスの透過とキャブ内部・遠側の窓・背景の航空機や雲が消えないか（描画順破綻・Z-fighting・影の挙動）
 - [ ] 地表接地（浮き・埋まりがないか、基礎スカートが機能しているか）
 - [ ] 既存空港建物との重複がないか
 - [ ] 距離変化時の LOD 切替に急な欠落・ポップがないか
 - [ ] フレーム時間（中央値・95 パーセンタイル）、VRAM 使用量、パッケージ容量
-- [ ] 手動操作した箇所と所要時間（次回改善用）
+- [ ] 使用した Blender / XPlane2Blender / WED / X-Plane 12 のバージョン、手動操作箇所と所要時間
 
 ※ 実機未確認の項目は「未検証」と明記すること。SDK 本体や X-Plane 付属ファイルはリポジトリへコミットしない。

@@ -34,8 +34,12 @@ def assets(folder, config, mode, include_extras):
         if not include_extras and name != "model/ROMY.blend":
             continue
         check(
-            re.fullmatch(
-                r"(model/[A-Za-z0-9-]+\.blend|movie/[A-Za-z0-9-]+\.(?:mp4|wav))", name
+            ".." not in name
+            and re.fullmatch(
+                r"(model/[A-Za-z0-9._-]+\.blend"
+                r"|movie/[A-Za-z0-9._-]+\.(?:mp4|wav)"
+                r"|scenery/[A-Za-z0-9._-]+\.(?:blend|zip))",
+                name,
             ),
             name,
         )

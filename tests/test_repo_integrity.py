@@ -8,6 +8,10 @@ import re
 import subprocess
 from pathlib import Path
 
+import yaml
+
+from tools import asset_rules
+
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS_DIR = ROOT / ".agents" / "skills"
 
@@ -23,22 +27,17 @@ FORBIDDEN_TRACKED_PATTERNS = (
     re.compile(r"(^|/)local-only/"),
     re.compile(r"(^|/)work/"),
     re.compile(r"\.blend\d*$"),
-    re.compile(r"\.(mp4|wav|zip|pem|key|pfx|p12|token|secrets)$"),
+    re.compile(r"\.(dds|mp4|wav|zip|pem|key|pfx|p12|token|secrets)$"),
     re.compile(r"(^|/)\.env(\.|$)"),
 )
 
 
-def _parse_frontmatter(text: str) -> dict[str, str]:
+def _parse_frontmatter(text: str) -> dict:
     match = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
     assert match, "SKILL.md must begin with YAML frontmatter delimited by ---"
-    data: dict[str, str] = {}
-    for line in match.group(1).splitlines():
-        if not line.strip() or line.strip().startswith("#"):
-            continue
-        key, sep, value = line.partition(":")
-        assert sep == ":", f"Malformed frontmatter line: {line!r}"
-        data[key.strip()] = value.strip().strip('"').strip("'")
-    return data
+    parsed = yaml.safe_load(match.group(1))
+    assert isinstance(parsed, dict), "YAML frontmatter must parse as a mapping"
+    return parsed
 
 
 def test_agent_skills_exist_and_have_valid_frontmatter() -> None:
@@ -51,9 +50,26 @@ def test_agent_skills_exist_and_have_valid_frontmatter() -> None:
         assert fm.get("name") == skill_file.parent.name, (
             f"Frontmatter name in {skill_file} must match directory name"
         )
-        assert len(fm.get("description", "")) >= 20, (
+        desc = fm.get("description", "")
+        assert isinstance(desc, str) and len(desc) >= 20, (
             f"Frontmatter description in {skill_file} is missing or too short"
         )
+
+
+def test_qa_skill_references_only_real_rule_names() -> None:
+    qa_skill = (SKILLS_DIR / "scenery-asset-qa" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    all_known_rules = asset_rules.ALL_ERROR_RULES | asset_rules.ALL_WARNING_RULES
+    for rule in all_known_rules:
+        assert f"`{rule}`" in qa_skill, (
+            f"Rule `{rule}` from tools/asset_rules.py is missing in scenery-asset-qa/SKILL.md"
+        )
+
+
+def test_xplane_docs_do_not_require_blend_glass_for_scenery() -> None:
+    xp_skill = (SKILLS_DIR / "xplane12-export" / "SKILL.md").read_text(encoding="utf-8")
+    assert "使用できません" in xp_skill or "禁止" in xp_skill
 
 
 def test_target_manifests_schema_and_skill_links() -> None:
@@ -67,6 +83,8 @@ def test_target_manifests_schema_and_skill_links() -> None:
         assert isinstance(data["verified_in_sim"], bool)
         if data["status"] == "planned":
             assert data["verified_in_sim"] is False
+        if data["status"] == "verified":
+            assert data["verified_in_sim"] is True
         for key in ("model", "editor", "runtime", "output", "skill"):
             assert data.get(key), f"Missing '{key}' in {path}"
         skill_path = SKILLS_DIR / data["skill"] / "SKILL.md"
@@ -99,7 +117,6 @@ def test_markdown_local_links_resolve() -> None:
 
     for md_path in md_files:
         text = md_path.read_text(encoding="utf-8")
-        # Strip fenced code blocks before checking links.
         text_no_code = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
         text_no_code = re.sub(r"~~~.*?~~~", "", text_no_code, flags=re.DOTALL)
         for target in link_re.findall(text_no_code):
@@ -117,15 +134,16 @@ def test_markdown_local_links_resolve() -> None:
 
 def test_no_forbidden_files_tracked_in_git() -> None:
     result = subprocess.run(
-        ["git", "ls-files"],
+        ["git", "ls-files", "-z"],
         cwd=ROOT,
         capture_output=True,
         text=True,
         check=True,
     )
+    tracked_paths = [p for p in result.stdout.split("\0") if p]
     violations = [
         path
-        for path in result.stdout.splitlines()
+        for path in tracked_paths
         if any(pattern.search(path) for pattern in FORBIDDEN_TRACKED_PATTERNS)
     ]
     assert not violations, "Forbidden tracked files:\n" + "\n".join(violations)

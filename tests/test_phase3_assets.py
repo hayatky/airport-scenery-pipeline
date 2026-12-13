@@ -18,7 +18,7 @@ ASSETS = {"jetway": jetway, "annex": annex}
 
 
 def read(name):
-    return json.loads((ROOT / name).read_text())
+    return json.loads((ROOT / name).read_text(encoding="utf-8"))
 
 
 def test_fixed_guids_and_placements():
@@ -40,9 +40,10 @@ def test_fixed_guids_and_placements():
         sorted(g["portal_world_m"][0] - terminal["center_world_m"][0] for g in gates)
         == terminal["portal_x_m"]
     )
-    assert config["instances"] == [
-        dict(gate=g["gate"], **g["placement"]) for g in gates
-    ]
+    assert [
+        {k: v for k, v in row.items() if k != "xplane12_placement"}
+        for row in config["instances"]
+    ] == [dict(gate=g["gate"], **g["placement"]) for g in gates]
     assert gates[1]["placement"].items() <= config["placement"].items()
     for g in gates:
         assert g["portal_world_m"][1] - terminal["center_world_m"][1] == 27
@@ -147,10 +148,13 @@ def test_prepare_conversion(name, tmp_path, monkeypatch):
 
     monkeypatch.setattr(workflow, "invoke", dispatch)
     workflow.produce((ROOT / name).resolve(), tiny, "blender", tmp_path, False)
-    xp = json.loads((tmp_path / "xplane12/placement.json").read_text())
+    xp = json.loads((tmp_path / "xplane12/placement.json").read_text(encoding="utf-8"))
     ms = ET.parse(tmp_path / "msfs2024/PackageSources/scene/placement.xml")
     assert UUID(ms.find(".//LibraryObject").get("name")) == UUID(config["guid"])
-    for key in ("lat", "lon", "heading"):
+    assert float(ms.find(".//SceneryObject").get("heading")) == pytest.approx(
+        (xp["heading"] + 180) % 360
+    )
+    for key in ("lat", "lon"):
         assert (
             float(ms.find(".//SceneryObject").get(key))
             == xp[key]

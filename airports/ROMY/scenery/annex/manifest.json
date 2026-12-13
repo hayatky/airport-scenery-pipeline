@@ -19,6 +19,16 @@
       "latitudeMaximum": 24.78031981,
       "longitudeMinimum": 125.29816683,
       "longitudeMaximum": 125.29820683
-    }
+    },
+    "xplane12_exclusions": [
+      {
+        "latitudeMinimum": 24.78054004,
+        "latitudeMaximum": 24.78057616,
+        "longitudeMinimum": 125.29813006,
+        "longitudeMaximum": 125.29816962,
+        "exclude_obj": false
+      }
+    ],
+    "msfs_exclusions": []
   }
 }

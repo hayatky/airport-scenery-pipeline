@@ -15,21 +15,33 @@
       "approximate": true,
       "lat": 24.77989147,
       "lon": 125.29752801,
-      "heading": 276.018827
+      "heading": 276.018827,
+      "xplane12_placement": {
+        "lat": 24.77992825,
+        "lon": 125.29753382
+      }
     },
     {
       "gate": 5,
       "approximate": true,
       "lat": 24.7795978,
       "lon": 125.29727319,
-      "heading": 308.385443
+      "heading": 308.385443,
+      "xplane12_placement": {
+        "lat": 24.77963458,
+        "lon": 125.297279
+      }
     },
     {
       "gate": 6,
       "approximate": true,
       "lat": 24.77920506,
       "lon": 125.29693241,
-      "heading": 305.205613
+      "heading": 305.205613,
+      "xplane12_placement": {
+        "lat": 24.77924184,
+        "lon": 125.29693822
+      }
     }
   ],
   "placement": {
@@ -42,6 +54,31 @@
       "latitudeMaximum": 24.7796158,
       "longitudeMinimum": 125.29725319,
       "longitudeMaximum": 125.29729319
-    }
-  }
+    },
+    "xplane12_exclusions": [
+      {
+        "latitudeMinimum": 24.77920631,
+        "latitudeMaximum": 24.77924243,
+        "longitudeMinimum": 125.29690314,
+        "longitudeMaximum": 125.2969427,
+        "exclude_obj": false
+      },
+      {
+        "latitudeMinimum": 24.77961878,
+        "latitudeMaximum": 24.7796549,
+        "longitudeMinimum": 125.29726268,
+        "longitudeMaximum": 125.29730224,
+        "exclude_obj": false
+      },
+      {
+        "latitudeMinimum": 24.77992539,
+        "latitudeMaximum": 24.77996151,
+        "longitudeMinimum": 125.2975259,
+        "longitudeMaximum": 125.29756546,
+        "exclude_obj": false
+      }
+    ],
+    "msfs_exclusions": []
+  },
+  "replace_airport_jetways": true
 }

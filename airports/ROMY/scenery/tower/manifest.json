@@ -5,7 +5,12 @@
   "msfs_night_emissive_scale": 12.0,
   "msfs_unlit_red_object": "ROMY_Tower_Anemometer_LOD0",
   "guid": "95C94AE4-48A2-4C56-B788-5DB063069B6C",
-  "min_size": [35, 18, 6, 0],
+  "min_size": [
+    35,
+    18,
+    6,
+    0
+  ],
   "placement": {
     "approximate": true,
     "lat": 24.78036334,
@@ -18,17 +23,30 @@
       "alt": "42.8M"
     },
     "msfs_building_exclusion": [
-      [24.78019347, 125.29792254],
-      [24.78053321, 125.29821728],
-      [24.78041548, 125.29838009],
-      [24.78007574, 125.29808534]
+      [
+        24.78022176,
+        125.29761276
+      ],
+      [
+        24.78075956,
+        125.29807941
+      ],
+      [
+        24.78034474,
+        125.29865298
+      ],
+      [
+        24.77980693,
+        125.29818633
+      ]
     ],
     "exclusion": {
-      "latitudeMinimum": 24.78022834,
-      "latitudeMaximum": 24.78049834,
-      "longitudeMinimum": 125.29792191,
-      "longitudeMaximum": 125.29821791,
-      "excludeGenericBuildingObjects": true
+      "latitudeMinimum": 24.77980693,
+      "latitudeMaximum": 24.78075956,
+      "longitudeMinimum": 125.29761276,
+      "longitudeMaximum": 125.29865298,
+      "excludeGenericBuildingObjects": true,
+      "excludeSimPropContainer": true
     },
     "xplane12_exclusion": {
       "latitudeMinimum": 24.780163,

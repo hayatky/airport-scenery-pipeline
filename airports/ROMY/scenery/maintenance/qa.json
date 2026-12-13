@@ -80,7 +80,19 @@
       139
     ]
   },
-  "official_export": false,
-  "sdk_built": false,
-  "verified_in_sim": false
+  "official_export": true,
+  "sdk_built": true,
+  "verified_in_sim": true,
+  "simulators": {
+    "xplane12": {
+      "version": "12.4.4-r2",
+      "verified_in_sim": true,
+      "status": "verified"
+    },
+    "msfs2024": {
+      "version": "1.9.36.0",
+      "verified_in_sim": true,
+      "status": "in_progress"
+    }
+  }
 }

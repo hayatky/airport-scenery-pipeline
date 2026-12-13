@@ -36,6 +36,7 @@ def scaffold(work, config):
         blend_glass=False,
         verified_in_sim=False,
     )
+    placement.update(placement.pop("xplane12_placement", {}))
     if "xplane12_exclusion" in placement:
         placement["exclusion"] = placement.pop("xplane12_exclusion")
     (root / "placement.json").write_text(

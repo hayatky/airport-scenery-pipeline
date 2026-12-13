@@ -19,6 +19,50 @@
       "latitudeMaximum": 24.77831544,
       "longitudeMinimum": 125.29635195,
       "longitudeMaximum": 125.29639195
-    }
+    },
+    "xplane12_exclusions": [
+      {
+        "latitudeMinimum": 24.77803518,
+        "latitudeMaximum": 24.7780713,
+        "longitudeMinimum": 125.2963543,
+        "longitudeMaximum": 125.29639386,
+        "exclude_obj": false
+      },
+      {
+        "latitudeMinimum": 24.77836706,
+        "latitudeMaximum": 24.77840318,
+        "longitudeMinimum": 125.29619551,
+        "longitudeMaximum": 125.29623507,
+        "exclude_obj": false
+      }
+    ],
+    "msfs_building_exclusion": [
+      [
+        24.77816574,
+        125.29591708
+      ],
+      [
+        24.77875308,
+        125.29642671
+      ],
+      [
+        24.77831022,
+        125.29703904
+      ],
+      [
+        24.77772288,
+        125.29652941
+      ]
+    ],
+    "msfs_exclusions": [
+      {
+        "latitudeMinimum": 24.77772288,
+        "latitudeMaximum": 24.77875308,
+        "longitudeMinimum": 125.29591708,
+        "longitudeMaximum": 125.29703904,
+        "excludeGenericBuildingObjects": true,
+        "excludeSimPropContainer": true
+      }
+    ]
   }
 }

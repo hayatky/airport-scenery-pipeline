@@ -17,7 +17,7 @@ ASSETS = {"cargo": cargo, "rescue": rescue, "maintenance": maintenance}
 
 
 def read(name):
-    return json.loads((ROOT / name).read_text())
+    return json.loads((ROOT / name).read_text(encoding="utf-8"))
 
 
 def test_guids():

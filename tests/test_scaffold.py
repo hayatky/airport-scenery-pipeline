@@ -45,6 +45,7 @@ def test_project_and_persistent_guid(tmp_path):
     )
     assert guid == UUID("76F57AF0-91F5-4EED-AE95-B262115A34B2")
     assert scene.find("ExclusionRectangle").attrib["excludeLibraryObjects"] == "TRUE"
+    assert scene.find("SceneryObject").get("heading") == "128.305833"
     assert (
         "excludeGenericBuildingObjects" not in scene.find("ExclusionRectangle").attrib
     )
@@ -103,7 +104,7 @@ def test_overlay_exclusions(tmp_path, monkeypatch, asset):
     def copy_dsf(args, *, check):
         Path(args[3]).write_bytes(Path(args[2]).read_bytes())
 
-    monkeypatch.setattr("targets.xplane12.build_overlay.subprocess.run", copy_dsf)
+    monkeypatch.setattr("targets.xplane12.bundle.subprocess.run", copy_dsf)
     build(root, "DSFTool")
     lines = (root / "overlay.txt").read_text().splitlines()
     exclusions = [line for line in lines if line.startswith("PROPERTY sim/exclude_")]
@@ -114,7 +115,7 @@ def test_overlay_exclusions(tmp_path, monkeypatch, asset):
     else:
         box = "125.298985/24.780345/125.299145/24.78049"
         assert exclusions == [
-            f"PROPERTY sim/exclude_{kind} {box}" for kind in ("obj", "fac")
+            f"PROPERTY sim/exclude_{kind} {box}" for kind in ("fac", "obj")
         ]
     placement["exclusion"]["longitudeMaximum"] = 126.01
     settings.write_text(json.dumps(placement))

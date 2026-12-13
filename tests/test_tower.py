@@ -2,12 +2,19 @@
 import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
 from PIL import Image
 
-from airports.ROMY.scenery.tower.maps import CELLS, SIZE, generate, mask_msfs_emission
+from airports.ROMY.scenery.tower.maps import (
+    CELLS,
+    SIZE,
+    generate,
+    light_console_surfaces,
+    mask_msfs_emission,
+)
 from targets.msfs2024.scaffold import project_xml
 from targets.xplane12.check_obj import BOUNDS, validate
 
@@ -25,6 +32,23 @@ def test_tower_manifest():
     )
     assert CONFIG["min_size"] == [35, 18, 6, 0]
     assert CONFIG["msfs_night_emissive_scale"] == 12
+
+
+def test_console_uv_preserves_instruments():
+    def center(key):
+        x, y, r, b = CELLS[key]
+        return ((x + r) / (2 * SIZE), 1 - (y + b) / (2 * SIZE))
+
+    keys = ("seat", "fascia", "frame", "screen", "lamp")
+    loops = [SimpleNamespace(uv=center(k)) for k in keys]
+    mesh = SimpleNamespace(
+        uv_layers=SimpleNamespace(active=SimpleNamespace(data=loops))
+    )
+    light_console_surfaces(mesh)
+    assert [loop.uv for loop in loops] == [center("console")] * 3 + [
+        center("screen"),
+        center("lamp"),
+    ]
 
 
 def test_atlas(tmp_path):
@@ -53,6 +77,11 @@ def test_atlas(tmp_path):
     mask_msfs_emission(path)
     with Image.open(path) as emission:
         assert emission.crop(CELLS["door"]).getbbox() is None
+        for key in ("wall", "window", "roof", "frame"):
+            assert emission.crop(CELLS[key]).getbbox() is None
+        for key in ("cab_ceiling", "cab_floor", "console"):
+            red, green, blue = emission.crop(CELLS[key]).getpixel((0, 0))
+            assert red > green > blue > 40
         assert emission.getpixel((1550, 1970)) == (255, 51, 25)
         assert emission.getpixel((1750, 1800)) == (0, 0, 0)
 
@@ -122,7 +151,7 @@ def test_tower_placement(tmp_path):
     vertices = scene.findall("Polygon/Vertex")
     assert len(vertices) == 4
     for vertex, (along, landside) in zip(
-        vertices, [(-24, 0), (24, 0), (24, 21), (-24, 21)], strict=True
+        vertices, [(-41, -26.5), (35, -26.5), (35, 47.5), (-41, 47.5)], strict=True
     ):
         north = (float(vertex.get("lat")) - float(obj.get("lat"))) * 110770
         east = (float(vertex.get("lon")) - float(obj.get("lon"))) * 101130
@@ -132,7 +161,7 @@ def test_tower_placement(tmp_path):
     assert [obj.get(k) for k in ("lat", "lon", "heading")] == [
         "24.78036334",
         "125.29806991",
-        "308.385443",
+        "128.385443",
     ]
     assert obj.find("LibraryObject").get("name") == "{" + CONFIG["guid"] + "}"
     box = scene.find("ExclusionRectangle")
@@ -142,7 +171,8 @@ def test_tower_placement(tmp_path):
         == "TRUE"
     )
     assert "excludeBuildings" not in box.attrib
-    for axis, key, scale in (("latitude", "lat", 110770), ("longitude", "lon", 101130)):
-        center = float(obj.get(key))
-        for bound, sign in (("Minimum", -1), ("Maximum", 1)):
-            assert 12 <= sign * (float(box.get(axis + bound)) - center) * scale <= 15.1
+    for axis, key in (("latitude", "lat"), ("longitude", "lon")):
+        coords = [float(v.get(key)) for v in vertices]
+        assert float(box.get(axis + "Minimum")) == min(coords)
+        assert float(box.get(axis + "Maximum")) == max(coords)
+        assert min(coords) < float(obj.get(key)) < max(coords)

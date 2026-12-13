@@ -15,10 +15,127 @@
     "lon": 125.29741186,
     "heading": 308.385443,
     "exclusion": {
-      "latitudeMinimum": 24.77927506,
-      "latitudeMaximum": 24.77945506,
-      "longitudeMinimum": 125.29731286,
-      "longitudeMaximum": 125.29751086
-    }
+      "latitudeMinimum": 24.77814058,
+      "latitudeMaximum": 24.78043258,
+      "longitudeMinimum": 125.29635856,
+      "longitudeMaximum": 125.29868218,
+      "excludeGenericBuildingObjects": true,
+      "excludeSimPropContainer": true
+    },
+    "xplane12_placement": {
+      "lat": 24.77940184,
+      "lon": 125.29741767
+    },
+    "xplane12_exclusions": [
+      {
+        "latitudeMinimum": 24.77916816,
+        "latitudeMaximum": 24.77920857,
+        "longitudeMinimum": 125.2968731,
+        "longitudeMaximum": 125.29695272,
+        "exclude_obj": false
+      },
+      {
+        "latitudeMinimum": 24.77876522,
+        "latitudeMaximum": 24.77905169,
+        "longitudeMinimum": 125.29732992,
+        "longitudeMaximum": 125.29772377,
+        "exclude_fac": false
+      },
+      {
+        "latitudeMinimum": 24.77876522,
+        "latitudeMaximum": 24.77881469,
+        "longitudeMinimum": 125.29767277,
+        "longitudeMaximum": 125.29772377,
+        "exclude_obj": false
+      },
+      {
+        "latitudeMinimum": 24.77900222,
+        "latitudeMaximum": 24.77905169,
+        "longitudeMinimum": 125.29732992,
+        "longitudeMaximum": 125.29738092,
+        "exclude_obj": false
+      },
+      {
+        "latitudeMinimum": 24.77937225,
+        "latitudeMaximum": 24.77962867,
+        "longitudeMinimum": 125.2978411,
+        "longitudeMaximum": 125.29819108,
+        "exclude_fac": false
+      },
+      {
+        "latitudeMinimum": 24.77937225,
+        "latitudeMaximum": 24.77941743,
+        "longitudeMinimum": 125.29814342,
+        "longitudeMaximum": 125.29819108,
+        "exclude_obj": false
+      },
+      {
+        "latitudeMinimum": 24.77958349,
+        "latitudeMaximum": 24.77962867,
+        "longitudeMinimum": 125.2978411,
+        "longitudeMaximum": 125.29788876,
+        "exclude_obj": false
+      },
+      {
+        "latitudeMinimum": 24.77888348,
+        "latitudeMaximum": 24.7789196,
+        "longitudeMinimum": 125.29724075,
+        "longitudeMaximum": 125.29728031,
+        "exclude_fac": false
+      },
+      {
+        "latitudeMinimum": 24.77906945,
+        "latitudeMaximum": 24.77910557,
+        "longitudeMinimum": 125.297421,
+        "longitudeMaximum": 125.29746056,
+        "exclude_fac": false
+      },
+      {
+        "latitudeMinimum": 24.77945903,
+        "latitudeMaximum": 24.77949515,
+        "longitudeMinimum": 125.29775813,
+        "longitudeMaximum": 125.29779769,
+        "exclude_fac": false
+      },
+      {
+        "latitudeMinimum": 24.77995066,
+        "latitudeMaximum": 24.77998678,
+        "longitudeMinimum": 125.29753878,
+        "longitudeMaximum": 125.29757834,
+        "exclude_fac": false
+      },
+      {
+        "latitudeMinimum": 24.77960447,
+        "latitudeMaximum": 24.77964059,
+        "longitudeMinimum": 125.29723169,
+        "longitudeMaximum": 125.29727125,
+        "exclude_fac": false
+      },
+      {
+        "latitudeMinimum": 24.77919629,
+        "latitudeMaximum": 24.77923241,
+        "longitudeMinimum": 125.29687978,
+        "longitudeMaximum": 125.29691934,
+        "exclude_fac": false
+      }
+    ],
+    "msfs_building_exclusion": [
+      [
+        24.77879085,
+        125.29635856
+      ],
+      [
+        24.78043258,
+        125.29778307
+      ],
+      [
+        24.77978231,
+        125.29868218
+      ],
+      [
+        24.77814058,
+        125.29725767
+      ]
+    ]
   }
 }

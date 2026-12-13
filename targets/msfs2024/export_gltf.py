@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
 from io_scene_gltf2_msfs_2024.io.exp.msfs_export import Export
 from io_scene_gltf2_msfs_2024.io.exp.textureLib.msfs_texturelib import (
@@ -24,11 +25,16 @@ if not meta["flip_normal_y"] or meta["msfs_normal_y"] != "-Y":
 settings = bpy.context.scene.msfs_multi_exporter_settings_presets[0]
 settings.enable_msfs_extension = True
 Export.msfs_export_settings = settings
-if unlit := config.get("msfs_unlit_red_object"):
+if asset == "ROMY_Tower":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from airports.ROMY.scenery.tower.maps import separate_unlit_red
+    from airports.ROMY.scenery.tower.maps import (
+        light_console_surfaces,
+        separate_unlit_red,
+    )
 
-    separate_unlit_red(bpy.data.objects[unlit].data)
+    separate_unlit_red(bpy.data.objects[config["msfs_unlit_red_object"]].data)
+    for lod in (0, 1):
+        light_console_surfaces(bpy.data.objects[f"{asset}_Consoles_LOD{lod}"].data)
 images = {
     key: bpy.data.images.load(str(packed / f"msfs2024/{prefix}_{key}.png"))
     for key in ("ALBD", "COMP", "NORM", "EMIS")
@@ -46,6 +52,11 @@ for mat in list(bpy.data.materials):
     mat.msfs_day_night_cycle = night_scale is not None
     mat.msfs_emissive_scale = night_scale if night_scale is not None else 1
     mat.msfs_metallic_factor = mat.msfs_roughness_factor = 1
+    if mat.name in {"M_ROMY_Tower_Glass", "M_ROMY_Terminal_Glass"}:
+        # glTF multiplies these factors by the ALBD alpha and COMP green.
+        mat.msfs_base_color_factor = (1, 1, 1, 0.22)
+        mat.msfs_roughness_factor = 0.08
+        mat.msfs_metallic_factor = 0
 out = work / "official" / asset
 out.mkdir(parents=True, exist_ok=True)
 paths = []
@@ -56,6 +67,19 @@ for i in range(4):
     bpy.context.view_layer.update()
     bpy.ops.object.select_all(action="DESELECT")
     for mesh in col.objects:
+        # Blender 4.5 cannot calculate tangents on n-gons. Triangulate only
+        # those faces in the unsaved export session, preserving the source.
+        if mesh.type == "MESH" and any(len(p.vertices) > 4 for p in mesh.data.polygons):
+            bm = bmesh.new()
+            try:
+                bm.from_mesh(mesh.data)
+                bmesh.ops.triangulate(
+                    bm, faces=[f for f in bm.faces if len(f.verts) > 4]
+                )
+                bm.to_mesh(mesh.data)
+                mesh.data.update()
+            finally:
+                bm.free()
         mesh.select_set(True)
     path = out / f"{asset}_LOD{i}.gltf"
     result = bpy.ops.export_scene.gltf(
@@ -64,11 +88,16 @@ for i in range(4):
         export_texture_dir="../texture",
         use_selection=True,
         export_tangents=True,
+        export_yup=True,
         export_animations=False,
     )
     if result != {"FINISHED"}:
         raise RuntimeError(result)
-    print(json.loads(path.read_text(encoding="utf-8"))["asset"])
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    for model in doc["meshes"]:
+        if any("TANGENT" not in p["attributes"] for p in model["primitives"]):
+            raise ValueError(f"Missing tangents in {path.name}: {model.get('name')}")
+    print(doc["asset"])
     paths.append(str(path))
 
 export_texturelib_with_gltf(paths)

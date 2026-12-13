@@ -1,0 +1,235 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Build one airport overlay. Use python -m targets.xplane12.bundle."""
+
+import math
+import shutil
+import subprocess
+from pathlib import Path
+
+from tools.bundle_inputs import inputs, parser, placements
+
+
+def overlay(models):
+    definitions, objects, exclusions = [], [], []
+    for index, (_, cfg) in enumerate(models):
+        definitions.append(f"OBJECT_DEF objects/{cfg['asset']}.obj")
+        objects.extend(
+            (index, p["lon"], p["lat"], p["heading"])
+            for p in placements(cfg, "xplane12")
+        )
+    lat, lon = math.floor(objects[0][2]), math.floor(objects[0][1])
+    if any(math.floor(x) != lon or math.floor(y) != lat for _, x, y, _ in objects):
+        raise ValueError("All placements must share a DSF tile")
+    for _, cfg in models:
+        p = cfg.get("placement", {})
+        default = p.get("xplane12_exclusion", p.get("exclusion"))
+        for e in p.get("xplane12_exclusions", [default] if default else []):
+            w, s, east, n = (
+                e[key]
+                for key in (
+                    "longitudeMinimum",
+                    "latitudeMinimum",
+                    "longitudeMaximum",
+                    "latitudeMaximum",
+                )
+            )
+            if not (lon <= w < east <= lon + 1 and lat <= s < n <= lat + 1):
+                raise ValueError("Invalid exclusion bounds for tile")
+            for kind in ("exclude_obj", "exclude_fac"):
+                if e.get(kind, True):
+                    exclusions.append(f"PROPERTY sim/{kind} {w}/{s}/{east}/{n}")
+    lines = [
+        "A",
+        "800",
+        "DSF2TEXT",
+        # Finer coordinate pools keep jetway roots within centimetres of portals.
+        "DIVISIONS 64",
+        "",
+        "PROPERTY sim/planet earth",
+        "PROPERTY sim/overlay 1",
+        f"PROPERTY sim/west {lon}",
+        f"PROPERTY sim/east {lon + 1}",
+        f"PROPERTY sim/south {lat}",
+        f"PROPERTY sim/north {lat + 1}",
+        "PROPERTY sim/require_object 1/0",
+        *sorted(set(exclusions)),
+        *definitions,
+    ]
+    lines.extend(f"OBJECT {i} {x} {y} {h}" for i, x, y, h in objects)
+    return lat, lon, lines
+
+
+def verify(source, decoded):
+    for prefix in ("OBJECT_DEF ", "PROPERTY sim/exclude_"):
+        expected = [s for s in source if s.startswith(prefix)]
+        actual = [s for s in decoded if s.startswith(prefix)]
+        if prefix.startswith("PROPERTY"):
+            expected.sort()
+            actual.sort()
+        if expected != actual:
+            raise ValueError(f"DSF mismatch: {prefix}")
+    if any(s.startswith("PROPERTY ") and s not in decoded for s in source):
+        raise ValueError("Missing DSF property")
+    # DSFTool may reorder objects when it groups them into coordinate pools.
+    remaining = [s.split() for s in decoded if s.startswith("OBJECT ")]
+    for line in source:
+        if not line.startswith("OBJECT "):
+            continue
+        _, i, x, y, h = line.split()
+        for row in remaining:
+            _, j, a, b, c = row
+            if (
+                i == j
+                and abs(float(x) - float(a)) <= 1e-5
+                and abs(float(y) - float(b)) <= 1e-5
+                and abs(math.remainder(float(h) - float(c), 360)) <= 0.01
+            ):
+                remaining.remove(row)
+                break
+        else:
+            raise ValueError(f"Missing DSF placement: {line}")
+    if remaining:
+        raise ValueError(f"Unexpected DSF placements: {remaining}")
+
+
+def airport_without_jetways(source):
+    """Keep the installed ROMY definition, including all ground and ATC data."""
+    rows = []
+    removed = 0
+    with source.open(encoding="utf-8-sig") as stream:
+        header = [next(stream).strip(), next(stream).strip()]
+        if header[1].split()[0] != "1200":
+            raise ValueError("Expected apt.dat 1200")
+        for line in stream:
+            fields = line.split()
+            if not fields:
+                continue
+            code = fields[0]
+            if code in {"1", "16", "17", "99"}:
+                if rows:
+                    break
+                if code != "1" or fields[4] != "ROMY":
+                    continue
+            if not rows and code != "1":
+                continue
+            if code == "1500":
+                removed += 1
+            elif code == "1501":
+                raise ValueError("Unexpected custom jetway at ROMY")
+            else:
+                rows.append(line.rstrip())
+        else:
+            raise ValueError("Missing or incomplete ROMY airport")
+    if removed != 3 or not any(row.startswith("100 ") for row in rows):
+        raise ValueError("Unexpected ROMY runway or jetway data")
+    return "\n".join([*header, "", *rows, "", "99", ""])
+
+
+def retain_airport_detail(lines, global_lines):
+    """An apt.dat override also disables all FILTER ROMY scenery in Global Airports."""
+    ids = [
+        s.split()[-1]
+        for s in global_lines
+        if s.startswith("PROPERTY sim/filter/aptid ")
+    ]
+    target = ids.index("ROMY")
+    offset = sum(s.startswith("OBJECT_DEF ") for s in lines)
+    boxes = {"obj": [], "fac": []}
+    for line in lines:
+        if line.startswith("PROPERTY sim/exclude_"):
+            _, key, bounds = line.split()
+            boxes[key.removeprefix("sim/exclude_")].append(
+                tuple(map(float, bounds.split("/")))
+            )
+
+    def excluded(kind, x, y):
+        return any(
+            w <= float(x) <= e and s <= float(y) <= n for w, s, e, n in boxes[kind]
+        )
+
+    definitions = [
+        s for s in global_lines if s.startswith(("OBJECT_DEF ", "POLYGON_DEF "))
+    ]
+    objects = [s for s in definitions if s.startswith("OBJECT_DEF ")]
+    polygons = [s for s in definitions if s.startswith("POLYGON_DEF ")]
+    active = False
+    detail = []
+    jetways = 0
+    stream = iter(global_lines)
+    for line in stream:
+        if line.startswith("FILTER "):
+            active = int(line.split()[1]) == target
+        elif active and line.startswith("OBJECT "):
+            _, index, x, y, heading = line.split()
+            if "AreaFlood" in objects[int(index)] or not excluded("obj", x, y):
+                detail.append(f"OBJECT {offset + int(index)} {x} {y} {heading}")
+        elif active and line.startswith("BEGIN_POLYGON "):
+            block = [line]
+            while block[-1] != "END_POLYGON":
+                block.append(next(stream))
+            resource = polygons[int(line.split()[1])]
+            if "/Jetways/" in resource:
+                jetways += 1
+                continue
+            first = next(s for s in block if s.startswith("POLYGON_POINT "))
+            if not resource.endswith(".fac") or not excluded(
+                "fac", *first.split()[1:3]
+            ):
+                detail.extend(block)
+    if jetways != 3 or not detail:
+        raise ValueError("Unexpected Global Airports ROMY DSF")
+    start = next(i for i, s in enumerate(lines) if s.startswith("OBJECT "))
+    return lines[:start] + definitions + lines[start:] + detail
+
+
+def bundle(root, pairs, tool, global_data=None):
+    models = inputs(pairs)
+    lat, lon, lines = overlay(models)
+    root.mkdir(parents=True, exist_ok=False)
+    package = root / "Custom Scenery/ROMY_Miyako"
+    if any(cfg.get("replace_airport_jetways") for _, cfg in models):
+        if global_data is None:
+            raise ValueError(
+                "Jetway replacement needs --global-data (Global Airports/Earth nav data)"
+            )
+        airport = airport_without_jetways(global_data / "apt.dat")
+        decoded = root / "global-airports.txt"
+        subprocess.run(
+            [tool, "--dsf2text", global_data / "+20+120/+24+125.dsf", decoded],
+            check=True,
+        )
+        lines = retain_airport_detail(
+            lines, decoded.read_text(encoding="utf-8").splitlines()
+        )
+        nav = package / "Earth nav data"
+        nav.mkdir(parents=True)
+        (nav / "apt.dat").write_text(airport, encoding="utf-8", newline="\n")
+    objects = package / "objects"
+    objects.mkdir(parents=True)
+    for work, cfg in models:
+        asset = cfg["asset"]
+        src = work / "xplane12/Custom Scenery" / asset / "objects"
+        shutil.copyfile(src / f"{asset}.obj", objects / f"{asset}.obj")
+        for suffix in ("", "_LIT", "_NML"):
+            name = cfg["prefix"] + suffix + ".png"
+            shutil.copyfile(src / name, objects / name)
+    compile_overlay(root, package, tool, lat, lon, lines)
+
+
+def compile_overlay(root, package, tool, lat, lon, lines):
+    folder = package / "Earth nav data" / f"{lat // 10 * 10:+03d}{lon // 10 * 10:+04d}"
+    folder.mkdir(parents=True)
+    dsf = folder / f"{lat:+03d}{lon:+04d}.dsf"
+    source, decoded = root / "overlay.txt", root / "decoded.txt"
+    source.write_text("\n".join(lines) + "\n", encoding="ascii")
+    subprocess.run([tool, "--text2dsf", source, dsf], check=True)
+    subprocess.run([tool, "--dsf2text", dsf, decoded], check=True)
+    verify(lines, decoded.read_text(encoding="utf-8").splitlines())
+
+
+if __name__ == "__main__":
+    cli = parser(__doc__)
+    cli.add_argument("--dsftool", type=Path, required=True)
+    cli.add_argument("--global-data", type=Path)
+    args = cli.parse_args()
+    bundle(args.output, args.asset, args.dsftool, args.global_data)

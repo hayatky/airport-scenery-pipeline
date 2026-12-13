@@ -16,13 +16,35 @@ def mask_msfs_emission(path):
     x, y, r, b = CELLS["red"]
     emission.paste(0, ((x + r) // 2, y, r, (y + b) // 2))
     # Boost only the packed MSFS map. Preserve black pixels and the shared LIT source.
-    for key in ("lamp", "screen"):
-        region = CELLS[key]
-        emission.paste(
-            emission.crop(region).point(lambda value: min(255, round(value * 1.4))),
-            region,
-        )
+    # Lamp red already clips at 255. Light the inward-facing caps separately.
+    for key, rgb in {
+        "lamp": (255, 243, 212),
+        "cab_ceiling": (188, 143, 93),
+        "cab_floor": (95, 71, 47),
+        "console": (206, 157, 103),
+    }.items():
+        emission.paste(rgb, CELLS[key])
+    region = CELLS["screen"]
+    emission.paste(emission.crop(region).point(lambda v: min(255, v * 3)), region)
     emission.save(path)
+
+
+def light_console_surfaces(mesh):
+    """Use the warm console trim on desk sides, tops and monitor backs in MSFS only."""
+    x, y, r, b = CELLS["console"]
+    for loop in mesh.uv_layers.active.data:
+        u, v = loop.uv
+        px, py = u * SIZE, (1 - v) * SIZE
+        for key in ("frame", "seat", "fascia"):
+            left, top, right, bottom = CELLS[key]
+            if left < px < right and top < py < bottom:
+                s = (px - left - 8) / (right - left - 16)
+                t = (py - top - 8) / (bottom - top - 16)
+                loop.uv = (
+                    (x + 8 + s * (r - x - 16)) / SIZE,
+                    1 - (y + 8 + t * (b - y - 16)) / SIZE,
+                )
+                break
 
 
 def separate_unlit_red(mesh):
@@ -51,7 +73,9 @@ CELLS = {
     "vent": (1536, 896, 1792, 1248),
     "door": (1792, 896, 2048, 1248),
     "screen": (1024, 1248, 1536, 1488),
-    "console": (1536, 1248, 2048, 1488),
+    "console": (1536, 1248, 1728, 1488),
+    "cab_floor": (1728, 1248, 1888, 1488),
+    "cab_ceiling": (1888, 1248, 2048, 1488),
     "distant": (1024, 1488, 1536, 2000),
     "equipment": (1536, 1488, 1792, 1744),
     "seat": (1792, 1488, 2048, 1744),
@@ -95,6 +119,8 @@ def generate(folder, prefix):
         "vent": ("#b4bfbd", 149, 95),
         "door": ("#76878a", 128, 98),
         "screen": ("#122836", 45, 0),
+        "cab_floor": ("#4b5965", 123, 118),
+        "cab_ceiling": ("#eeeade", 164, 0),
         "console": ("#404c53", 140, 42),
         "distant": ("#304858", 65, 20),
         "equipment": ("#edece4", 116, 18),

@@ -105,7 +105,7 @@ def test_msfs_cab_emission(tmp_path):
     with Image.open(path) as im:
         for key, rect in tower.CELLS.items():
             cell = im.crop(rect)
-            if key in {"lamp", "screen"}:
+            if key in {"lamp", "screen", "cab_floor", "cab_ceiling", "console"}:
                 assert ImageChops.subtract(cell, before.crop(rect)).getbbox()
             elif key in {"door", "wall", "window"}:
                 assert not cell.getbbox()

@@ -278,7 +278,7 @@ def gallery(parts, lod):
             (CAB["floor_top_z_m"], 5.31),
         ],
         ["ivory", "fascia", "roof", "ivory", "frame", "frame", "frame"],
-        ("ivory", "roof"),
+        ("ivory", "cab_floor"),
     )
     parts["Glass"].lathe([(low, rb), (high, rt)], [[f"glass{i}" for i in range(N)]])
     parts["Roof"].lathe(
@@ -340,7 +340,7 @@ def cabin(parts, lod):
         return
     floor = CAB["floor_top_z_m"]
     parts["Ceiling"].lathe(
-        [(25.994, 5.41), (26.17, 5.41)], ["ivory"], ("ivory", "ivory")
+        [(25.994, 5.41), (26.17, 5.41)], ["ivory"], ("cab_ceiling", "ivory")
     )
     for i in range(CAB["console_count"]):
         a = i * tau / CAB["console_count"]

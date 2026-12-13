@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Pixel rectangles, top-left origin. Keep Pillow out of Blender imports."""
 
+import os
 from pathlib import Path
 from random import Random
 
@@ -62,7 +63,19 @@ def generate(folder, prefix):
         "floor": "#c7bfb2",
         "stone": "#d5c5ae",
     }
-    font_path = Path("/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc")
+    fonts = [Path("/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc")]
+    if windir := os.environ.get("WINDIR"):
+        windows = Path(windir) / "Fonts"
+        fonts.extend(
+            windows / name
+            for name in ("meiryob.ttc", "meiryo.ttc", "YuGothB.ttc", "msgothic.ttc")
+        )
+    font_path = next((path for path in fonts if path.is_file()), None)
+    font = (
+        ImageFont.truetype(str(font_path), 128)
+        if font_path
+        else ImageFont.load_default(size=96)
+    )
     for key, (x, y, r, b) in CELLS.items():
         rect = x, y, r - 1, b - 1
         if key in palette:
@@ -74,12 +87,7 @@ def generate(folder, prefix):
             rough.rectangle(rect, 44)
         if key in SIGNS:
             title, fallback = SIGNS[key]
-            font = (
-                ImageFont.truetype(str(font_path), 128)
-                if font_path.exists()
-                else ImageFont.load_default(size=96)
-            )
-            label = title if font_path.exists() else fallback
+            label = title if font_path else fallback
             left, top, right, bottom = font.getbbox(label)
             ink = Image.new("L", (right - left, bottom - top))
             ImageDraw.Draw(ink).text((-left, -top), label, font=font, fill=255)

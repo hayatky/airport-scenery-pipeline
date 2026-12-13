@@ -69,7 +69,7 @@
       "version": "1.9.36.0",
       "verified_in_sim": true,
       "status": "in_progress",
-      "summary": "v2 で既定塔を完全に除外し、接地、ガラス越しのキャブ内装、窓と赤灯の夜間発光、550 m と 2,100 m での表示を確認。",
+      "summary": "Phase 2 の v2 で既定塔の除外と接地を確認。Phase 3 では方位補正、屋上赤灯と上層階の窓の発光を確認。重複建物が残り、50 m でのキャブの夜間照度は判定保留。",
       "default_low_rise_interference": true,
       "cab_lighting_adjustment_pending": true
     }

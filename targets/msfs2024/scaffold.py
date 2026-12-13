@@ -23,10 +23,7 @@ def write_xml(path, root):
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
-def project_xml(root, config):
-    package = config["package"]
-    asset = config["asset"]
-    guid = "{" + str(UUID(config["guid"])).upper() + "}"
+def write_project(root, package, asset, *, order_hint="CUSTOM_LOCAL_SCENERY"):
     project = ET.Element(
         "Project",
         Version="2",
@@ -41,7 +38,7 @@ def project_xml(root, config):
     write_xml(root / "Project.xml", project)
 
     definition = ET.Element("AssetPackage", Version="0.1.0")
-    ET.SubElement(definition, "PackageOrderHint").text = "CUSTOM_LOCAL_SCENERY"
+    ET.SubElement(definition, "PackageOrderHint").text = order_hint
     item = ET.SubElement(definition, "ItemSettings")
     for key, value in dict(
         ContentType="SCENERY", Title=asset, Manufacturer="", Creator="ROMY"
@@ -59,23 +56,29 @@ def project_xml(root, config):
         ET.SubElement(group, "OutputDir").text = f"scenery\\{package}\\{name}\\"
     write_xml(root / "PackageDefinitions" / f"{package}.xml", definition)
 
-    sources = root / "PackageSources"
+
+def write_model(library, config):
+    asset = config["asset"]
+    guid = "{" + str(UUID(config["guid"])).upper() + "}"
     model = ET.Element("ModelInfo", version="1.1", guid=guid)
     lods = ET.SubElement(model, "LODS")
     for i, size in enumerate(config["min_size"]):
         ET.SubElement(lods, "LOD", minSize=str(size), ModelFile=f"{asset}_LOD{i}.gltf")
-    write_xml(sources / "modelLib" / asset / f"{asset}.xml", model)
-    p = config["placement"]
-    scene = ET.Element("FSData", version="9.0")
-    ET.SubElement(
-        scene,
-        "ExclusionRectangle",
-        excludeLibraryObjects="TRUE",
-        **{
-            k: str(v).upper() if isinstance(v, bool) else str(v)
-            for k, v in p["exclusion"].items()
-        },
-    )
+    write_xml(library / asset / f"{asset}.xml", model)
+
+
+def add_exclusions(scene, config):
+    p = config.get("placement", {})
+    for box in p.get("msfs_exclusions", [p["exclusion"]] if "exclusion" in p else []):
+        ET.SubElement(
+            scene,
+            "ExclusionRectangle",
+            excludeLibraryObjects="TRUE",
+            **{
+                k: str(v).upper() if isinstance(v, bool) else str(v)
+                for k, v in box.items()
+            },
+        )
     if vertices := p.get("msfs_building_exclusion"):
         polygon = ET.SubElement(scene, "Polygon", version="1.0.0", altitude="0")
         ET.SubElement(
@@ -94,6 +97,10 @@ def project_xml(root, config):
             )
         for lat, lon in vertices:
             ET.SubElement(polygon, "Vertex", lat=str(lat), lon=str(lon))
+
+
+def add_object(scene, config, p):
+    guid = "{" + str(UUID(config["guid"])).upper() + "}"
     parent = scene
     if airport := p.get("msfs_control_tower_airport"):
         # A procedural Tower belongs to the airport. Supply its replacement
@@ -111,11 +118,22 @@ def project_xml(root, config):
         alt="0",
         pitch="0",
         bank="0",
-        heading=str(p["heading"]),
+        # Manifest bearings follow Blender +Y. Y-up glTF maps it to -Z,
+        # opposite the +Z axis used by the scenery placement heading.
+        heading=str(round((p["heading"] + 180) % 360, 8) % 360),
         altitudeIsAgl="TRUE",
         imageComplexity="VERY_SPARSE",
     )
     ET.SubElement(obj, "LibraryObject", name=guid, scale="1.0")
+
+
+def project_xml(root, config):
+    write_project(root, config["package"], config["asset"])
+    sources = root / "PackageSources"
+    write_model(sources / "modelLib", config)
+    scene = ET.Element("FSData", version="9.0")
+    add_exclusions(scene, config)
+    add_object(scene, config, config["placement"])
     write_xml(sources / "scene" / "placement.xml", scene)
 
 
@@ -185,14 +203,11 @@ def stage_lod(source, library, asset, prefix, lod, *, official=False):
     )
 
 
-def scaffold(work, config, *, official=False):
-    root = work / "msfs2024"
-    library = root / "PackageSources/modelLib"
+def stage_model(work, config, library, *, official=False):
     prefix = config["prefix"]
     meta = json.loads((work / f"packed/{prefix}.json").read_text(encoding="utf-8"))
     if official and meta["msfs_normal_y"] != "-Y":
         raise ValueError("DirectX normals required")
-    project_xml(root, config)
     textures = library / "texture"
     textures.mkdir(exist_ok=True)
     # ModelLib v1 omits textures without a sibling bitmap configuration.
@@ -226,7 +241,16 @@ def scaffold(work, config, *, official=False):
         normal_y=meta["msfs_normal_y"],
         verified_in_sim=False,
         sdk_built=False,
-        approximate=config["placement"]["approximate"],
+        approximate=config.get("placement", {}).get("approximate", True),
+    )
+    return report
+
+
+def scaffold(work, config, *, official=False):
+    root = work / "msfs2024"
+    project_xml(root, config)
+    report = stage_model(
+        work, config, root / "PackageSources/modelLib", official=official
     )
     (root / "staging.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"

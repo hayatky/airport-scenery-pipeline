@@ -1,0 +1,19 @@
+{
+  "asset": "ROMY_Tower",
+  "prefix": "T_ROMY_Tower_Opaque",
+  "package": "romy-tower",
+  "guid": "95C94AE4-48A2-4C56-B788-5DB063069B6C",
+  "min_size": [35, 18, 6, 0],
+  "placement": {
+    "approximate": true,
+    "lat": 24.7804173,
+    "lon": 125.2990649,
+    "heading": 308.305833,
+    "exclusion": {
+      "latitudeMinimum": 24.780345,
+      "latitudeMaximum": 24.780490,
+      "longitudeMinimum": 125.298985,
+      "longitudeMaximum": 125.299145
+    }
+  }
+}

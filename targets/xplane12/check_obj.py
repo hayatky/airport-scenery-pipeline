@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Check a smoke OBJ8 against the glass swatch and four expected LOD buckets."""
+"""Check a scenery OBJ8 against the glass region and four expected LOD buckets."""
 
 import itertools
 from pathlib import Path
@@ -7,7 +7,16 @@ from pathlib import Path
 BOUNDS = (0, 500, 2000, 8000, 16000)
 
 
-def validate(data: str, folder: Path, base: str):
+def validate(
+    data: str,
+    folder: Path,
+    base: str,
+    *,
+    expected=((120, 12), (96, 12), (84, 12), (36, 0)),
+    glass_region=(0.78, 0.78, 1, 1),
+):
+    """Expected pairs are total and glass triangles for each LOD."""
+    left, bottom, right, top = glass_region
     rows = [line.split() for line in data.splitlines() if line.strip()]
     if rows[:3] != [["I"], ["800"], ["OBJ"]] or "BLEND_GLASS" in data:
         raise ValueError("Expected scenery OBJ8 without BLEND_GLASS")
@@ -51,13 +60,17 @@ def validate(data: str, folder: Path, base: str):
             used.extend(range(start, start + count))
             for idx in indices[start : start + count]:
                 u, v = vt[idx]
-                draws[-1].append(u > 0.78 and v > 0.78)
+                draws[-1].append(left < u <= right and bottom < v <= top)
     if ranges != list(itertools.pairwise(BOUNDS)) or sorted(used) != list(
         range(len(indices))
     ):
         raise ValueError("Invalid LOD or incomplete TRIS coverage")
-    for i, count in enumerate((120, 96, 84, 36)):
-        glass = 36 if i < 3 else 0
+    if len(expected) != 4:
+        raise ValueError("Expected four LODs")
+    for i, (count, glass_count) in enumerate(expected):
+        if count <= 0 or not 0 <= glass_count <= count or (glass_count > 0) != (i < 3):
+            raise ValueError("Unexpected glass allocation")
+        glass = 3 * glass_count
         if draws[i] != [False] * (count * 3 - glass) + [True] * glass:
             raise ValueError(f"LOD{i}: wrong triangle count or glass draw order")
     return [len(d) // 3 for d in draws]

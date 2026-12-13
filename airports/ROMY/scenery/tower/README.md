@@ -27,3 +27,45 @@ Blender 5.3.1 でコレクション 50 と 54 の全 27 オブジェクトを確
 ```sh
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -Y airports/ROMY/model/ROMY.blend --python-exit-code 1 -P airports/ROMY/scenery/tower/extract.py
 ```
+
+## Phase 1 の生成と再検証
+
+リポジトリ直下で次を実行します。初回は `airports/ROMY/work/tower/` に生成します。既存の作業は上書きしません。再生成時は `--run tower_next` など未使用の名前を指定してください。`--review` は編集用コピーと比較画像も作ります。
+
+```sh
+uv run python airports/ROMY/scenery/tower/prepare.py --review
+```
+
+[manifest.json](manifest.json) のモデル GUID は `95C94AE4-48A2-4C56-B788-5DB063069B6C`、minSize は 35 / 18 / 6 / 0 です。Phase 0.5 の試験位置と除外範囲を暫定使用しています。実機で照合後に placement だけを更新し、GUID は維持してください。
+
+[build.py](build.py) は [spec.json](spec.json) の設計寸法をローカル原点 (0, 0, 0) に移し、基礎を Z −0.8 m まで延長します。回廊の手すり中心は半径 6.96 m、外縁は 7.13 m です。12 面の傾斜窓、10 組の卓・椅子、左右のレーダーを部位別に編集できます。扉、ルーバーの羽根、風向風速計、各アンテナの高さと点灯箇所は制作上の設定です。
+
+### 共通テクスチャと UV
+
+[maps.py](maps.py) の CELLS は左上を基準にしたピクセル座標です。2048 × 2048 px の BaseColor、Normal（+Y）、Roughness、Metallic、AO、Emissive を共有します。各区画の縁から 8 px 内側までを使い、隣の区画と 16 px 離します。平面のふたは四角形同士の UV をつなぎ、反復材は意図的に共有します。AO は目地などの局所陰影です。
+
+- 左半分は上から外壁 1024 × 448 px、水平帯、枠、手すり、屋根、アイボリーの塗装面、基礎・遠景用の四面、金属の見切りです。外壁は各階で繰り返し、四面とも +V を上に揃えます。
+- 右上はガラス 256 × 256 px を横 4、縦 3 区画に並べ、初角 15° から反時計回りに左上から順に割り当てます。その下の 128 px は同じ順の支柱です。右下には窓・点灯窓、ルーバー、扉、画面と卓、遠景窓、屋上機器、椅子、灯具を配置しました。透過はガラス区画だけです。
+
+### Blender 5.3.1 での結果
+
+[qa.json](qa.json) は保存後に開き直したモデルの検査要約です。削減率は 1 − 各段階の三角形数 / 25,224、標準 glTF 頂点数は全プリミティブの POSITION の count の合計です。
+
+| LOD | 三角形 | Blender 頂点 | glTF 頂点 | 材質 | 削減率 | QA エラー / 警告 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 7,444 | 4,860 | 14,780 | 2 | 70.49% | 0 / 0 |
+| 1 | 2,680 | 1,708 | 5,280 | 2 | 89.38% | 0 / 0 |
+| 2 | 764 | 456 | 1,488 | 2 | 96.97% | 0 / 0 |
+| 3 | 140 | 76 | 264 | 1 | 99.44% | 0 / 0 |
+
+LOD0〜2 の開放境界辺 24 本は一枚のガラス帯の上下端です。LOD3 は不透明窓を使い、開放境界辺はありません。全段階で退化 UV は 0 件です。標準 glTF の出力時に粗さと金属度のサンプラーを統合する警告が出ます。両者の設定は共通で、全プリミティブに接線・法線・UV があることを確認しました。
+
+Cycles の同画角比較（ref_vs_clean.png、左が参照）で塔身と回廊の輪郭を確認しました。新モデルは側面のルーバーと目地が明瞭で、cab.png ではガラス越しに計器と椅子が見えます。day.png、dusk.png、night.png で窓と灯具の発光、checker.png と orientation.png で UV の向きと外面の法線、lod_comparison.png で左から LOD0〜3 の簡略化を確認しました。LOD2 で手すりと周辺アンテナが消えるため、実機で切替距離を確認してください。
+
+別コピーの tower_edit_test で窓の縦枠 1 本を 105 → 145 mm、水平帯の共有色を RGB (87, 115, 139)、RadarEast の位置を +X に 0.40 m 変更しました。保存・再読込後に寸法と位置を計測し、全段階の QA（エラー・警告 0 件）と LOD0 の再出力、出力 PNG の変更色を確認しました。
+
+### 変換と未検証事項
+
+両形式の PNG、MSFS の標準 glTF とプロジェクト XML、X-Plane の Custom Scenery 雛形と配置 JSON を生成しました。MSFS の export_gltf.py はマニフェストと材質名の末尾で判別します。X-Plane の export_obj.py は各段階のメッシュから三角形数とガラス UV 範囲を取得し、不透明部の後にガラスを描く順序を検査します。BLEND_GLASS は使いません。試験モデル専用の検査値は維持しています。
+
+この Mac には両アドオンがなく、Asobo 公式出力、SDK ビルド、XPlane2Blender による OBJ8 出力、DSF 化、WED 検証、両シミュレーターでの表示・接地・透過・性能は未確認です。[試験モデルの手順](../smoke_test/README.md) を使う場合は作業先とマニフェストを tower、モデルを ROMY_Tower.blend に変更してください。

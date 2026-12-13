@@ -1,0 +1,61 @@
+{
+  "blender": "5.3.1",
+  "baseline_triangles": 25224,
+  "lods": [
+    {
+      "lod": 0,
+      "triangles": 7444,
+      "vertices": 4860,
+      "gltf_vertices": 14780,
+      "materials": 2,
+      "boundary_edges": 24,
+      "reduction_percent": 70.49,
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "edit_passed": true
+    },
+    {
+      "lod": 1,
+      "triangles": 2680,
+      "vertices": 1708,
+      "gltf_vertices": 5280,
+      "materials": 2,
+      "boundary_edges": 24,
+      "reduction_percent": 89.38,
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "edit_passed": true
+    },
+    {
+      "lod": 2,
+      "triangles": 764,
+      "vertices": 456,
+      "gltf_vertices": 1488,
+      "materials": 2,
+      "boundary_edges": 24,
+      "reduction_percent": 96.97,
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "edit_passed": true
+    },
+    {
+      "lod": 3,
+      "triangles": 140,
+      "vertices": 76,
+      "gltf_vertices": 264,
+      "materials": 1,
+      "boundary_edges": 0,
+      "reduction_percent": 99.44,
+      "passed": true,
+      "errors": 0,
+      "warnings": 0,
+      "edit_passed": true
+    }
+  ],
+  "official_export": false,
+  "sdk_built": false,
+  "verified_in_sim": false
+}

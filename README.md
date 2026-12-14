@@ -1,47 +1,141 @@
 # Airport Scenery Pipeline
 
-宮古空港（ROMY / MMY）を題材に、AI 支援で制作したリファレンスモデルを出発点として、**人間のシーナリー制作者がそのまま編集・保守できる品質の 3D アセット** を構築し、**X-Plane 12** と **Microsoft Flight Simulator 2024** の両シミュレーターへ展開する制作ワークフローを検証するプロジェクトです。
+宮古空港（ROMY / MMY）を題材に、AI 支援で制作した高精細リファレンスモデル（v0.1.0・約 2,085 万面）を出発点として、**人間のシーナリー制作者がそのまま編集・保守できる品質の 3D アセット** へ全 7 施設をクリーンに再構築し、**X-Plane 12** と **Microsoft Flight Simulator 2024** の両シミュレーターで実機検証まで完了した制作パイプラインです。
 
-![宮古空港の旅客ターミナル](airports/ROMY/images/01_Terminal.jpg)
+![宮古空港の旅客ターミナル：オリジナル v0.1.0 とクリーン再構築 v3 の比較](airports/ROMY/scenery/images/compare_01_terminal.jpg)
 
-[空港全体と内装](airports/ROMY/README.md) · [駐機場からの眺め（4K）](airports/ROMY/images/social/02_Airside_Cycles_4K.jpg) · [音楽付き映像と楽曲](airports/ROMY/movie/README.md) · [Blender モデルと無声映像](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.1.0)
+[最新リリース v0.2.0（両シム用シーナリー＆Blender ソース）](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) · [両シム統合検証記録](airports/ROMY/scenery/README.md) · [リファレンス空港全体と内装（v0.1.0）](airports/ROMY/README.md) · [音楽付き映像と楽曲（v0.1.1）](airports/ROMY/movie/README.md)
+
+---
+
+## 到達点（v0.2.0：両シミュレーター実機検証完了）
+
+- **全 7 施設・28 LOD のクリーン再構築**：旅客ターミナル（v3 Showcase-Practical：4K 琉球瓦／風化壁 PBR・3D 軒丸瓦・鬼瓦・明るいコンコース内装）、管制塔、搭乗橋（×3 基）、管理庁舎、貨物棟、消防庁舎、整備棟。全 LOD で自動 QA（非多様体・退化 UV・開放境界辺・未適用 Transform・プロシージャルノード依存・エラー／警告すべて 0 件）と Blender 実編集テストに合格。
+- **X-Plane 12（12.4.4-r2）実機合格**：`ROMY_Miyako`（46 ファイル・101.97 MiB）。既定建物・既定搭乗橋・車寄せ前フェンスを限定除外しつつ滑走路・誘導路・夜間エプロン投光器 12 基を維持。`Log.txt` 由来エラー／`W/OBJ` 警告 **0 件**、**昼 343.5 FPS / 夜 373.5 FPS**（RTX 5090）。
+- **MSFS 2024（1.9.36.0）実機合格**：`romy-miyako`（94 ファイル・220.12 MiB）。MSFS 2024 SDK 1.5.7 2 回連続ビルドでエラー・警告 **0 件**。Scenery Editor 互換の建物除外ポリゴン（`Polygon version="0.5.0"` 反時計回り）で `fs-base-genericairports` 既定建物の重複を完全除去しつつ滑走路・誘導路・夜間灯火を維持。**昼 100.6 FPS / 夜 103.8 FPS**（RTX 5090）。
+
+---
+
+## ビジュアル比較：オリジナルモデル vs 改変後モデル
+
+左が **オリジナルのリファレンスモデル（`ROMY v0.1.0`・150 マテリアル・約 2,085 万面）**、右が **フライトシム用にクリーン再構築したモデル（`v0.2.0`・標準画像 PBR・4 段階 LOD・人間可読 UV）** です。
+
+### 旅客ターミナル（1,474,944 tris → LOD0 133,344 / LOD3 492 tris、5 材質）
+
+![正面車寄せの比較：オリジナル v0.1.0（左） vs クリーン再構築 v3（右）](airports/ROMY/scenery/images/compare_03_portecochere.jpg)
+
+![入口近接の比較：3D 軒丸瓦・白漆喰・鬼瓦・風化壁・木目軒天・ガラス越し内装](airports/ROMY/scenery/images/compare_10_entrance.jpg)
+
+![エプロン側の比較：MIYAKO 立体文字・2F アーチギャラリー・屋上空調設備](airports/ROMY/scenery/images/compare_02_airside.jpg)
+
+![夜間車寄せ・夜間エプロン・LOD0〜3 段階削減・UV チェッカー・法線方向](airports/ROMY/scenery/images/compare_night_and_lods.jpg)
+
+### 管制塔・その他 5 施設（オリジナル vs クリーン再構築）
+
+![管制塔の比較：オリジナル 78,828 tris（左） vs クリーン ROMY_Tower 7,444 tris（右、90.6% 削減）](airports/ROMY/scenery/images/compare_tower.jpg)
+
+![その他 5 施設の比較：搭乗橋・管理庁舎・貨物棟・消防庁舎・整備棟](airports/ROMY/scenery/images/compare_other_5_facilities.jpg)
+
+---
+
+## X-Plane 12 実機表示（`ROMY_Miyako`）
+
+RTX 5090（2560×1440）環境で昼 **343.51 FPS**（2.911 ms / VRAM 7,726 MiB）・夜 **373.48 FPS**（2.678 ms / VRAM 7,982 MiB）、`Log.txt` の `ROMY_Miyako` 由来エラー・`W/OBJ` 警告ともに **0 件** を確認済みです。
+
+![X-Plane 12 全 7 施設俯瞰（昼）](airports/ROMY/scenery/images/xp12_overview_day.jpg)
+
+| 車寄せ正面（昼） | 中央口・宮古空港立体文字・ガラス越し内装（昼） |
+| --- | --- |
+| ![X-Plane 12 車寄せ正面](airports/ROMY/scenery/images/xp12_portecochere_day.jpg) | ![X-Plane 12 中央口近接](airports/ROMY/scenery/images/xp12_entrance_close_day.jpg) |
+
+| 軒丸瓦・鬼瓦・ガラスキャノピー鉄骨トラス（昼） | エプロン側・MIYAKO 文字・搭乗橋 3 基（昼） |
+| --- | --- |
+| ![X-Plane 12 軒瓦とトラス](airports/ROMY/scenery/images/xp12_truss_day.jpg) | ![X-Plane 12 エプロン側](airports/ROMY/scenery/images/xp12_airside_day.jpg) |
+
+| 車寄せ・中央口（夜） | エプロン・投光器照射・搭乗橋（夜） |
+| --- | --- |
+| ![X-Plane 12 車寄せ夜間](airports/ROMY/scenery/images/xp12_portecochere_night.jpg) | ![X-Plane 12 エプロン夜間](airports/ROMY/scenery/images/xp12_airside_night.jpg) |
+
+---
+
+## Microsoft Flight Simulator 2024 実機表示（`romy-miyako`）
+
+RTX 5090 環境で昼 **100.56 FPS**（9.953 ms / VRAM 11,199 MiB）・夜 **103.78 FPS**（9.638 ms / VRAM 10,934 MiB）、既定建物の重複 **0 件**、MSFS SDK 2 回連続ビルドのエラー・警告 **0 件** を確認済みです。
+
+![MSFS 2024 全 7 施設俯瞰・既定重複ゼロ（昼）](airports/ROMY/scenery/images/msfs2024_overview_day.jpg)
+
+![MSFS 2024 車寄せ正面・宮古空港立体文字・赤瓦と天窓（昼）](airports/ROMY/scenery/images/msfs2024_portecochere_day.jpg)
+
+![MSFS 2024 エプロン側・MIYAKO 立体文字・搭乗橋 3 基（昼）](airports/ROMY/scenery/images/msfs2024_airside_day.jpg)
+
+| 中央口近接・軒瓦・ガラス透過内装（昼） | 中央口・暖色室内照明（夜・白飛び 0 画素） |
+| --- | --- |
+| ![MSFS 2024 中央口昼](airports/ROMY/scenery/images/msfs2024_entrance_close_day.jpg) | ![MSFS 2024 中央口夜](airports/ROMY/scenery/images/msfs2024_portecochere_night.jpg) |
+
+| 管制塔背面・管理庁舎・整備棟（昼・重複ゼロ） | 管制塔キャブ 50 m・暖色内部照明と機器輪郭（夜） |
+| --- | --- |
+| ![MSFS 2024 管制塔背面](airports/ROMY/scenery/images/msfs2024_tower_rear_day.jpg) | ![MSFS 2024 管制塔キャブ夜間](airports/ROMY/scenery/images/msfs2024_tower_cab_night.jpg) |
+
+![MSFS 2024 エプロン側・MIYAKO 発光・周辺灯火（夜）](airports/ROMY/scenery/images/msfs2024_airside_night.jpg)
+
+---
+
+## 全 7 施設の最適化と実機ベンチマーク
+
+| 施設 | アセット名 | LOD0 三角形数 | LOD1 / LOD2 / LOD3 | 材質数 | 固定 GUID（MSFS） |
+| --- | --- | ---: | --- | ---: | --- |
+| 旅客ターミナル（v3） | `ROMY_Terminal` | 133,344 *(Win: 132,152)* | 25,700 / 5,092 / 492 | 5（4+Lod3） | `9981AB89-81F9-4401-B71F-54441EEA7250` |
+| 管制塔 | `ROMY_Tower` | 7,444 | 2,904 / 920 / 140 | 2（LOD3: 1） | `95C94AE4-48A2-4C56-B788-5DB063069B6C` |
+| 搭乗橋（×3 基） | `ROMY_Jetway` | 2,796 ×3 | 1,100 / 436 / 120 | 2（LOD3: 1） | `31012C4B-1756-426A-BE7E-026401287FB4` |
+| 管理庁舎 | `ROMY_Annex` | 4,332 | 1,568 / 508 / 132 | 2（LOD3: 1） | `F7F3DE52-797A-4EC5-BBFC-8DFC0A311391` |
+| 貨物棟 | `ROMY_Cargo` | 3,464 | 1,384 / 484 / 136 | 2（LOD3: 1） | `3C39AB1C-C763-412F-8B7B-BBB0FCE1B75E` |
+| 消防庁舎 | `ROMY_Rescue` | 2,636 | 860 / 420 / 120 | 2（LOD3: 1） | `E1EE5543-EF5B-4993-9091-B64E1D1C94D5` |
+| 整備棟 | `ROMY_Maintenance` | 2,860 | 1,044 / 344 / 140 | 2（LOD3: 1） | `A5C78E0B-25AB-416F-A340-A9FCD0749BB0` |
+
+| シミュレーター | パッケージ名 | 展開後サイズ | 昼 FPS（ms / VRAM） | 夜 FPS（ms / VRAM） | 検証状態 |
+| --- | --- | ---: | --- | --- | --- |
+| **X-Plane 12** | `ROMY_Miyako` | 101.97 MiB（46 件） | **343.51 FPS**（2.911 ms / 7,726 MiB） | **373.48 FPS**（2.678 ms / 7,982 MiB） | `verified`（エラー・警告 0） |
+| **MSFS 2024** | `romy-miyako` | 220.12 MiB（94 件） | **100.56 FPS**（9.953 ms / 11,199 MiB） | **103.78 FPS**（9.638 ms / 10,934 MiB） | `verified`（SDK 警告 0・重複 0） |
+
+*注記：LOD 距離境界をまたぐ連続飛行チェックは未実施です。実在設備には公開資料に基づく推定を含みます。航法には使用できません。*
+
+---
+
+## シーナリーの導入方法（v0.2.0）
+
+[GitHub Releases v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) から対象シミュレーター用の ZIP をダウンロードして展開します。
+
+- **X-Plane 12**：`ROMY_Miyako_XPlane12_v0.2.0.zip` を展開し、`ROMY_Miyako` フォルダを `X-Plane 12/Custom Scenery/` へ配置します。`scenery_packs.ini` で `SCENERY_PACK Custom Scenery/ROMY_Miyako/` が `*GLOBAL_AIRPORTS*` より上にあることを確認してください。
+- **Microsoft Flight Simulator 2024**：`romy-miyako_MSFS2024_v0.2.0.zip` を展開し、`romy-miyako` フォルダを MSFS 2024 の `Packages/Community/` へ配置します。既定パッケージの無効化は不要です。
+- **Blender 編集用ソース**：`ROMY_Scenery_Blender_Sources_v0.2.0.zip` を展開すると、全 7 施設のクリーンな `.blend` ファイルと PBR テクスチャ（相対パス参照・欠損 0 件確認済み）をそのまま Blender で開いて編集できます。
+
+---
 
 ## 設計方針
 
 本プロジェクトは、AI 生成 3D モデルをゲーム／シミュレーターへ持ち込む際によく起きる失敗（UV 未展開、過剰なマテリアル数、ノード依存表現、引き継げないトポロジ）を踏まえ、次の 3 原則で運用します。
 
 1. **リファレンスモデルとシーナリーアセットを分離する**：v0.1.0 の `ROMY.blend`（150 マテリアル・約 2,085 万面・UV 欠落多数）は寸法・外観の基準として固定します。生成コード（`airports/ROMY/src/`）に残る寸法・回転対称構造・素材ベイクは活かしつつ、メッシュ・UV・マテリアルは [アセット制作規約](docs/ASSET_SPEC.md) に沿ってクリーンに再構築します。
-2. **人間の制作者基準と実機仕様を満たす**：対称／回転対称で読みやすいトポロジ、論理的なシームと人間可読な UV（トリムシート／アトラス併用）、標準 PBR 画像テクスチャ、両シミュレーター仕様（X-Plane 12 の NML F0・通常アルファ透過、MSFS 2024 の COMP・DirectX Normal・最終 LOD3）に整合した構造を標準にします。
-3. **Agent Skills と自動品質ゲートで再現性を保つ**：すべての工程を無理に Python スクリプトへ押し込まず、[`.agents/skills/`](.agents/skills/) の標準手順書と、Blender / Python による自動検査（[tools/inspect_asset.py](tools/inspect_asset.py)）を組み合わせて再現可能な工程を作ります。
+2. **人間の制作者基準と実機仕様を満たす**：対称／回転対称で読みやすいトポロジ、論理的なシームと人間可読な UV（トリムシート／アトラス併用）、標準 PBR 画像テクスチャ、両シミュレーター仕様（X-Plane 12 の NML F0・通常アルファ透過・5-OBJ 構成、MSFS 2024 の COMP・DirectX Normal・最終 LOD3・建物除外ポリゴン）に整合した構造を標準にします。
+3. **Agent Skills と自動品質ゲートで再現性を保つ**：[`.agents/skills/`](.agents/skills/) の標準手順書と、Blender / Python による自動検査（[tools/inspect_asset.py](tools/inspect_asset.py)・[tools/asset_rules.py](tools/asset_rules.py)）および 91 件の自動テストで再現可能な工程を維持します。
 
-## 現在の到達点と次のステップ
-
-- **公開済みリリース（v0.1.0 / v0.1.1）**：空港全域のリファレンスモデル、生成コード、80 枚の比較用画像、映像・楽曲、施設ごとのメッシュ集計・検証記録。
-- **`main` ブランチで整備済み**：シーナリー制作規約、Agent Skills（5 スキル）、Blender/Python 自動品質検査（`tools/inspect_asset.py` + `tools/asset_rules.py`）、Blender 統合テストを含む pytest スイート、pre-commit、GitHub Actions CI。
-- **次のステップ（パイロット着手順）**：
-  1. **最小試験モデルでの両シミュレーター疎通（Phase 0.5）**：簡易塔身＋窓 1 区画＋透過＋発光＋方向テスト用 Normal で、Blender 5.3.1 → 両エクスポーター → 実機配置の互換性と座標基準を先に確定する。
-  2. **管制塔本体＋キャブのクリーン再構築と実機検証（Phase 1〜2）**：本制作・QA・実編集テストを経て、X-Plane 12 と MSFS 2024 の両環境で計測・比較する。
-- **検証環境構成**：
-  - **macOS**：リポジトリ管理、Blender 5.3.1 でのモデリング・UV/テクスチャ整理・自動 QA 検査
-  - **Windows PC（LAN 内）**：MSFS 2024（導入済み）および X-Plane 12（導入可能）での SDK ビルド・配置・実機計測
-
-詳細は [制作・変換ワークフロー](docs/WORKFLOW.md) を参照してください。
+詳細は [制作・変換ワークフロー](docs/WORKFLOW.md) と [両シム統合検証記録](airports/ROMY/scenery/README.md) を参照してください。
 
 ## リポジトリ構成
 
 ```text
 .
 ├── .agents/skills/       # 作業手順を標準化した Agent Skills（リビルド / QA / 各シム出力 / リリース点検）
-├── airports/ROMY/        # 空港固有のリファレンスモデル・検証記録・ギャラリー・空港別 AGENTS.md
+├── airports/ROMY/        # 空港固有のリファレンスモデル・クリーン再構築コード・検証記録・ギャラリー・実機比較画像
 ├── docs/                 # 制作規約（ASSET_SPEC）、工程（WORKFLOW）、開発ガイド（CONTRIBUTING）
-├── targets/              # シミュレーター別の設定（xplane12 / msfs2024）
-├── tools/                # 入力検証（pipeline.py）、アセット品質ゲート（asset_rules.py / inspect_asset.py）
-├── tests/                # ユニットテスト・Blender QA 統合テスト・リポジトリ整合性テスト（pytest）
+├── targets/              # シミュレーター別の出力・バンドル処理と設定（xplane12 / msfs2024）
+├── tools/                # 入力検証（pipeline.py）、品質ゲート（asset_rules.py / inspect_asset.py）、PBR パッカー（pack_textures.py）
+├── tests/                # ユニットテスト・Blender QA 統合テスト・バンドル回帰テスト・リポジトリ整合性テスト（pytest）
 ├── AGENTS.md             # ルート開発ルール（人間・AI エージェント共通）
 └── pyproject.toml        # Python / ruff / pytest 設定
 ```
 
-## 手元で確認する
+## 手元で確認・再現する
 
 リポジトリのルートから実行します。`tools/pipeline.py` は Python 3.11 以上の標準ライブラリだけで動作します（`uv` がない場合は `python3` に置き換え可能）。
 
@@ -50,7 +144,7 @@
 uv run --no-project python tools/pipeline.py check
 uv run --no-project python tools/pipeline.py plan
 
-# 配布モデル（ROMY.blend）の取得と照合（--all で映像・楽曲等も含む）
+# 配布モデル（ROMY.blend）の取得と照合（--all で映像・楽曲・v0.2.0 シーナリー ZIP も含む）
 uv run --no-project python tools/pipeline.py fetch
 uv run --no-project python tools/pipeline.py verify
 ```
@@ -65,17 +159,17 @@ uv run pytest
 uv run pre-commit install
 ```
 
-- `check` は画像の SHA-256、ギャラリーのリンク、記録済みの検査結果を照合します。Blender での再検査は [空港別の手順](airports/ROMY/AGENTS.md) に従います。
-- `plan` は対象セクションのメッシュ集計と変換先を表示します。設定は [airport.json](airports/ROMY/airport.json) と [targets/](targets/) にあります。
-- `fetch` は編集用のリファレンスモデルを `airports/ROMY/model/ROMY.blend` に保存します（既存の変更は上書きしません）。
+- `check` は v0.1.0 画像 80 枚の SHA-256、ギャラリーのリンク、記録済みの検査結果を照合します。
+- `plan` は対象セクションのメッシュ集計と両変換先の検証状態を表示します。設定は [airport.json](airports/ROMY/airport.json) と [targets/](targets/) にあります。
 - クリーンアセットの自動品質検査は [tools/inspect_asset.py](tools/inspect_asset.py) を使います（手順は [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) を参照）。
-
-ローカルで [ギャラリー](airports/ROMY/images/index.html) と [4K 比較](airports/ROMY/images/social/Compare.html) をブラウザーで開けます。リファレンスモデルの制作環境は macOS と Blender 5.3.1 です。実在の設備には推定を含みます。航法には使用できません。
+- ローカルで v0.1.0 の [80 枚ギャラリー](airports/ROMY/images/index.html) と [4K 比較](airports/ROMY/images/social/Compare.html) もブラウザーで開けます。
 
 ## ドキュメント一覧
 
+- [airports/ROMY/scenery/README.md](airports/ROMY/scenery/README.md) — 全 7 施設の両シム統合ビルド・座標キャリブレーション・実機検証記録
+- [airports/ROMY/scenery/terminal/README.md](airports/ROMY/scenery/terminal/README.md) — 旅客ターミナル v3（Showcase-Practical）の設計・ベイク・QA・実機検証詳細
 - [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) — シーナリー向け 3D アセット制作規約（トポロジ・対称性・UV・PBR・LOD・命名規則・実編集テスト）
-- [docs/WORKFLOW.md](docs/WORKFLOW.md) — 最小疎通試験から管制塔パイロット・両シミュレーター検証までの工程
+- [docs/WORKFLOW.md](docs/WORKFLOW.md) — 最小疎通試験から全施設再構築・両シミュレーター検証までの工程
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — 開発環境構築、チェック手順、公開禁止ファイルルール
 - [AGENTS.md](AGENTS.md) — AI エージェントおよび開発者向けの必須手順
 - [LICENSING.md](LICENSING.md) — ライセンスと再配布条件

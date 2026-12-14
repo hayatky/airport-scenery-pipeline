@@ -2,9 +2,11 @@
 
 宮古島の宮古空港を、空港の外から搭乗橋まで歩く視点と、滑走路から見渡す視点の両方で制作した Blender シーンです。2026年12月13日制作。公開資料を基にした再現で、時期の異なる写真と推定を含みます。
 
-[80枚のギャラリー](images/index.html)　／　[編集用モデル](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.1.0/ROMY.blend)　／　[出典と参照部位](references/SOURCES.md)　／　[制作・検証記録](references/REVIEW.md)
+[v0.2.0 両シム用シーナリー（X-Plane 12 / MSFS 2024）](scenery/README.md)　／　[80枚のギャラリー](images/index.html)　／　[編集用リファレンスモデル](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.1.0/ROMY.blend)　／　[出典と参照部位](references/SOURCES.md)　／　[制作・検証記録](references/REVIEW.md)
 
 ![宮古空港の旅客ターミナルと前庭](images/01_Terminal.jpg)
+
+> **フライトシミュレーター向けシーナリーをお探しの方へ**：本ドキュメントは v0.1.0 リファレンスモデル（約 2,085 万面・150 マテリアル）の記録です。X-Plane 12 および Microsoft Flight Simulator 2024 で実機検証済みの軽量・編集可能アセット（全 7 施設・v0.2.0）と両シム実機比較は [scenery/README.md](scenery/README.md) および [GitHub Releases v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) を参照してください。
 
 ## まず見る場所
 
@@ -57,4 +59,4 @@ zsh stills.sh work/gallery-next model/ROMY.blend
 
 - 建物の平面形、柱間隔、屋根勾配、各階の高さ、展望デッキや店舗の詳細は写真から補いました。案内図上の主要な旅客空間を優先し、非公開の事務室・設備室、すべてのトイレや店舗の奥、個々の商品までは再現していません。便名・時刻・表示内容は作例です。
 - 消防庁舎の位置、東側の建物の用途、業務施設の内部は推定です。周辺の畑、市街地、海岸、道路と地形は遠景用に構成しました。現地の最新工事や敷地境界、全施設の寸法・設備を実測照合したものではありません。
-- 昼間の静止シーンです。人物・航空機、可動式搭乗橋の制御、運航や夜間灯火のシミュレーションは含みません。MSFS 2024 向けの軽量化、SDK への組み込み、実機上の動作検証は行っていません。
+- v0.1.0 のリファレンスモデル自体は昼間の静止シーンであり、人物・航空機、可動式搭乗橋の制御、運航や夜間灯火のシミュレーションは含みません。X-Plane 12 および MSFS 2024 向けのクリーン再構築・夜間発光・SDK ビルド・両シム実機検証は別系列の [scenery/](scenery/README.md)（[v0.2.0 リリース](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0)）で実施しています。

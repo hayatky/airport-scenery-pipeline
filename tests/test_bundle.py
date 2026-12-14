@@ -97,7 +97,15 @@ def test_combined_scene():
     for i, role in enumerate(("Roof", "Wall", "Trim", "Lod3", "Glass")):
         assert f"OBJECT_DEF objects/ROMY_Terminal_{role}.obj" in lines
         assert f"OBJECT {i} 125.29741767 24.77940184 308.385443" in lines
-    assert sum("exclude_fac" in line for line in lines) == 5
+    facades = [
+        tuple(map(float, line.split()[-1].split("/")))
+        for line in lines
+        if "exclude_fac" in line
+    ]
+    assert len(facades) == 7
+    # Global Airports fence_Wall-2m_03 starts on the two sides of the curb.
+    for lon, lat in ((125.297989624, 24.779568647), (125.297466049, 24.779001678)):
+        assert any(w < lon < e and s < lat < n for w, s, e, n in facades)
     assert sum("exclude_obj" in line for line in lines) == 9
 
 
@@ -208,7 +216,7 @@ def test_all_facilities():
         )
     _, _, lines = overlay(models)
     assert sum(line.startswith("OBJECT ") for line in lines) == 13
-    assert sum("exclude_fac" in line for line in lines) == 12
+    assert sum("exclude_fac" in line for line in lines) == 14
     assert sum("exclude_obj" in line for line in lines) == 10
     configs = {cfg["asset"]: cfg for _, cfg in models}
     assert sorted(float(o.get("heading")) for o in scene.iter("SceneryObject")) == [

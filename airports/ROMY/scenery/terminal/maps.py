@@ -20,14 +20,14 @@ COLORS = dict(
     frame="#415159",
     band="#c5b9a4",
     lamp="#fff9e7",
-    lobby="#f1e5d3",
+    lobby="#fff3dc",
     vent="#9a9f9e",
     night="#31515f",
     red="#b42c2a",
     lime="#fbefdc",
     al="#abb4b7",
     iron="#443f3d",
-    teal="#14616a",
+    teal="#519da4",
 )
 CELLS = {k: (0, i * 256, 2048, i * 256 + 256) for i, k in enumerate(SIGNS)}
 # Keep the long entrance signs full width. Share the bus/taxi rows.
@@ -41,6 +41,9 @@ SIGNS.update(info="案内板", toilets="← Toilets →")
 for i, k in enumerate(COLORS):
     x, y = i % 4 * 512, 1280 + i // 4 * 256
     CELLS[k] = (x, y, x + 512, y + 256)
+# Share the lamp swatch with the plaster lit by the entrance fixtures.
+CELLS.update(lamp=(1536, 1280, 1792, 1536), entry=(1792, 1280, 2048, 1536))
+COLORS["entry"] = "#efe6d6"
 FAR = dict(
     tile=(0, 0, 2048, 1024), night=(0, 1024, 2048, 1536), wall=(0, 1536, 2048, 2048)
 )
@@ -153,11 +156,13 @@ def generate(folder, prefix="T_ROMY_Terminal"):
             metal.rectangle(rect, 180)
             rough.rectangle(rect, 93)
         if key in ("lamp", "lobby"):
-            emit.rectangle(rect, "#ffe6bd" if key == "lamp" else "#55483a")
+            emit.rectangle(rect, "#ffe6bd" if key == "lamp" else "#dfbd90")
+        if key == "entry":
+            emit.rectangle(rect, "#a78762")
         if key == "lobby":
             paving = wall_color.crop(strip("floor")).resize((512, 256))
             trim["BaseColor"].paste(
-                Image.blend(paving, Image.new("RGB", paving.size, tone), 0.62), (x, y)
+                Image.blend(paving, Image.new("RGB", paving.size, tone), 0.78), (x, y)
             )
             rough.rectangle(rect, 98)
         if key == "red":  # Extruded terminal lettering
@@ -174,7 +179,7 @@ def generate(folder, prefix="T_ROMY_Terminal"):
         if key not in ("lamp", "lobby"):
             tile = trim["BaseColor"].crop((x, y, r, b)).convert("RGB")
             relief = ImageOps.autocontrast(
-                grain.crop((i * 100, 0, i * 100 + 512, 256))
+                grain.crop((i * 100, 0, i * 100 + r - x, b - y))
             ).point(lambda v: 237 + v * 0.07)
             trim["BaseColor"].paste(
                 ImageChops.multiply(tile, relief.convert("RGB")), (x, y)
@@ -213,8 +218,8 @@ def generate(folder, prefix="T_ROMY_Terminal"):
             )
     save("Trim", trim)
     glass = blank(512)
-    glass["BaseColor"].paste((68, 123, 136, 51), (0, 0, 512, 512))
-    glass["Roughness"].paste(15, (0, 0, 512, 512))
+    glass["BaseColor"].paste((196, 212, 222, 42), (0, 0, 512, 512))
+    glass["Roughness"].paste(26, (0, 0, 512, 512))
     save("Glass", glass)
     far = blank(1024)
     for key, im in far.items():

@@ -595,7 +595,7 @@ def canopy(p, lod):
         if lod < 2 and abs(x) < 0.01:
             for side in SIDES:
                 p["Canopy"].gable(3.45 * side, -33.9, 5.14, 2.95, 10.6, 1.36)
-                p["Piers"].box(2.08 * side, -38.38, 0, 0.62, 0.69, 5.45)
+                p["Piers"].box(2.08 * side, -38.38, 0, 0.62, 0.69, 5.45, "entry")
             p["Glass"].gable(0, -34.05, 5.42, 4.16, 11.5, 2.01, key="glass")
             continue
         p["Canopy"].gable(x, -33.9, 5.14, width, 10.6, 2.47)
@@ -1040,8 +1040,8 @@ def concourse(p, lod):
                 hall.box(x * s, -11.67, z + 2.54, 3.68, 0.16, 0.075, "lamp")
     for x in (-3.4, 3.4):
         hall.box(x, -15.85, 0.04, 0.2, 9.6, 1, "lobby")
-        hall.box(x, -21.8, 0.04, 0.32, 0.38, 4.64, "iv")
-    hall.box(0, -21.8, 4.05, 7.14, 0.52, 0.62, "iv")
+        hall.box(x, -21.8, 0.04, 0.32, 0.38, 4.64, "entry")
+    hall.box(0, -21.8, 4.05, 7.14, 0.52, 0.62, "entry")
     hall.box(0, -21.8, 3.99, 6.35, 0.28, 0.09, "lamp")
     desks = p["CheckIn"]
     desks.box(-30, -14.4, 3.1, 43, 1.59, 1.36, "iv")
@@ -1068,7 +1068,7 @@ def concourse(p, lod):
                     ]
                 ],
                 0.15,
-                "iv",
+                "entry",
             )
         else:
             for j in range(29):
@@ -1079,7 +1079,7 @@ def concourse(p, lod):
                     width,
                     8.94 / 29,
                     (j + 1) * 5.03 / 29,
-                    "iv",
+                    "entry",
                 )
         for k in SIDES:
             u = x + k * width / 2

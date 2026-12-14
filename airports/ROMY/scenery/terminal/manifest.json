@@ -23,9 +23,25 @@
     },
     "xplane12_placement": {
       "lat": 24.77940184,
-      "lon": 125.29741767
+      "lon": 125.29741767,
+      "grade_x": 0.008,
+      "ground_offset_m": 0.09
     },
     "xplane12_exclusions": [
+      {
+        "latitudeMinimum": 24.77955865,
+        "latitudeMaximum": 24.77957865,
+        "longitudeMinimum": 125.29797962,
+        "longitudeMaximum": 125.29799962,
+        "exclude_obj": false
+      },
+      {
+        "latitudeMinimum": 24.77899168,
+        "latitudeMaximum": 24.77901168,
+        "longitudeMinimum": 125.29745605,
+        "longitudeMaximum": 125.29747605,
+        "exclude_obj": false
+      },
       {
         "latitudeMinimum": 24.77916816,
         "latitudeMaximum": 24.77920857,

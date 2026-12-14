@@ -89,15 +89,16 @@ def test_terminal_maps(tmp_path):
                             and 0 <= y < b - 2 * PAD < b <= SIZE
                         )
                         assert bool(image.crop((x, y, r, b)).getbbox()) == (
-                            key in SIGNS or key in {"lamp", "lobby", "night", "red"}
+                            key in SIGNS
+                            or key in {"lamp", "lobby", "entry", "night", "red"}
                         )
                 if channel == "BaseColor":
                     assert image.getchannel("A").getextrema() == (
-                        (51, 51) if role == "Glass" else (255, 255)
+                        (42, 42) if role == "Glass" else (255, 255)
                     )
                 if role == "Glass" and channel in {"Metallic", "Roughness"}:
                     assert image.getextrema() == (
-                        (0, 0) if channel == "Metallic" else (15, 15)
+                        (0, 0) if channel == "Metallic" else (26, 26)
                     )
 
 

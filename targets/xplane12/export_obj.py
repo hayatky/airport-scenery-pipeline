@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import bpy
+from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_obj import BOUNDS, validate
@@ -19,6 +20,9 @@ placement = json.loads((work / "xplane12/placement.json").read_text())
 def export_parts():
     """Static scenery only. Each OBJ uses world coordinates in the shared asset frame."""
     parts = placement["parts"]
+    ground = Matrix.Identity(4)
+    ground[2][0] = placement.get("grade_x", 0)
+    ground[2][3] = placement.get("ground_offset_m", 0)
     buckets = {role: [[] for _ in range(4)] for role in parts}
     for i in range(4):
         name = f"{i + 1}0_LOD{i}"
@@ -29,11 +33,19 @@ def export_parts():
             mesh = obj.data
             uv = mesh.uv_layers.active.data
             normals = mesh.corner_normals
-            transform = obj.matrix_world
+            transform = ground @ obj.matrix_world
             rotation = transform.to_3x3().inverted().transposed()
             for tri in mesh.loop_triangles:
                 mat = mesh.materials[tri.material_index]
                 role = mat.name.removeprefix(f"M_{asset}_")
+                # An empty first distance band can expose the far shell up close.
+                # Move just the buried underside to keep this OBJ active at every LOD.
+                if (
+                    "Lod3" in parts
+                    and obj.name == f"{asset}_Foundation_LOD{i}"
+                    and tri.normal.z < -0.999
+                ):
+                    role = "Lod3"
                 # Blender Z-up to OBJ8 Y-up. OBJ8 faces wind clockwise.
                 for i_loop in reversed(tri.loops):
                     x, y, z = (
@@ -41,6 +53,8 @@ def export_parts():
                     )
                     nx, ny, nz = (rotation @ normals[i_loop].vector).normalized()
                     buckets[role][i].append((x, z, -y, nx, nz, -ny, *uv[i_loop].uv))
+    if "Lod3" in parts and any(len(b) != 6 for b in buckets["Lod3"][:3]):
+        raise ValueError("Expected two foundation underside triangles per near LOD")
     for role, part in parts.items():
         path = package / part["obj"]
         prefix = part["prefix"]
@@ -72,6 +86,8 @@ def export_parts():
             f"TEXTURE_LIT {prefix}_LIT.png",
             "NORMAL_METALNESS",
             "GLOBAL_specular 1.0",
+            # Separate OBJs share an origin. Draw glass after the opaque interior.
+            *(["ATTR_layer_group objects 1"] if role == "Glass" else []),
             f"POINT_COUNTS {len(table)} 0 0 {len(indices)}",
         ]
         rows.extend("VT " + " ".join(f"{n:.8f}" for n in v) for v in table)

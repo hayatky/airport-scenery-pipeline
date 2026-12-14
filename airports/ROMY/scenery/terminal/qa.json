@@ -101,7 +101,7 @@
   },
   "official_export": true,
   "sdk_built": true,
-  "verified_in_sim": false,
+  "verified_in_sim": true,
   "dsf_compiled": true,
   "phase5b_windows": {
     "blender": "4.5.17 LTS",
@@ -412,6 +412,88 @@
         "day": 9.85,
         "night": 9.65
       }
+    }
+  },
+  "phase5d_windows": {
+    "date": "2026-12-14",
+    "blender": "4.5.17 LTS",
+    "lod_triangles": [
+      132152,
+      25348,
+      5092,
+      492
+    ],
+    "qa_errors": 0,
+    "qa_warnings": 0,
+    "edit_passed": true,
+    "packed_png_bytes": {
+      "xplane12": 70142438,
+      "msfs2024": 74880407
+    },
+    "xplane12": {
+      "version": "12.4.4-r2",
+      "files": 46,
+      "bytes": 106988386,
+      "installed_sha256_match": true,
+      "removed_wall_facades": 2,
+      "area_flood_lights": 12,
+      "jetways": 3,
+      "romy_errors": 0,
+      "w_obj": 0,
+      "verified_in_sim": true,
+      "visual": "pass",
+      "metrics": [
+        "fps",
+        "mean_frame_ms",
+        "gpu_used_mib"
+      ],
+      "day": [
+        343.51,
+        2.911,
+        7726
+      ],
+      "night": [
+        373.48,
+        2.678,
+        7982
+      ]
+    },
+    "msfs2024": {
+      "files": 94,
+      "bytes": 230810087,
+      "installed_sha256_match": true,
+      "version": "1.9.36.0",
+      "sdk_builds": 2,
+      "errors": 0,
+      "warnings": 0,
+      "identical_outputs": true,
+      "metrics": [
+        "fps",
+        "mean_event_interval_ms",
+        "gpu_used_mib"
+      ],
+      "entrance_roi_xyxy_exclusive": [
+        1070,
+        530,
+        1470,
+        730
+      ],
+      "previous_median_l": 6,
+      "median_l": 68,
+      "max_l": 169,
+      "white_pixels": 0,
+      "day": [
+        100.56,
+        9.953,
+        11199.2
+      ],
+      "night": [
+        103.78,
+        9.638,
+        10933.6
+      ],
+      "verified_in_sim": true,
+      "visual": "pass"
     }
   }
 }

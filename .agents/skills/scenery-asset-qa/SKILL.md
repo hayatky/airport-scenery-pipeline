@@ -5,7 +5,7 @@ description: Run automated Blender geometry/UV/material QA checks (tools/inspect
 
 # Scenery Asset QA
 
-制作・編集したクリーンアセットが、人間のシーナリー制作者基準（`docs/ASSET_SPEC.md`）を満たしているかを **自動検査**・**目視レビュー**・**実編集テスト** の 3 段階で検証する手順です。
+制作・編集したクリーンアセットが、人間のシーナリー制作者基準（`docs/ASSET_SPEC.md`）と両シミュレーター展開の前提を満たしているかを **自動検査**・**目視レビュー**・**実編集テスト** の 3 段階で検証する手順です。
 
 ## 手順
 
@@ -15,19 +15,24 @@ Blender バックグラウンドで `tools/inspect_asset.py` を各 LOD コレ�
 
 ```sh
 /Applications/Blender.app/Contents/MacOS/Blender \
-  -b --factory-startup airports/ROMY/work/<asset>.blend \
+  -b --factory-startup airports/<ICAO>/work/<run>/<asset>.blend \
   --python-exit-code 1 \
   --python tools/inspect_asset.py -- \
-  --profile tower \
+  --profile <profile> \
   --collection 10_LOD0 \
-  --output airports/ROMY/work/qa-lod0.json
+  --output airports/<ICAO>/work/<run>/qa-lod0.json
 ```
 
-他の LOD には `--profile tower_lod1`（`20_LOD1`）、`--profile tower_lod2`（`30_LOD2`）、`--profile tower_lod3`（`40_LOD3`）を指定して同様に実行します。レガシー参照モデルを前方一致で監査する場合は `--collection-prefix` と `--report-only` を使います。
+施設と品質水準に応じたプロファイルを LOD0〜LOD3（`10_LOD0` / `20_LOD1` / `30_LOD2` / `40_LOD3`）へ順に指定します。OBJ 分割前の各 LOD 全体を一括で検査し、出力 JSON を分けます。レガシー参照モデルを前方一致で監査する場合は `--collection-prefix` と `--report-only` を使います。なお `inspect_asset.py` は子コレクション配下（`col.all_objects`）と評価後メッシュを検査するため、直下オブジェクト（`col.objects`）のみを扱うエクスポーターへ渡す前に、書き出し用コピーで子コレクション平坦化・モディファイアー適用後の部品数と三角形数を照合してください。
 
-大型旅客ターミナルでは、標準品質は `hero_terminal`〜`hero_terminal_lod3`、近接意匠・可視内装を強化した Showcase 版は `showcase_terminal`〜`showcase_terminal_lod3` を LOD0 から順に指定する。OBJ 分割前の各 LOD 全体を一括で検査し、出力 JSON を分ける。三角形数と材質数は上限だけを検査するため、過度な簡略化やアトラスへの詰め込みは次の目視レビューで判定する。
+| 対象 | LOD0 | LOD1 | LOD2 | LOD3 | 補足 |
+| --- | --- | --- | --- | --- | --- |
+| 管制塔 | `tower` (15k / 3) | `tower_lod1` (5k / 3) | `tower_lod2` (1.5k / 3) | `tower_lod3` (200 / 1) | — |
+| 一般・支援施設 | `building` (30k / 4) | `building_lod1` (10k / 4) | `building_lod2` (3k / 3) | `building_lod3` (300 / 1) | 搭乗橋・管理・貨物・消防・整備等 |
+| 大型旅客棟（標準） | `hero_terminal` (60k / 6) | `hero_terminal_lod1` (20k / 6) | `hero_terminal_lod2` (5k / 4) | `hero_terminal_lod3` (500 / 1) | 過度な簡略化は目視で判定 |
+| 大型旅客棟（Showcase） | `showcase_terminal` (150k / 6) | `showcase_terminal_lod1` (35k / 6) | `showcase_terminal_lod2` (6k / 4) | `showcase_terminal_lod3` (600 / 1) | 全 LOD で開放境界辺 0・エラー 0・編集前後とも `warnings == []` 必須 |
 
-### 2. 自動検査結果（JSON ルール名）の確認ポイント
+### 2. 自動検査結果（JSON ルール名）と書き出し整合の確認
 
 出力 JSON の `passed` が `true` であり、以下のエラー（`errors[].rule`）が 0 件であることを確認します。
 
@@ -35,16 +40,19 @@ Blender バックグラウンドで `tools/inspect_asset.py` を各 LOD コレ�
 - マテリアル・画像：`missing_materials`, `unassigned_material`, `material_budget`, `procedural_nodes`, `missing_image_textures`, `opaque_material_missing_image`, `non_uv_image_coordinates`, `unassigned_image_nodes`, `unsaved_images`, `missing_images`
 - UV：`missing_uv`, `degenerate_uv`
 - トランスフォーム：`unapplied_scale`, `unapplied_rotation`（Quaternion・親変換含む）
-- 不正トポロジ：`wire_edges`, `over_manifold_edges`, `inconsistent_normals`, `zero_area_faces`（必要に応じて `boundary_edges`）
+- 不正トポロジ：`wire_edges`, `over_manifold_edges`, `inconsistent_normals`, `zero_area_faces`（プロファイルや要件に応じて `boundary_edges`）
 - メトリクス完全性：`missing_metrics`
 
-警告（`warnings[].rule`）が出た場合は意図したものか必ず確認します：
+警告（`warnings[].rule`）の有無は `asset_rules.py` の `passed`（エラー 0 件のみで判定）には含まれません。一般プロファイルでは意図的なタイリング UV 等を理由記録のうえで許容し、`showcase_terminal` 系では編集前後とも `warnings == []` を別途必須とします：
 
 - `foundation_floating` / `foundation_skirt`：接地基準と基礎スカート深さの確認
 - `uv_out_of_bounds`：タイリング／トリムシートの意図的な UV 範囲外か確認
 - `unused_procedural_nodes`：未接続のプロシージャル作業ノードの整理
 
-※ メトリクス内の `evaluated_vertices` と `boundary_edges` も確認し、MSFS 向け頂点数および意図しない穴がないか把握します。
+あわせて以下も確認・記録します：
+
+- **glTF 実負荷と接線**：標準 glTF（または対象エクスポーター出力）について、Blender 評価頂点数だけでなく **glTF 書き出し後の実頂点数・プリミティブ数・全プリミティブの `TANGENT` 属性・サンプラー整合** を確認する。
+- **立体文字・フォント衛生**：日本語等の立体切り文字を持つ場合は、対象 OS（macOS / Windows）で正面投影に欠字がないこと、全三角形の面積が正であること、不要な OS 固有フォント参照や個人フォルダの絶対パスが `.blend` に残っていないことを確認する。
 
 ### 3. 目視レビュー（自動検査では見抜けない人間品質の確認）
 
@@ -55,30 +63,36 @@ Blender または書き出したプレビュー画像で以下を確認し、レ
 3. **UV 可読性**：
    - UV レイアウト画像を見たとき、人間が部位を判別して塗り直せるか。
    - チェッカーマップを貼ったときに文字・壁面が上下反転したり斜めに歪んだりしていないか。
-4. **マテリアル・見た目**：
-   - 昼間・薄暮・夜間の簡易ライティングで、金属・ガラス・コンクリートの粗さと反射が破綻していないか。
-   - 透過ガラス越しにキャブ内部が正しく見え、夜間発光（Emissive）が意図しない箇所に漏れていないか。
+4. **マテリアル・昼夜バランス**：
+   - 昼間・薄暮・夜間のライティングで、金属・ガラス・外壁の粗さと反射が破綻していないか。
+   - 昼間にガラスの鏡面反射や暗色で内装（床・座席・カウンター・キャブ機器）が黒く沈んでいないか。
+   - 夜間に室内や入口が暗く沈みすぎていないか、かつ照明や看板文字に **白飛び** や意図しない発光漏れがないか。
 5. **引継ぎ容易性**：アウトライナーのコレクション名・オブジェクト名・マテリアル名・テクスチャ名だけを見て他人が迷わず編集できるか。
 
 #### 大型建築の同画角比較
 
-遠景 1 枚では薄い板に置き換えた看板や壁の解像度不足を見落とす。元の詳細モデルと LOD0 のカメラ位置・向き・画角・照明・解像度を合わせ、次の 4 視点と入口の拡大確認用の近接撮影を左右に並べて記録する。
+遠景 1 枚では薄い板に置き換えた看板や壁の解像度不足を見落とす。元の詳細モデルと LOD0 のカメラ位置・向き・画角・照明・解像度を合わせ、以下の視点と夜間・LOD0〜3・UV チェッカー・法線向きの比較シートを残す。
 
-| 視点 | 比較する箇所 |
+| 視点 | 比較する箇所（括弧内は ROMY の確認例。他施設は固有の特徴部位へ置き換える） |
 | --- | --- |
-| 地上目線の近景 | 斜めから見た立体切り文字の厚み・影、2 階アーチ窓 |
-| 車寄せ | 軒裏の梁・方杖・トラス、木目の方向 |
-| エプロン | 展望テラス、ガラス階段室の奥行き、窓越しの内装 |
-| 俯瞰 | 瓦の起伏、破風・鬼瓦、ガラス天窓のトラス |
-| エントランス近接 | 塗装むら、石の粒子と目地、文字の輪郭 |
+| 地上目線の近景 | 斜めから見た看板の厚み・影、特徴的な窓割り・マリオン（例：2 階アーチ窓） |
+| 車寄せ・正面 | 軒裏の構造・梁・方杖・トラス、素材の木目・目地方向、ガラスキャノピー |
+| エプロン・空気側 | ガラス越しに見える奥行き、搭乗橋・ゲート接続口（例：展望テラス、ガラス階段室） |
+| 俯瞰 | 屋根面の起伏と谷の接合、破風・棟飾り、天窓や屋上設備の配置（例：瓦の起伏・鬼瓦） |
+| エントランス近接 | 塗装むら、石・壁材の粒子と目地、軒先ディテール、文字の輪郭、ガラス越し内装 |
 
 BaseColor を等倍で開き、モデル上でも斜光の向きを変える。単色のベタ塗り、線だけの擬似タイル、凹凸と目地のずれ、継ぎ目、引き伸ばしを確認する。外観の細部が欠けたり質感が劣ったりした場合は不合格とし、該当画像と修正箇所を記録する。
 
-### 4. 実編集テスト（パイロット受け入れ時）
+### 4. 実編集テスト（受け入れ時必須）
 
-作業コピー上で「窓枠幅の変更」「外壁の一部の塗り替え」「屋上設備 1 個の移動」を行い、保存・再読込・再検査・再書き出しが破綻なく完了することを確認します。
+作業コピー（元ファイルと別パス）上で「窓枠幅の変更」「外壁帯の色変更」「屋上設備 1 個の移動」（窓枠や屋上設備がない施設では同等の寸法変更・色変更・部品移動）を実施し、以下をすべて確認します：
+
+1. 保存・再読込後に変更した寸法・位置・色が保持されていること。
+2. 全 4 LOD の自動 QA（`tools/inspect_asset.py`）が再度 `passed: true` になること（`showcase_terminal` 系は `warnings == []` も維持）。
+3. 再書き出しした glTF（または対象シム形式）に変更色・形状が正しく反映されていること。
+4. 配布用コピーを別フォルダへ展開して開いたときに `metrics.missing_images == []` であり、さらに実在するローカル絶対パスが混入していないこと（全外部画像が相対パスで展開先フォルダ内に解決されることを独立して確認）。
 
 ## 不合格時の対応
 
 - 無差別デシメートやスマート UV のやり直しでエラーを誤魔化さず、根本のトポロジ・シーム・シェーダー構造を修正する。
-- 修正後に Step 1〜3 を再実行して全項目合格を確認する。
+- 修正後に Step 1〜4 を再実行して全項目合格を確認する。実機シミュレーターで未確認の項目は `qa.json` に `verified_in_sim: false` として正直に記録する。

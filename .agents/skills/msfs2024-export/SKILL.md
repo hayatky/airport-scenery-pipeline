@@ -10,9 +10,9 @@ description: Convert a QA-passed clean scenery asset into an MSFS 2024 Community
 ## 前提と環境
 
 - 入力：`docs/ASSET_SPEC.md` 準拠のクリーンソース（`.blend` および共通 PBR テクスチャ）
-- ビルド・実機検証ホスト：LAN 内 Windows PC（MSFS 2024 導入済み）
-- ツール：MSFS 2024 SDK（`fspackagetool.exe` / Scenery Editor）、MSFS 2024 対応 Blender Exporter
-- **互換性の先行検証**：制作環境（Blender 5.3.1）と公式 Blender Exporter の対応バージョンが異なる場合は、本制作前に最小試験モデルで互換環境経由の書き出し（原点・軸・UV・法線・透過・LOD）を検証し、動作したツールバージョンを記録する。
+- ビルド・実機検証ホスト：Windows PC（MSFS 2024 導入済み）
+- ツール：MSFS 2024 SDK（`fspackagetool.exe` / Scenery Editor）、MSFS 2024 対応 Blender Exporter（Asobo。Windows で `uv` がシムに遮られる場合は PowerShell で `& "$env:USERPROFILE\.local\bin\uv.exe"` を使用）
+- **互換性の先行検証**：制作環境（Blender 5.3.1 等）と公式 Blender Exporter の対応バージョンが異なる場合は、本制作前に最小試験モデルで互換環境経由の書き出し（原点・軸・UV・法線・透過・LOD）を検証し、動作したツールバージョンを記録する。
 
 ### Blender 4.5 LTS と Asobo Exporter v5.4.7
 
@@ -22,69 +22,71 @@ SDK 1.5.7 付属の Exporter はそのままでは `gltf2_blender_image` の読�
 
 ### 1. MSFS 2024 向けテクスチャのパッキング
 
-共通 PBR ソーステクスチャから MSFS 2024 形式を生成する（2 のべき乗サイズ・PNG 入力、SDK 1.5.7 の検証構成では KTX2 に変換）：
+共通 PBR ソーステクスチャから `tools/pack_textures.py` で MSFS 2024 形式を生成する（2 のべき乗サイズ・PNG 入力、SDK 1.5.7 の検証構成では KTX2 に変換。複数材質アセットではセットごとに独立解像度［例：屋根・壁 4K、トリム 2K、遠景 1K、ガラス 512］を保持できる）。なお現行の `pack_textures.py` はセットごとに同一寸法の 5 マップ（`BaseColor`, `Normal`, `Roughness`, `Metallic`, `AO`）を必須とし、`targets/msfs2024/export_gltf.py` も `EMIS` を必須で読み込むため、定数パラメーターや非発光セットでも定数画像・黒の `Emissive` 画像を用意する：
 
 | MSFS テクスチャ | チャンネル構成 | 備考 |
 | --- | --- | --- |
 | `<asset>_ALBD.png` | RGB = BaseColor (sRGB), A = Opacity | 不透明部は A=255 |
 | `<asset>_COMP.png` | **R = AO, G = Roughness, B = Metallic** | Non-Color / Linear |
-| `<asset>_NORM.png` | Tangent Space Normal（**DirectX `-Y`**） | OpenGL `+Y` ソースを反転する際は、エクスポーター側の `ASOBO_normal_map_convention` 処理と **二重反転しないこと** を必ず凹凸テスト用テクスチャで照合する |
-| `<asset>_EMIS.png` | RGB = Emissive (sRGB) | 夜間発光がある場合。Day/Night 制御を設定 |
+| `<asset>_NORM.png` | Tangent Space Normal（**DirectX `-Y`**） | OpenGL `+Y` ソースを反転する際は、エクスポーター側の `ASOBO_normal_map_convention` 処理と **二重反転しないこと** を凹凸テスト用テクスチャで照合する |
+| `<asset>_EMIS.png` | RGB = Emissive (sRGB) | 非発光時は黒画像で生成。Day/Night 制御を設定 |
 
 ### 2. glTF + LOD XML（LOD0〜LOD3）の書き出しと GUID 管理
 
-1. MSFS マテリアルタイプを割り当てる：
+1. MSFS マテリアルタイプを割り当てる（`targets/msfs2024/export_gltf.py` 参照。出力はまず `official/<asset>/` へ書き出され、後続の `scaffold.py --official` または `bundle.py` で `PackageSources/modelLib/` へステージされる）：
+   - **階層整合**：`export_gltf.py` は各 LOD コレクション直下（`col.objects`）のみを選択して書き出すため、書き出し用コピーで子コレクションを平坦化し必要なモディファイアーを適用したうえで、QA と書き出し後の部品・三角形数を照合する。
    - 不透明部：`MSFS Standard`（ALBD / COMP / NORM / EMIS）
-   - ガラス部：`MSFS Glass`（近景でキャブ内部が正しく見える透過・反射パラメータを設定。超遠景 LOD3 では不透明 1 マテリアルへ統合可）
-   - 夜間発光は `msfs_emissive_scale` を 10〜12、`msfs_day_night_cycle=True` を初期値とする。5.4.7 では強度が `emissiveFactor` に乗算される。昼間の発光漏れと夜間の白飛びを確認する。
-   - 透過ガラスは `metallicFactor=0`、`roughnessFactor` は 0.06〜0.10、`baseColorFactor` のアルファは 0.18〜0.25 から調整する。テクスチャとの乗算後に、すりガラス状の曇りや鏡面反射で内部が隠れないか正面と斜めから確認する。
-2. MSFS 2024 公式推奨（原則 4 段階以上、最終 LOD 目安 〜150 三角・1 材質、最終 `minSize=0` 扱い）を踏まえ、`PackageSources/modelLib/<asset>/` に LOD ごとの glTF とモデル XML を出力する：
+   - ガラス部：`MSFS Glass`（近景で室内・キャブ内部が自然に見える透過・反射パラメータを設定。遠景 LOD3 では不透明 1 マテリアルへ統合可）
+   - **夜間発光と反射光**：`msfs_night_emissive_scale` はマニフェスト指定で不透明マテリアルへ適用され（初期目安 10〜12、`msfs_day_night_cycle=True`。ガラスには適用しない）、5.4.7 では強度が `emissiveFactor` に乗算される。sRGB の暗い発光色はリニア空間で強く減衰するため、明るい暖色 sRGB の発光面に加え、周囲の柱・階段・壁面の反射光表現も併せて設計し、昼間の発光漏れと夜間の白飛び（評価対象領域・露出・画像形式を固定して確認。例：ROMY 中央口 80,000 画素で白飛び 0 画素）を確認する。
+   - **透過ガラスの二重乗算防止**：現行の `export_gltf.py` の個別ガラス係数調整は `M_ROMY_Tower_Glass` と `M_ROMY_Terminal_Glass` に限定されている。別施設・別空港では自動適用されないため、生成した `.gltf` の `baseColorFactor` / `roughnessFactor` / `metallicFactor` を直接確認する。`metallicFactor=0` を基本とし、係数制御する場合は `roughnessFactor` 0.06〜0.11・アルファ 0.16〜0.25 から調整し、すでに `ALBD` / `COMP` に焼き込み済みの複数材質構成では `baseColorFactor=(1,1,1,1)`・`roughnessFactor=1` として二重乗算を防ぐ。正面と斜めの両方から鏡面反射や曇りで内部が隠れないか確認する。
+2. **N-gon の接線対策**：Blender 4.5 は 5 角形以上の多角形（N-gon）で接線計算ができない。ソース `.blend` の四角形トポロジは保ったまま、書き出しセッション中だけ N-gon を三角形化し、出力後の全 `.gltf` で全プリミティブに `TANGENT` 属性があることを自動検証する。
+3. MSFS 2024 公式推奨（原則 4 段階以上、最終 LOD 目安 〜150 三角・1 材質、最終 `minSize=0` 扱い）を踏まえ、`official/<asset>/` から `PackageSources/modelLib/<asset>/` へ LOD ごとの glTF とモデル XML をステージする：
    - `<asset>_LOD0.gltf` / `.bin`、`LOD1`、`LOD2`、`LOD3`
    - `<asset>.xml`（`<LODS>` の `minSize` を設定）
-   - テクスチャは `PackageSources/modelLib/texture/` に配置する。
-3. **GUID の固定と維持**：
-   - モデル XML の GUID は **初回作成時に 1 度だけ生成** し、設計記録（`airports/<ICAO>/scenery/<asset>/`）へ保存する。
+   - テクスチャと TextureLib `.png.xml` は `PackageSources/modelLib/texture/` に配置する。
+4. **GUID の固定と維持**：
+   - モデル XML の GUID は **初回作成時に 1 度だけ生成** し、設計記録（`airports/<ICAO>/scenery/<asset>/manifest.json`）へ保存する。
    - モデルの再書き出し・更新時は **必ず同一の GUID を維持** する（再生成すると既存の配置 XML との紐付けが切れる）。
-4. 書き出し後の glTF について、三角形数だけでなく **UV シーム・法線分割後の実頂点数** を確認する（MSFS 2024 の LOD 選択は `minSize` に加え頂点数制約も影響する）。
+5. 書き出し後の glTF について、三角形数だけでなく **UV シーム・法線分割後の実頂点数とプリミティブ数** を確認する（MSFS 2024 の LOD 選択は `minSize` に加え頂点数制約も影響する）。
 
 ### 3. Windows PC での SDK プロジェクト構成・ビルド・配置
 
-`fspackagetool.exe` は `PackageSources` 単体ではなく **プロジェクト XML** を入力に取ります。
+`fspackagetool.exe` は `PackageSources` 単体ではなく **プロジェクト XML** を入力に取ります。複数施設の統合には `targets/msfs2024/bundle.py` を使用します（現行の `bundle.py` はパッケージ名 `romy-miyako` を固定しているため、別空港へ適用する際はパッケージ名・タイトル・座標設定を差し替えること）。
 
-1. **初回プロジェクト作成**（Windows PC 側）：
-   - プロジェクトルート XML（`<project>.xml`）、パッケージ定義（`PackageDefinitions/<package>.xml`）、および以下の `AssetGroups` を構成する：
+1. **プロジェクト定義と TextureLib**：
+   - プロジェクトルート XML（`Project.xml`）、パッケージ定義（`PackageDefinitions/<package>.xml`）、および以下の `AssetGroups` を構成する：
      - SDK 1.5.7 ではモデルに `<Type Version="1">ModelLib</Type>`、配置に `<Type Version="0">BGL</Type>` を指定する。入力はそれぞれ `PackageSources/modelLib/` と `PackageSources/scene/` とする。
-     - 各 PNG の隣に Asobo TextureLib が生成したテクスチャ XML を必ず置く。Type の指定だけでは KTX2 が欠落する。
+     - 全材質セットの全 PNG の隣に Asobo TextureLib が出力した `.png.xml` を必ず置く。Type の指定だけでは KTX2 が欠落する。
    - SDK 本体やビルド生成物（`Packages/`, `_PackageInt/`）は Git にコミットしない。
-2. **方位と既定施設の除外**
+2. **方位と既定施設の除外**：
    - マニフェストの真方位は Blender の `+Y` が基準で、glTF では `-Z` になる。MSFS の配置 XML に限り `(heading + 180) % 360` の補正が必須。`targets/msfs2024/scaffold.py` で計算済みの値に再加算しない。除外範囲や撮影方位には適用しない。車寄せとエプロンの向きで照合する。
-   - 空港統合時は `PackageOrderHint=CUSTOM_AIRPORT` とし、管制塔と搭乗橋をすべて置き換える場合だけ対象 Airport に `<DeleteAirport deleteAllControlTowers="TRUE" deleteAllJetways="TRUE"/>` を指定する。部分更新では残す設備を削除しない。
-   - 配置と除外を同じ BGL グループの 1 個の XML にまとめる。ROMY では 2 個の XML を置くと Project Inspector の Load in Editor で Asset path selection が空になった。空港の name も指定し、Scenery Editor でエラーがないことを確認する。
-   - 建物の範囲には FSData 直下の Polygon（version="0.5.0"、経度を横軸、緯度を縦軸にして反時計回り）を使う。Save Scenery が出力した頂点順と照合する。ExcludeDetectedBuildings、ExcludeOSMBuildings、ExcludeMSBuildings は UINT8 の 1 とし、GUID は targets/msfs2024/scaffold.py を参照する。地形を維持するため ExcludeTIN は指定しない。
-   - ExclusionRectangle はライブラリ、汎用建物、SimPropContainer に限定し、excludeAirports と excludeAllObjects は使わない。空港全体の削除や舗装、灯火、航法データの一括削除を避ける。
-
-3. **更新ビルド**
-   - モデル・画像・テクスチャ XML と配置を同期し、プロジェクトのディレクトリで `fspackagetool.exe <project>.xml` を実行する。終了コードが 0 でも、今回の `BuilderLogError.txt` 追記分と `_RPTErrors.xml` でエラー・警告ともに 0 件を確認する。`layout.json` と実ファイルを照合し、全対象の KTX2 生成を確認する。再ビルド後も GUID と配置を維持する。
-4. **重複建物が残るとき**
-   - まず Marketplace → My Library でストリーム配信やサードパーティの同一空港アドオンを確認する。有効状態を記録し、候補を一つずつ一時無効化して空港を再読み込みし、同じ構図で比較する。検証後は元に戻す。
-   - 残る場合は Developer Mode の Scenery Editor で提供元、パッケージ順、除外対象と範囲を調べる。作業コピーで自作モデルを一時移動し、Polygon の Excludes を一つずつ切り替える。ROMY では旅客棟と消防棟が OSM、管制塔背面の低層棟が detected の切り替えに反応した。試験移動は保存せず、プロジェクトを閉じて Community のみで再確認する。
+   - 空港統合時は `PackageOrderHint=CUSTOM_AIRPORT` とし、管制塔と搭乗橋をすべて置き換える場合だけ対象 Airport に `<DeleteAirport deleteAllControlTowers="TRUE" deleteAllJetways="TRUE"/>` を指定する。部分更新では残す設備を削除しない。なお現行の `bundle.py` は管制塔置換で作られた既存の `Airport/DeleteAirport` 要素がある場合だけ `deleteAllJetways` を追加するため、管制塔を含めず搭乗橋だけを置換する場合は個別に `Airport/DeleteAirport` を生成し、出力 XML を必ず目視確認する。
+   - 配置と除外は同じ BGL グループの **1 個の XML（`placement.xml`）** にまとめる（複数 XML へ分けると Project Inspector の `Load in Editor` で Asset path selection が空になることがある）。空港の `name` も指定し、Scenery Editor でエラーがないことを確認する。
+   - 建物の範囲には `FSData` 直下の `Polygon`（`version="0.5.0"`、経度を横軸・緯度を縦軸にして **反時計回り**）を使う。`Save Scenery` が出力した頂点順と照合する。`ExcludeDetectedBuildings`、`ExcludeOSMBuildings`、`ExcludeMSBuildings` は `UINT8` の `1` とし、GUID は `targets/msfs2024/scaffold.py` を参照する。地形を維持するため `ExcludeTIN` は指定しない。
+   - `ExclusionRectangle` はライブラリ、汎用建物、SimPropContainer に限定し、`excludeAirports` と `excludeAllObjects` は使わない。空港全体の削除や舗装、灯火、航法データの一括削除を避ける。
+3. **決定論的ビルドと Community 配置**：
+   - プロジェクトのディレクトリで `fspackagetool.exe Project.xml` を **2 回** 実行し、終了コード 0 かつ `BuilderLogError.txt` 追記分と `_RPTErrors.xml` でエラー・警告ともに **0 件**、2 回の出力が一致することを確認する。
+   - `layout.json` と実ファイルを照合して全 KTX2 生成を確認し、`Packages/Community/<package>` へコピー後、全ファイルの SHA-256 一致を確認する。再ビルド後も全施設の固定 GUID と配置を維持する。
+4. **重複建物が残るとき**：
+   - まず Marketplace → My Library でストリーム配信やサードパーティの同一空港アドオンを確認する。有効状態を記録し、候補を一つずつ一時無効化して空港を再読み込みし、同じ構図で比較する。検証後は元に戻す。既定パッケージ（`fs-base-genericairports` 等）は無効化・改変しない。
+   - 残る場合は Developer Mode の Scenery Editor で提供元、パッケージ順、除外対象と範囲を調べる。作業コピーで自作モデルを一時移動し、`Polygon` の Excludes を一つずつ切り替える。試験移動は保存せず、最終確認は必ず開発プロジェクトを閉じた純粋な Community 読み込みで行う。
 
 ### 4. 実機検証と記録
 
-#### SimConnect で撮影条件を再現する
+#### 純粋な Community 起動と SimConnect 計測
 
-1. 機種、時刻、気象、描画設定、解像度を固定する。SimConnect 接続後に基準機体の位置と姿勢を設定し、視点ごとにカメラの基準座標系、位置、真方位、俯仰角、ロール、画角を記録する。
-2. 毎回同じ基準ビューから保存した位置・姿勢を適用する。機体相対のカメラでは基準機体の向きを考慮する。構図と地表の読み込みが安定したら昼夜の同画角画像を保存する。
-3. 視点移動後の待機時間と計測時間をそろえ、SimConnect のフレームイベントから FPS を取得する。各有効サンプルの `1000 / FPS` は推定フレーム時間（ms）として扱う。実測にはフレーム計測ツールを併用し、中央値・95 パーセンタイル、VRAM、測定方法を記録する。
+1. 最終受け入れ検証は Scenery Editor を開いた状態で行わず、**MSFS 2024 を完全再起動した純粋な Community 読み込み**で実施する。
+2. 機種、時刻、気象、描画設定、解像度を固定する。SimConnect 接続後に基準機体の位置と姿勢を設定し、視点ごとにカメラの基準座標系、位置、真方位、俯仰角、ロール、画角を記録する。毎回同じ基準ビューから保存した位置・姿勢を適用し、構図と地表の読み込みが安定したら昼夜の同画角画像を保存する。
+3. 視点移動後の待機時間と計測時間をそろえ、SimConnect のフレームイベントから FPS とイベント受信間隔（ms）を取得する。フレーム計測ツール（PresentMon 等）の取得有無、中央値・95 パーセンタイル、GPU VRAM（`nvidia-smi` 等）、測定方法を区別して記録する。
 
-Windows PC の MSFS 2024 実機で以下を確認し、記録を残す：
+Windows PC の MSFS 2024 実機で以下を確認し、結果を `airports/<ICAO>/scenery/` に残す。検証完了後は MSFS 2024 プロセスを確実に終了する：
 
 - [ ] 昼間・薄暮・夜間の外観（Normal の Y 向き二重反転／陰影逆転がないか最優先で確認）
-- [ ] ガラスの反射・透過とキャブ内部の視認性
+- [ ] ガラスの反射・透過と昼夜の室内・キャブ視認性（固定した評価領域・露出・画像形式で夜間入口の輝度階調や看板の白飛び有無を確認）
 - [ ] 地表接地（スロープや DEM との浮き・埋まりがないか）
-- [ ] 既存建物との重複がないか
-- [ ] 距離に応じた LOD0 → LOD1 → LOD2 → LOD3 切替の自然さと遠景消失の有無
-- [ ] フレーム時間（中央値・95 パーセンタイル）、VRAM 使用量、パッケージ容量
-- [ ] 使用した Blender / Exporter / SDK / MSFS 2024 のバージョン、確定 GUID、ビルドログ要約、手動操作回数と所要時間
+- [ ] 既存建物・既定搭乗橋との重複が 0 件であること、滑走路・誘導路・エプロン・夜間灯火が維持されていること
+- [ ] 距離に応じた LOD0 → LOD1 → LOD2 → LOD3 切替の自然さと遠景消失の有無（未実施なら連続飛行未検証と明記）
+- [ ] フレーム時間（平均／中央値・95 パーセンタイル）、VRAM 使用量、配置後パッケージ容量とファイル数
+- [ ] 使用した Blender / Exporter / SDK / MSFS 2024 のバージョン、確定 GUID、ビルドログ要約
 
 ※ 実機未確認の項目は「未検証」と明記すること。SDK 本体や MSFS 付属ファイルはリポジトリへコミットしない。

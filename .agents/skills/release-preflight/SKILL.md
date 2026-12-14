@@ -11,7 +11,7 @@ description: Run pre-commit, lint, format, unit tests, pipeline integrity checks
 
 ### 1. 自動チェックの一括実行
 
-リポジトリルートで以下を順に実行し、すべて終了コード 0 であることを確認する。
+リポジトリルートで以下を順に実行し、すべて終了コード 0 であることを確認する（Windows で `uv` がシムに遮られる場合は PowerShell で `& "$env:USERPROFILE\.local\bin\uv.exe"` を使用する）。
 
 ```sh
 uv run ruff check .
@@ -19,9 +19,12 @@ uv run ruff format --check .
 uv run pytest
 uv run --no-project python tools/pipeline.py check
 uv run --no-project python tools/pipeline.py plan
+uv run --no-project python -m compileall -q tools targets airports/<ICAO>/scenery
 ```
 
-配布モデル・映像・楽曲などの Releases 成果物を手元に配置している場合、または更新した場合は追加で実行する：
+`pre-commit` が導入されている環境では `uv run pre-commit run --all-files`（または対象ファイル）も実行する。`tools/pipeline.py` の既定対象は `ROMY` であり、現行の `check_inputs()` には ROMY 固有の検証参照があるため、別空港へ転用する際は対象マニフェスト・検査関数を合わせて拡張する。
+
+過去の映像・楽曲を含む `airport.json` の全登録成果物を手元に配置している場合は追加で実行する：
 
 ```sh
 uv run --no-project python tools/pipeline.py verify --all
@@ -38,15 +41,29 @@ git diff --cached
 自動テスト（`.gitignore` / `tests/test_repo_integrity.py`）が検出できるのは主にパスと拡張子パターンに限られます。必ず `git diff --cached` の本文を目視し、以下が 1 件も含まれていないことを確認してください：
 
 - `local-only/` や外部参考写真・地図・図面（通常ファイル名の `.png`/`.jpg` 含む）
-- 公開許可のない音源・テクスチャ・フォント・商用 3D アセット
+- 公開許可のない音源・テクスチャ・商用 3D アセット・再配布不可のシステムフォント本体
 - X-Plane / MSFS の SDK ファイルやシミュレーター付属アセット
-- 個人情報、ローカルの絶対パス（`/Users/...`, `C:\Users\...`）、認証情報・トークン・秘密鍵
-- 大容量・ビルド済みバイナリ（`.blend`, `.dds`, `.mp4`, `.wav`, `.zip` 等）
-- 未検証のシミュレーター工程を「完了・検証済み」と誤記した記述
+- 個人情報、ローカルの絶対パス（`/Users/...`, `C:\Users\...`, `D:\Games\...` 等）、認証情報・トークン・秘密鍵
+- 大容量・ビルド済みバイナリ（`.blend`, `.dds`, `.ktx2`, `.bgl`, `.dsf`, `.mp4`, `.wav`, `.zip` 等）
+- 未検証のシミュレーター工程（例：LOD 距離境界の連続飛行や未実測シム）を「完了・検証済み」と誤記した記述
 
-### 3. 大容量成果物をリリースする場合の追加確認
+#### 公開画像・実機スクリーンショットをコミットする場合の追加点検
 
-1. 新しいセマンティックバージョンタグ（例：`v0.2.0`）を決め、大容量成果物は GitHub Releases へアップロードする。
-2. 各ファイルの SHA-256 を算出し、`airports/<ICAO>/airport.json` の `assets` および `asset_releases`（または `release`）を更新する（`model/*.blend`, `movie/*.mp4|wav`, `scenery/*.blend|zip` 形式に対応）。
-3. 関連する検証記録（`references/*.json`, `scenery/<asset>/`, `REVIEW.md` 等）とライセンス表記（`LICENSING.md`）が最新であることを確認する。
-4. `uv run --no-project python tools/pipeline.py verify --all` で全成果物のハッシュ一致を確認する。
+README やリリースページ用の比較画像・実機スクリーンショット（例：`airports/<ICAO>/scenery/images/*.jpg`）を追加する場合は、**全画像を必ず目視確認**し、以下を満たすこと：
+
+- OS のタスクバー、ウィンドウ枠、DevMode／デバッグバー、FPS オーバーレイ、操縦席の不要な計器枠、個人ユーザー名、ローカルパスが写り込んでいないこと。
+- EXIF メタデータを削除し、リポジトリ肥大化を防ぐため適切な解像度・品質（例：長辺最大 1920 px・高品質 JPEG）へ最適化されていること。
+
+### 3. 大容量成果物（GitHub Releases）を配布する場合の追加確認
+
+1. **配布 ZIP の構成と検証**：
+   - 各 ZIP（X-Plane 12 用、MSFS 2024 用、編集用 Blender ソース用等）に `LICENSE`、`LICENSES/CC-BY-SA-4.0.txt`、`LICENSING.md`、および簡潔な日英の導入／利用説明（`README_INSTALL.txt` 等）を同梱する。
+   - **第三者・既定抽出データの再配布境界**：X-Plane の Global Airports（Scenery Gateway 由来データ）から抽出した `apt.dat`・配置・ポリゴンなど第三者データを含むローカル検証パックは、再配布許諾・ライセンス整合（CC BY-SA 4.0 / GPL 等との両立）を確認できるまで公開 ZIP にそのまま含めない。許諾未確認の抽出データは除外し、配布可能な構成を別途ビルド・実機検証したうえで、配布対象ファイルの SHA-256 一致・ログ／一時ファイル／絶対パス混入ゼロを確認する。
+   - **Blender ソース用 ZIP** は別の空フォルダへ展開して Blender で開き直し、`metrics.missing_images == []` かつ全外部画像が相対パスで展開先フォルダ内に解決すること（実在するローカル絶対パスは `missing_images` に出ないため独立して検査）、未使用のシステムフォント参照が除去されていること、全 LOD で `tools/inspect_asset.py` が合格することを確認する。
+2. **タグ・マニフェスト・検証記録の更新**：
+   - 新しいセマンティックバージョンタグ（例：`v0.2.0`）を決め、各 ZIP のバイト数と SHA-256 を算出して `airports/<ICAO>/airport.json` の `assets` および `asset_releases` を更新する（`model/*.blend`, `movie/*.mp4|wav`, `scenery/*.blend|zip` 形式に対応）。
+   - 関連する検証記録（`README.md`, `airports/<ICAO>/README.md`, `airports/<ICAO>/scenery/README.md`, `qa.json`, `LICENSING.md` 等）が最新で整合していることを確認する。
+3. **公開後のエンドツーエンド確認**：
+   - GitHub Releases へアセットをアップロードしたら、添付ファイルのバイト数一致、リリース本文に埋め込んだ画像 URL（`raw.githubusercontent.com/<repo>/<tag>/...`）の HTTP 200 応答を確認する。
+   - `tools/pipeline.py fetch --all` は手元に欠損しているファイルだけを取得し既存ファイルはハッシュ照合のみ行うため、公開 URL からの新規取得検証は**空の作業コピーまたは一時先への新規ダウンロード**で実施し、全成果物の SHA-256 一致と `tools/pipeline.py verify --all`（過去の映像・楽曲を含む全登録ファイルが必要）の合格を確認する。
+   - 最後に `git status` が `working tree clean` であり、検証に使ったシミュレーターの残存プロセスが 0 件であることを確認する。

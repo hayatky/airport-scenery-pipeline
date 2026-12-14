@@ -99,10 +99,112 @@
     "xplane12": 70264547,
     "total": 145194702
   },
-  "official_export": false,
-  "sdk_built": false,
+  "official_export": true,
+  "sdk_built": true,
   "verified_in_sim": false,
-  "dsf_compiled": false,
+  "dsf_compiled": true,
+  "phase5b_windows": {
+    "blender": "4.5.17 LTS",
+    "font": "Meiryo Bold",
+    "asobo_exporter": "5.4.7",
+    "lods": [
+      {
+        "lod": 0,
+        "profile": "showcase_terminal",
+        "triangles": 132152,
+        "vertices": 80240,
+        "asobo_vertices": 262862,
+        "asobo_primitives": 94,
+        "zero_area_faces": 0,
+        "boundary_edges": 0,
+        "degenerate_uv_meshes": 0,
+        "errors": 0,
+        "warnings": 0,
+        "edit_passed": true
+      },
+      {
+        "lod": 1,
+        "profile": "showcase_terminal_lod1",
+        "triangles": 25348,
+        "vertices": 16176,
+        "asobo_vertices": 49735,
+        "asobo_primitives": 78,
+        "zero_area_faces": 0,
+        "boundary_edges": 0,
+        "degenerate_uv_meshes": 0,
+        "errors": 0,
+        "warnings": 0,
+        "edit_passed": true
+      },
+      {
+        "lod": 2,
+        "profile": "showcase_terminal_lod2",
+        "triangles": 5092,
+        "vertices": 2970,
+        "asobo_vertices": 8983,
+        "asobo_primitives": 37,
+        "zero_area_faces": 0,
+        "boundary_edges": 0,
+        "degenerate_uv_meshes": 0,
+        "errors": 0,
+        "warnings": 0,
+        "edit_passed": true
+      },
+      {
+        "lod": 3,
+        "profile": "showcase_terminal_lod3",
+        "triangles": 492,
+        "vertices": 346,
+        "asobo_vertices": 1062,
+        "asobo_primitives": 12,
+        "zero_area_faces": 0,
+        "boundary_edges": 0,
+        "degenerate_uv_meshes": 0,
+        "errors": 0,
+        "warnings": 0,
+        "edit_passed": true
+      }
+    ],
+    "edit": {
+      "jamb_width_m": [
+        0.18999862670898438,
+        0.22999954223632812
+      ],
+      "vent_min_x_m": [
+        22.440000534057617,
+        22.84000015258789
+      ],
+      "band_rgb": [
+        87,
+        115,
+        139
+      ]
+    },
+    "packed_png_bytes": {
+      "xplane12": 70122592,
+      "msfs2024": 74860561
+    },
+    "xplane12": {
+      "files": 46,
+      "bytes": 106924839,
+      "installed_sha256_match": true,
+      "terminal_objects": 5,
+      "jetways": 3,
+      "area_flood_lights": 12,
+      "verified_in_sim": false
+    },
+    "msfs2024": {
+      "files": 94,
+      "bytes": 230809047,
+      "installed_sha256_match": true,
+      "sdk_builds": 2,
+      "errors": 0,
+      "warnings": 0,
+      "identical_outputs": true,
+      "placement_xml_identical_to_phase4c": true,
+      "verified_in_sim": false
+    }
+  },
   "previous_v2b": {
     "packed_png_bytes": {
       "msfs2024": 23952110,

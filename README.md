@@ -125,7 +125,7 @@ RTX 5090 環境で昼 **100.56 FPS**（9.953 ms / VRAM 11,199 MiB）・夜 **103
 
 ```text
 .
-├── .agents/skills/       # 作業手順を標準化した Agent Skills（リビルド / QA / 各シム出力 / リリース点検）
+├── .agents/skills/       # 作業手順を標準化した Agent Skills（空港初期制作 / リビルド / QA / 各シム出力 / リリース点検）
 ├── airports/ROMY/        # 空港固有のリファレンスモデル・クリーン再構築コード・検証記録・ギャラリー・実機比較画像
 ├── docs/                 # 制作規約（ASSET_SPEC）、工程（WORKFLOW）、開発ガイド（CONTRIBUTING）
 ├── targets/              # シミュレーター別の出力・バンドル処理と設定（xplane12 / msfs2024）

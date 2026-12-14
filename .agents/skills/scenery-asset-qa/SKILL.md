@@ -25,7 +25,7 @@ Blender バックグラウンドで `tools/inspect_asset.py` を各 LOD コレ�
 
 他の LOD には `--profile tower_lod1`（`20_LOD1`）、`--profile tower_lod2`（`30_LOD2`）、`--profile tower_lod3`（`40_LOD3`）を指定して同様に実行します。レガシー参照モデルを前方一致で監査する場合は `--collection-prefix` と `--report-only` を使います。
 
-大型旅客ターミナルでは LOD0 から順に `hero_terminal`、`hero_terminal_lod1`、`hero_terminal_lod2`、`hero_terminal_lod3` を指定する。OBJ 分割前の各 LOD 全体を一括で検査し、出力 JSON を分ける。三角形数と材質数は上限だけを検査するため、過度な簡略化やアトラスへの詰め込みは次の目視レビューで判定する。
+大型旅客ターミナルでは、標準品質は `hero_terminal`〜`hero_terminal_lod3`、近接意匠・可視内装を強化した Showcase 版は `showcase_terminal`〜`showcase_terminal_lod3` を LOD0 から順に指定する。OBJ 分割前の各 LOD 全体を一括で検査し、出力 JSON を分ける。三角形数と材質数は上限だけを検査するため、過度な簡略化やアトラスへの詰め込みは次の目視レビューで判定する。
 
 ### 2. 自動検査結果（JSON ルール名）の確認ポイント
 

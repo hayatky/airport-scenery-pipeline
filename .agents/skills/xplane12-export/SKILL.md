@@ -41,12 +41,12 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 
 #### 大型建築の分割
 
-OBJ8 は 1 OBJ につき 1 テクスチャセットを使う。屋根、外壁、木部、ガラスなどセットごとに Root Collection と OBJ を分け、建物基準のローカル原点 `(0,0,0)` を共有する。部位ごとの中心へ原点を移さない。各 OBJ に対応するテクスチャを割り当て、WED で全 OBJ の緯度・経度・高さ・真方位を一致させる。LOD 境界の前後で部位の隙間や二重描画がないか確認する。
+OBJ8 は 1 OBJ につき 1 テクスチャセットを使う。屋根、外壁、木部、ガラスなどセットごとに Root Collection と OBJ を分け、建物基準のローカル原点 `(0,0,0)` を共有する。部位ごとの中心へ原点を移さない。各 OBJ に対応するテクスチャを割り当て、WED で全 OBJ の緯度・経度・高さ・真方位を一致させる。遠景専用 OBJ（例：`Lod3`）でも先頭は必ず描画命令のない `ATTR_LOD 0 <near>` から始め、次の `ATTR_LOD <near> <far>` に `TRIS` を置く（`0` 以外から始めると X-Plane の `W/OBJ` 警告や近景での重複表示の原因になる）。LOD 境界の前後で部位の隙間や二重描画がないか確認する。
 
 ### 3. WorldEditor（WED）での配置とパッケージ化
 
 1. Custom Scenery パッケージ（例：`ROMY_Miyako_PoC/`）を作成し、`objects/` に `.obj` とテクスチャを配置する。
-2. 既存シーナリー（Global Airports / Gateway）との重複を避けるため、対象範囲へ **Exclusion Zone（Objects / Facades）** を配置する。
+2. 既存シーナリー（Global Airports / Gateway）との重複を避けるため、対象範囲へ **Exclusion Zone（Objects / Facades）** を配置する。特にフェンスや壁などのファサード（`.fac`）は始点ノードが除外矩形内に入るよう確認し、周囲の不要な消去を避ける。
 3. 座標キャリブレーション済みの緯度・経度・真方位で管制塔を配置する。
 4. WED の `Validate`（Target: X-Plane 12）を実行し、エラー 0 件を確認してから `Export Scenery Pack` を実行する。
 

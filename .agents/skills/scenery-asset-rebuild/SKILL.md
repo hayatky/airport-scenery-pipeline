@@ -23,7 +23,7 @@ description: Rebuild a clean, human-editable flight-simulator 3D asset (topology
    - ※ これらはリファレンスの設計値であり、実在施設の実測値とは区別して記載する。
 2. テクスチャ面積（2048×2048 px）と外壁面積を先に試算し、**反復壁面・窓枠・手すり用のトリムシート／タイリング領域** と **キャブ・固有意匠用のユニークアトラス領域** の配分を先に決める。
 
-大型旅客ターミナルは `hero_terminal` を選び、LOD0 全体で最大 60,000 三角形・6 材質とする。元の詳細モデルを QA 用の各視点で撮影してから、屋根、外壁、石張り、木目の軒天、トリム・看板、ガラスを 4〜6 材質に分ける。反復面は部位ごとにタイルの実寸を決める。全体を 1 枚の 2K アトラスに縮小しない。
+大型旅客ターミナルは標準品質なら `hero_terminal`（LOD0 最大 60,000 三角形・6 材質）、近接の軒飾り・立体意匠や可視内装を強化する場合は `showcase_terminal`（LOD0 最大 150,000 三角形・6 材質、開放境界辺 0）を選ぶ。元の詳細モデルを QA 用の各視点で撮影してから、屋根、外壁、石張り、木目の軒天、トリム・看板、ガラスを 4〜6 材質に分ける。反復面は部位ごとにタイルの実寸を決める。全体を 1 枚の 2K アトラスに縮小しない。
 
 ### 2. クリーンなファイル構成の初期化
 
@@ -74,7 +74,7 @@ description: Rebuild a clean, human-editable flight-simulator 3D asset (topology
 ### 6. LOD1〜LOD3 の作成
 
 1. `10_LOD0` と同一の原点・座標基準で `20_LOD1`・`30_LOD2`・`40_LOD3` を作成する（LOD ごとのマテリアル構成変更は許容）。
-2. 大型建築は `hero_terminal_lod1`（20,000 三角形・6 材質）、`hero_terminal_lod2`（5,000・4）、`hero_terminal_lod3`（500・1）を上限にする。各距離で屋根と庇の輪郭を比較する。
+2. 大型建築は `hero_terminal` 系なら `hero_terminal_lod1`（20,000 三角形・6 材質）、`hero_terminal_lod2`（5,000・4）、`hero_terminal_lod3`（500・1）、`showcase_terminal` 系なら `showcase_terminal_lod1`（35,000・6）、`showcase_terminal_lod2`（6,000・4）、`showcase_terminal_lod3`（600・1）を上限にする。各距離で屋根と庇の輪郭を比較する。
 
 管制塔の目安は次のとおり。
 

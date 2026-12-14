@@ -1,0 +1,4 @@
+interface:
+  display_name: "空港シーナリー制作"
+  short_description: "実在する空港の建物や内装、周辺施設をBlenderで高精細に再現する"
+  default_prompt: "$airport-scenery で【空港名】の空港全体を、内装や周辺施設も含めて再現してください。人が編集しやすく、X-Plane 12とMSFS 2024に展開できる構造にしてください。目標時間は【時間または指定なし】です。長時間のレンダリング待ちは除き、品質を優先してください。"

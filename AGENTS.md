@@ -8,7 +8,8 @@
 - 共通ツール・品質検査は `tools/`、変換先ごとの設定と処理は `targets/`、テストは `tests/` に置く。
 - 3D アセットの設計・制作・レビューを行う前に、[docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) と [docs/WORKFLOW.md](docs/WORKFLOW.md) を確認する。
 - 定型作業は `.agents/skills/` の該当スキル（`SKILL.md`）を読んで手順に従う。
-  - クリーンアセット再構築：`scenery-asset-rebuild`
+  - 空港モデルの新規制作・改修（初期制作〜共通モデル基盤）：`airport-scenery`
+  - 既存リファレンスからのクリーンアセット再構築：`scenery-asset-rebuild`
   - 品質ゲート検査：`scenery-asset-qa`
   - X-Plane 12 書き出し・配置：`xplane12-export`
   - MSFS 2024 書き出し・ビルド：`msfs2024-export`

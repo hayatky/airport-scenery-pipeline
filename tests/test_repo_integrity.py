@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILLS_DIR = ROOT / ".agents" / "skills"
 
 REQUIRED_SKILLS = {
+    "airport-scenery",
     "scenery-asset-rebuild",
     "scenery-asset-qa",
     "xplane12-export",
@@ -54,6 +55,15 @@ def test_agent_skills_exist_and_have_valid_frontmatter() -> None:
         assert isinstance(desc, str) and len(desc) >= 20, (
             f"Frontmatter description in {skill_file} is missing or too short"
         )
+        openai_yaml = skill_file.parent / "agents" / "openai.yaml"
+        if openai_yaml.is_file():
+            ui = yaml.safe_load(openai_yaml.read_text(encoding="utf-8"))
+            assert isinstance(ui, dict) and isinstance(ui.get("interface"), dict), (
+                f"Invalid interface mapping in {openai_yaml}"
+            )
+            assert ui["interface"].get("display_name"), (
+                f"Missing display_name in {openai_yaml}"
+            )
 
 
 def test_qa_skill_references_only_real_rule_names() -> None:

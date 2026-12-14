@@ -145,19 +145,33 @@ def stage_lod(source, library, asset, prefix, lod, *, official=False):
     if doc["buffers"] != [{"uri": binary.name, "byteLength": binary.stat().st_size}]:
         raise ValueError(f"Unexpected buffer for {stem}")
     bindings = {}
+    multi = isinstance(prefix, dict)
+    if multi:
+        expected = {
+            f"M_{asset}_{role}": value
+            for role, value in prefix.items()
+            if "Lod3" not in prefix or (role == "Lod3") == (lod == 3)
+        }
+        if sorted(m["name"] for m in doc["materials"]) != sorted(expected):
+            raise ValueError(f"Unexpected materials for {stem}")
     if official:
         convention = doc["asset"]["extensions"]["ASOBO_normal_map_convention"]
         if convention["tangent_space_convention"] != "DirectX":
             raise ValueError("Expected DirectX normal convention")
-        modes = sorted(m["alphaMode"] for m in doc["materials"])
-        if modes != (["BLEND", "OPAQUE"] if lod < 3 else ["OPAQUE"]):
+        modes = sorted(m.get("alphaMode", "OPAQUE") for m in doc["materials"])
+        if not multi and modes != (["BLEND", "OPAQUE"] if lod < 3 else ["OPAQUE"]):
             raise ValueError(f"Unexpected materials for {stem}")
     for mat in doc["materials"]:
+        base = expected[mat["name"]] if multi else prefix
+        if multi and mat.get("alphaMode", "OPAQUE") != (
+            "BLEND" if mat["name"].endswith("_Glass") else "OPAQUE"
+        ):
+            raise ValueError("Invalid alpha mode")
         pbr = mat["pbrMetallicRoughness"]
         if official:
-            if mat["alphaMode"] == "BLEND" and "ASOBO_material_glass_v2" not in mat.get(
-                "extensions", {}
-            ):
+            if mat.get(
+                "alphaMode", "OPAQUE"
+            ) == "BLEND" and "ASOBO_material_glass_v2" not in mat.get("extensions", {}):
                 raise ValueError("Expected Asobo glass")
             if (
                 mat["occlusionTexture"]["index"]
@@ -172,10 +186,11 @@ def stage_lod(source, library, asset, prefix, lod, *, official=False):
             (mat["emissiveTexture"], "EMIS"),
         ]:
             index = doc["textures"][slot["index"]]["source"]
-            if bindings.setdefault(index, suffix) != suffix:
+            name = f"{base}_{suffix}"
+            if bindings.setdefault(index, name) != name:
                 raise ValueError("Conflicting image roles")
     for i, image in enumerate(doc["images"]):
-        name = f"{prefix}_{bindings[i]}"
+        name = bindings[i]
         if official:
             # Blender can append -1 to a duplicated COMP image name.
             exported = source / image["uri"]
@@ -184,7 +199,7 @@ def stage_lod(source, library, asset, prefix, lod, *, official=False):
                 != (library / "texture" / f"{name}.png").read_bytes()
             ):
                 raise ValueError(f"Exporter changed {name}")
-            if lod == 0:
+            if lod == 0 or multi:
                 shutil.copyfile(
                     exported.with_suffix(".png.xml"),
                     library / "texture" / f"{name}.png.xml",
@@ -204,32 +219,33 @@ def stage_lod(source, library, asset, prefix, lod, *, official=False):
 
 
 def stage_model(work, config, library, *, official=False):
-    prefix = config["prefix"]
-    meta = json.loads((work / f"packed/{prefix}.json").read_text(encoding="utf-8"))
-    if official and meta["msfs_normal_y"] != "-Y":
-        raise ValueError("DirectX normals required")
-    textures = library / "texture"
-    textures.mkdir(exist_ok=True)
-    # ModelLib v1 omits textures without a sibling bitmap configuration.
-    for suffix, slot in {
-        "ALBD": "DECAL0",
-        "COMP": "METAL_ROUGH_AO",
-        "NORM": "NORMAL",
-        "EMIS": "EMISSIVE",
-    }.items():
-        shutil.copy(work / f"packed/msfs2024/{prefix}_{suffix}.png", textures)
-        if not official:
-            bitmap = ET.Element("BitmapConfiguration")
-            ET.SubElement(bitmap, "BitmapSlot").text = f"MTL_BITMAP_{slot}"
-            if suffix == "COMP":
-                ET.SubElement(bitmap, "ForceNoAlpha").text = "true"
-            write_xml(textures / f"{prefix}_{suffix}.png.xml", bitmap)
+    sets = config.get("materials") or config["prefix"]
+    for prefix in sets.values() if isinstance(sets, dict) else [sets]:
+        meta = json.loads((work / f"packed/{prefix}.json").read_text(encoding="utf-8"))
+        if official and meta["msfs_normal_y"] != "-Y":
+            raise ValueError("DirectX normals required")
+        textures = library / "texture"
+        textures.mkdir(exist_ok=True)
+        # ModelLib v1 omits textures without a sibling bitmap configuration.
+        for suffix, slot in {
+            "ALBD": "DECAL0",
+            "COMP": "METAL_ROUGH_AO",
+            "NORM": "NORMAL",
+            "EMIS": "EMISSIVE",
+        }.items():
+            shutil.copy(work / f"packed/msfs2024/{prefix}_{suffix}.png", textures)
+            if not official:
+                bitmap = ET.Element("BitmapConfiguration")
+                ET.SubElement(bitmap, "BitmapSlot").text = f"MTL_BITMAP_{slot}"
+                if suffix == "COMP":
+                    ET.SubElement(bitmap, "ForceNoAlpha").text = "true"
+                write_xml(textures / f"{prefix}_{suffix}.png.xml", bitmap)
     vertices = [
         stage_lod(
             work / "official" / config["asset"] if official else work / "gltf",
             library,
             config["asset"],
-            prefix,
+            sets,
             i,
             official=official,
         )

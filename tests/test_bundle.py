@@ -93,7 +93,9 @@ def test_combined_scene():
     assert scene.find("SceneryObject").get("lat") == "24.77936506"
     lat, lon, lines = overlay(models)
     assert (lat, lon) == (24, 125)
-    assert "OBJECT 0 125.29741767 24.77940184 308.385443" in lines
+    for i, role in enumerate(("Roof", "Wall", "Trim", "Lod3", "Glass")):
+        assert f"OBJECT_DEF objects/ROMY_Terminal_{role}.obj" in lines
+        assert f"OBJECT {i} 125.29741767 24.77940184 308.385443" in lines
     assert sum("exclude_fac" in line for line in lines) == 5
     assert sum("exclude_obj" in line for line in lines) == 9
 
@@ -106,16 +108,17 @@ def test_instances_and_round_trip():
     assert len(scene.findall("SceneryObject")) == 2
     assert len(scene.findall("Polygon")) == 2
     _, _, lines = overlay(models)
-    assert lines[-3:] == [
-        "OBJECT 0 125.29 24.77 308.385443",
-        "OBJECT 0 125.28 24.78 308.385443",
-        "OBJECT 1 125.29806991 24.78036334 308.385443",
+    instances = [
+        f"OBJECT {i} {x} {y} 308.385443"
+        for i in range(5)
+        for x, y in [(125.29, 24.77), (125.28, 24.78)]
     ]
-    verify(lines, lines[:-3] + lines[-3:][::-1])
+    assert lines[-11:] == [*instances, "OBJECT 5 125.29806991 24.78036334 308.385443"]
+    verify(lines, lines[:-11] + lines[-11:][::-1])
     for invalid in (
         lines[:-1],
         [*lines, lines[-1]],
-        [*lines[:-1], lines[-1].replace("OBJECT 1", "OBJECT 0")],
+        [*lines[:-1], lines[-1].replace("OBJECT 5", "OBJECT 0")],
         [s for s in lines if "exclude_obj" not in s],
     ):
         with pytest.raises(ValueError):
@@ -128,7 +131,9 @@ def test_instances_and_round_trip():
 @pytest.mark.parametrize("field", ["asset", "prefix", "guid"])
 def test_duplicate_identifiers(tmp_path, field):
     cfg, other = [json.loads(m.read_text()) for _, m in PAIRS]
-    cfg[field] = other[field].lower()
+    cfg[field] = (
+        other["materials"]["Glass"] if field == "prefix" else other[field]
+    ).lower()
     manifest = tmp_path / "duplicate.json"
     manifest.write_text(json.dumps(cfg))
     with pytest.raises(ValueError, match=r"(?i)duplicate"):
@@ -158,7 +163,7 @@ def test_all_facilities():
             "excludeSimPropContainer",
         }
     _, _, lines = overlay(models)
-    assert sum(line.startswith("OBJECT ") for line in lines) == 9
+    assert sum(line.startswith("OBJECT ") for line in lines) == 13
     assert sum("exclude_fac" in line for line in lines) == 12
     assert sum("exclude_obj" in line for line in lines) == 10
     configs = {cfg["asset"]: cfg for _, cfg in models}

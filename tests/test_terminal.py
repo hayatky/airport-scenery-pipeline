@@ -7,7 +7,14 @@ from uuid import UUID
 import pytest
 from PIL import Image, ImageChops
 
-from airports.ROMY.scenery.terminal.maps import CELLS, PAD, SIZE, generate
+from airports.ROMY.scenery.terminal.maps import (
+    CELLS,
+    CHANNELS,
+    PAD,
+    SIGNS,
+    SIZE,
+    generate,
+)
 from airports.ROMY.scenery.tower import maps as tower
 from targets.xplane12.check_obj import BOUNDS, validate
 
@@ -60,40 +67,35 @@ def test_terminal_manifest():
 
 
 def test_terminal_maps(tmp_path):
+    for role in ("Roof", "Wall"):
+        for key, (mode, value) in CHANNELS.items():
+            Image.new(mode, (SIZE, SIZE), value).save(
+                tmp_path / f"test_{role}_{key}.png"
+            )
     generate(tmp_path, "test")
     for (x, y, r, b), (u, v, s, t) in combinations(CELLS.values(), 2):
         assert x >= s or y >= t or r <= u or b <= v
-    for role in ("BaseColor", "Normal", "AO", "Roughness", "Metallic", "Emissive"):
-        with Image.open(tmp_path / f"test_{role}.png") as im:
-            assert im.size == (SIZE, SIZE) == (2048, 2048)
-            for key, (x, y, r, b) in CELLS.items():
-                assert (
-                    0 <= x < r - 2 * PAD < r <= SIZE
-                    and 0 <= y < b - 2 * PAD < b <= SIZE
-                )
-                cell = im.crop((x, y, r, b))
-                if role == "BaseColor":
-                    lo, hi = cell.getchannel("A").getextrema()
-                    if key == "glass":
-                        assert 0 < lo <= hi < 255
-                    else:
-                        assert lo == hi == 255
-                if role == "Emissive":
-                    assert bool(cell.getbbox()) == (
-                        key
-                        in {
-                            "lamp",
-                            "shop",
-                            "night",
-                            "name",
-                            "apron",
-                            "depart",
-                            "arrive",
-                            "main",
-                        }
+    for role in ("Trim", "Glass", "Lod3"):
+        for channel in CHANNELS:
+            with Image.open(tmp_path / f"test_{role}_{channel}.png") as image:
+                assert image.size == (2048, 2048)
+                if role == "Trim" and channel == "Emissive":
+                    for key, (x, y, r, b) in CELLS.items():
+                        assert (
+                            0 <= x < r - 2 * PAD < r <= SIZE
+                            and 0 <= y < b - 2 * PAD < b <= SIZE
+                        )
+                        assert bool(image.crop((x, y, r, b)).getbbox()) == (
+                            key in SIGNS or key in {"lamp", "shop", "night"}
+                        )
+                if channel == "BaseColor":
+                    assert image.getchannel("A").getextrema() == (
+                        (57, 57) if role == "Glass" else (255, 255)
                     )
-                if role == "Normal" and key == "tile":
-                    assert all(lo < hi for lo, hi in cell.getextrema())
+                if role == "Glass" and channel in {"Metallic", "Roughness"}:
+                    assert image.getextrema() == (
+                        (0, 0) if channel == "Metallic" else (21, 21)
+                    )
 
 
 def test_msfs_cab_emission(tmp_path):
@@ -118,15 +120,14 @@ def test_msfs_cab_emission(tmp_path):
                 assert not ImageChops.difference(cell, before.crop(rect)).getbbox()
 
 
-def test_terminal_obj_order(tmp_path):
+def test_legacy_atlas_obj_order(tmp_path):
     for suffix in ("", "_NML", "_LIT"):
         (tmp_path / f"atlas{suffix}.png").touch()
     expected = [
         (row["triangles"], row["glass_triangles"])
         for row in read("terminal/qa.json")["lods"]
     ]
-    x, y, r, b = CELLS["glass"]
-    region = (x / SIZE, 1 - b / SIZE, r / SIZE, 1 - y / SIZE)
+    region = (0.5, 0.78, 1, 1)
     rows = [
         "I",
         "800",
@@ -160,3 +161,39 @@ def test_terminal_obj_order(tmp_path):
     indices[:end] = reversed(indices[:end])
     with pytest.raises(ValueError, match="draw order"):
         check()
+
+
+@pytest.mark.parametrize(
+    ("role", "near", "far", "index"), [("Glass", 0, 500, 0), ("Lod3", 8000, 16000, 3)]
+)
+def test_part_obj_range(tmp_path, role, near, far, index):
+    for suffix in ("", "_NML", "_LIT"):
+        (tmp_path / f"part{suffix}.png").touch()
+    data = f"""I
+800
+OBJ
+TEXTURE part.png
+TEXTURE_NORMAL part_NML.png
+TEXTURE_LIT part_LIT.png
+NORMAL_METALNESS
+GLOBAL_specular 1
+POINT_COUNTS 3 0 0 3
+VT 0 0 0 0 1 0 0 0
+VT 1 0 0 0 1 0 1 0
+VT 0 0 1 0 1 0 0 1
+IDX 0
+IDX 1
+IDX 2
+ATTR_LOD {near} {far}
+TRIS 0 3"""
+    expected = [(0, 0)] * 4
+    expected[index] = (1, int(role == "Glass"))
+    assert validate(data, tmp_path, "part", part=role, expected=expected)[index] == 1
+    with pytest.raises(ValueError, match="LOD"):
+        validate(
+            data.replace(f" {far}\n", " 42\n"),
+            tmp_path,
+            "part",
+            part=role,
+            expected=expected,
+        )

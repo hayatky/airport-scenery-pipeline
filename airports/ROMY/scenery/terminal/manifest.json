@@ -1,6 +1,5 @@
 {
   "asset": "ROMY_Terminal",
-  "prefix": "T_ROMY_Terminal_Opaque",
   "package": "romy-terminal",
   "guid": "9981AB89-81F9-4401-B71F-54441EEA7250",
   "min_size": [
@@ -137,5 +136,13 @@
         125.29725767
       ]
     ]
-  }
+  },
+  "materials": {
+    "Roof": "T_ROMY_Terminal_Roof",
+    "Wall": "T_ROMY_Terminal_Wall",
+    "Trim": "T_ROMY_Terminal_Trim",
+    "Lod3": "T_ROMY_Terminal_Lod3",
+    "Glass": "T_ROMY_Terminal_Glass"
+  },
+  "msfs_night_emissive_scale": 10
 }

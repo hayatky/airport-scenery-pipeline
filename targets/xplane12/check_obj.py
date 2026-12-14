@@ -13,6 +13,7 @@ def validate(
     base: str,
     *,
     expected=((120, 12), (96, 12), (84, 12), (36, 0)),
+    part=None,
     glass_region=(0.78, 0.78, 1, 1),
 ):
     """Expected pairs are total and glass triangles for each LOD."""
@@ -61,9 +62,26 @@ def validate(
             for idx in indices[start : start + count]:
                 u, v = vt[idx]
                 draws[-1].append(left < u <= right and bottom < v <= top)
-    if ranges != list(itertools.pairwise(BOUNDS)) or sorted(used) != list(
-        range(len(indices))
-    ):
+    bounds = list(itertools.pairwise(BOUNDS))
+    if part is not None:
+        if len(expected) != 4 or any(
+            count < 0 or glass != (count if part == "Glass" else 0)
+            for count, glass in expected
+        ):
+            raise ValueError("Invalid part allocation")
+        active = [i for i, (count, _) in enumerate(expected) if count]
+        if (
+            not active
+            or ranges != [bounds[i] for i in active]
+            or any(
+                len(draw) != 3 * expected[i][0]
+                for i, draw in zip(active, draws, strict=True)
+            )
+            or sorted(used) != list(range(len(indices)))
+        ):
+            raise ValueError("Invalid part LOD or incomplete TRIS coverage")
+        return [count for count, _ in expected]
+    if ranges != bounds or sorted(used) != list(range(len(indices))):
         raise ValueError("Invalid LOD or incomplete TRIS coverage")
     if len(expected) != 4:
         raise ValueError("Expected four LODs")

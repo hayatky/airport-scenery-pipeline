@@ -12,7 +12,7 @@ from targets.msfs2024.scaffold import (
     write_project,
     write_xml,
 )
-from tools.bundle_inputs import inputs, parser, placements
+from tools.bundle_inputs import inputs, parser, placements, texture_sets
 
 
 def scene_xml(models):
@@ -47,6 +47,11 @@ def bundle(root, pairs):
             raise ValueError("Expected four LODs")
         write_model(library, cfg)
         report[cfg["asset"]] = stage_model(work, cfg, library, official=True)
+        for _, prefix, _role in texture_sets(cfg):
+            for suffix in ("ALBD", "COMP", "NORM", "EMIS"):
+                bitmap = library / "texture" / f"{prefix}_{suffix}.png.xml"
+                if not bitmap.is_file() or not bitmap.stat().st_size:
+                    raise ValueError(f"Missing TextureLib configuration: {bitmap.name}")
     # Keep vector data independently inspectable. Object exclusions stay in
     # the same BGL as the replacements so they cannot mask those objects.
     polygons = ET.Element("FSData", version="9.0")

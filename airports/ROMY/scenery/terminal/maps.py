@@ -1,144 +1,161 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Pixel rectangles, top-left origin. Keep Pillow out of Blender imports."""
+"""Material-specific UV trims. Pixel rectangles use a top-left origin."""
 
 import os
 from pathlib import Path
-from random import Random
 
 SIZE = 2048
-PAD = 16
-CELLS = {
-    "tile": (0, 0, 1024, 896),
-    "ridge": (0, 896, 1024, 1024),
-    "stone": (0, 1024, 1024, 1472),
-    "wall": (0, 1472, 1024, 1728),
-    "frame": (0, 1728, 1024, 1856),
-    "band": (0, 1856, 1024, 2048),
-    "glass": (1024, 0, 2048, 448),
-    "name": (1024, 448, 2048, 672),
-    "apron": (1024, 672, 2048, 864),
-    "depart": (1024, 864, 2048, 1024),
-    "main": (1024, 1024, 2048, 1184),
-    "arrive": (1024, 1184, 2048, 1344),
-    "night": (1024, 1344, 2048, 1664),
-    "lamp": (1024, 1664, 1536, 1792),
-    "shop": (1536, 1664, 2048, 1792),
-    "vent": (1024, 1792, 1536, 2048),
-    "floor": (1536, 1792, 2048, 2048),
+PAD = 12
+WALL = ("wall", "stone", "wood", "deck", "cement", "shell", "iv", "floor")
+SIGNS = dict(
+    depart="出発口   Departures",
+    main="中央口   Main Entrance",
+    arrive="到着口   Arrivals",
+    bus="路線バス    BUS",
+    taxi="タクシー    TAXI",
+)
+COLORS = dict(
+    ridge="#c16040",
+    frame="#415159",
+    band="#c5b9a4",
+    lamp="#fff9e7",
+    shop="#bc743a",
+    vent="#9a9f9e",
+    night="#31515f",
+    red="#b42c2a",
+    lime="#fbefdc",
+    al="#abb4b7",
+    iron="#443f3d",
+    teal="#14616a",
+)
+CELLS = {k: (0, i * 256, 2048, i * 256 + 256) for i, k in enumerate(SIGNS)}
+for i, k in enumerate(COLORS):
+    x, y = i % 4 * 512, 1280 + i // 4 * 256
+    CELLS[k] = (x, y, x + 512, y + 256)
+FAR = dict(
+    tile=(0, 0, 2048, 1024), night=(0, 1024, 2048, 1536), wall=(0, 1536, 2048, 2048)
+)
+CHANNELS = {
+    "BaseColor": ("RGBA", "#ffffff"),
+    "Normal": ("RGB", (128, 128, 255)),
+    "Roughness": ("L", 178),
+    "Metallic": ("L", 0),
+    "AO": ("L", 255),
+    "Emissive": ("RGB", 0),
 }
-SIGNS = {
-    "name": ("宮 古 空 港", "MIYAKO AIRPORT"),
-    "apron": ("M I Y A K O", "M I Y A K O"),
-    "depart": ("出発口   Departures", "Departures"),
-    "main": ("中央口   Main Entrance", "Main Entrance"),
-    "arrive": ("到着口   Arrivals", "Arrivals"),
-}
 
 
-def generate(folder, prefix):
-    from PIL import Image, ImageDraw, ImageFont
-
-    folder.mkdir(parents=True, exist_ok=True)
-    images = {
-        role: Image.new(mode, (SIZE, SIZE), value)
-        for role, mode, value in [
-            ("BaseColor", "RGBA", "#ede9de"),
-            ("Normal", "RGB", (128, 128, 255)),
-            ("Roughness", "L", 182),
-            ("Metallic", "L", 0),
-            ("AO", "L", 255),
-            ("Emissive", "RGB", 0),
-        ]
-    }
-    color, normal, rough, metal, ao, emit = map(ImageDraw.Draw, images.values())
-    palette = {
-        "ridge": "#aa4328",
-        "frame": "#344752",
-        "band": "#b4c5c7",
-        "glass": (43, 98, 116, 73),
-        "night": "#315262",
-        "lamp": "#fff6de",
-        "shop": "#c47d44",
-        "vent": "#a9b2b4",
-        "floor": "#c7bfb2",
-        "stone": "#d5c5ae",
-    }
+def font_path():
     fonts = [Path("/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc")]
     if windir := os.environ.get("WINDIR"):
-        windows = Path(windir) / "Fonts"
         fonts.extend(
-            windows / name
-            for name in ("meiryob.ttc", "meiryo.ttc", "YuGothB.ttc", "msgothic.ttc")
+            Path(windir) / "Fonts" / name
+            for name in ("meiryob.ttc", "YuGothB.ttc", "meiryo.ttc")
         )
-    font_path = next((path for path in fonts if path.is_file()), None)
-    font = (
-        ImageFont.truetype(str(font_path), 128)
-        if font_path
-        else ImageFont.load_default(size=96)
+    return next((p for p in fonts if p.is_file()), None)
+
+
+def generate(folder, prefix="T_ROMY_Terminal"):
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
+
+    folder.mkdir(exist_ok=True, parents=True)
+
+    def path(role, key):
+        return folder / f"{prefix}_{role}_{key}.png"
+
+    def blank():
+        return {
+            k: Image.new(mode, (SIZE, SIZE), value)
+            for k, (mode, value) in CHANNELS.items()
+        }
+
+    def save(role, images):
+        for key, im in images.items():
+            im.save(path(role, key))
+
+    for role in ("Roof", "Wall"):
+        ao = path(role, "AO")
+        with Image.open(ao) as im:
+            filtered = im.convert("L").filter(ImageFilter.GaussianBlur(1.6))
+        filtered.save(ao)
+    # Weathered pale soffits retain the direction and knots of the timber bake.
+    wall_path = path("Wall", "BaseColor")
+    with Image.open(wall_path) as image:
+        wall_color = image.convert("RGB")
+    wood = wall_color.crop((0, 512, 2048, 768))
+    shell = wall_color.crop((0, 1280, 2048, 1536))
+    wall_color.paste(Image.blend(wood, shell, 0.43), (0, 512))
+    deck = wall_color.crop((0, 768, 2048, 1024))
+    wall_color.paste(
+        ImageChops.multiply(
+            deck, shell.convert("L").point(lambda n: min(255, n + 24)).convert("RGB")
+        ),
+        (0, 768),
     )
-    for key, (x, y, r, b) in CELLS.items():
+    wall_color.save(wall_path)
+    trim = blank()
+    color, normal, rough, metal, _, emit = map(ImageDraw.Draw, trim.values())
+    with Image.open(path("Wall", "BaseColor")) as im:
+        grain = im.crop((0, 0, 2048, 256)).convert("L")
+    for i, (key, tone) in enumerate(COLORS.items()):
+        x, y, r, b = CELLS[key]
         rect = x, y, r - 1, b - 1
-        if key in palette:
-            color.rectangle(rect, palette[key])
-        if key in {"band", "frame", "vent"}:
-            metal.rectangle(rect, 165)
-            rough.rectangle(rect, 99)
-        if key in {"glass", "night"}:
-            rough.rectangle(rect, 44)
-        if key in SIGNS:
-            title, fallback = SIGNS[key]
-            label = title if font_path else fallback
-            left, top, right, bottom = font.getbbox(label)
-            ink = Image.new("L", (right - left, bottom - top))
-            ImageDraw.Draw(ink).text((-left, -top), label, font=font, fill=255)
-            mask = ink.resize((r - x - 100, b - y - 60), Image.Resampling.LANCZOS)
-            large = key in {"name", "apron"}
-            color.rectangle(rect, "#f7efe0" if large else "#124157")
-            images["BaseColor"].paste(
-                "#a62e23" if large else "#fff9dc", (x + 50, y + 30), mask
-            )
-            images["Emissive"].paste(
-                "#982b11" if large else "#ffd896", (x + 50, y + 30), mask
-            )
-        if key in {"lamp", "shop"}:
-            emit.rectangle(rect, "#ffe3b1" if key == "lamp" else "#ffb266")
-        if key == "night":
-            for j in range(32, 992, 80):
-                pane = x + j, y + 44, x + j + 66, b - 46
-                color.rectangle(pane, "#537480")
-                if j % 3:
-                    emit.rectangle(pane, "#a57747")
+        color.rectangle(rect, tone)
+        if key in ("frame", "al", "vent", "iron", "band"):
+            metal.rectangle(rect, 180)
+            rough.rectangle(rect, 93)
+        if key in ("lamp", "shop"):
+            emit.rectangle(rect, "#ffe6bd" if key == "lamp" else "#ffbc79")
         if key == "vent":
-            for i in range(y + 28, b - 24, 12):
-                color.line((x + 26, i, r - 26, i), "#425257", 6)
-                normal.line((x + 26, i, r - 26, i), (128, 200, 232), 3)
-    rng = Random(11)
-    for y in range(0, 896, 12):
-        for x in range(0, 1024, 12):
-            v = rng.randrange(-12, 13)
-            color.rectangle(
-                (x, y, min(x + 11, 1023), min(y + 11, 895)), (189 + v, 77 + v, 44 + v)
+            for v in range(y + 24, b - 18, 14):
+                color.line((x + 24, v, r - 24, v), "#374650", 7)
+                normal.line((x + 24, v, r - 24, v), (128, 210, 225), 4)
+        if key == "night":
+            for j in range(18, 490, 40):
+                color.rectangle((x + j, y + 22, x + j + 34, b - 22), "#52717a")
+                if j % 3:
+                    emit.rectangle((x + j, y + 22, x + j + 34, b - 22), "#71482d")
+        if key not in ("lamp", "shop"):
+            tile = trim["BaseColor"].crop((x, y, r, b)).convert("RGB")
+            relief = ImageOps.autocontrast(
+                grain.crop((i * 100, 0, i * 100 + 512, 256))
+            ).point(lambda v: 237 + v * 0.07)
+            trim["BaseColor"].paste(
+                ImageChops.multiply(tile, relief.convert("RGB")), (x, y)
             )
-            rough.rectangle(
-                (x, y, min(x + 11, 1023), min(y + 11, 895)), rng.randrange(137, 184)
-            )
-        color.line((0, y, 1023, y), "#863725")
-        normal.line((0, y, 1023, y), (128, 65, 238))
-        ao.line((0, y, 1023, y), 184)
-    for x in range(0, 1024, 12):
-        for j, n in enumerate([57, 78, 108, 148, 178, 199]):
-            if x + j >= 1024:
-                break
-            normal.line(
-                (x + j, 0, x + j, 895),
-                (n, 128, round(128 + (127**2 - (n - 128) ** 2) ** 0.5)),
-            )
-        color.line((x + 2, 0, x + 2, 895), "#e49264", 2)
-        if x + 6 < 1024:
-            ao.line((x + 6, 0, x + 6, 895), 191)
-    for y in range(1024, 1472, 56):
-        color.line((0, y, 1023, y), "#ac9e88", 2)
-        for x in range(y % 112, 1024, 112):
-            color.line((x, y, x, y + 55), "#ad9e89", 2)
-    for role, image in images.items():
-        image.save(folder / f"{prefix}_{role}.png")
+    font = (
+        ImageFont.truetype(str(font_path()), 210)
+        if font_path()
+        else ImageFont.load_default(size=160)
+    )
+    for key, label in SIGNS.items():
+        if not font_path():
+            label = label.split(maxsplit=1)[1]
+        x, y, r, b = CELLS[key]
+        color.rectangle(
+            (x, y, r - 1, b - 1), "#155c67" if key in ("bus", "taxi") else "#203e48"
+        )
+        left, t, w, h = font.getbbox(label)
+        mask = Image.new("L", (w - left, h - t))
+        ImageDraw.Draw(mask).text((-left, -t), label, font=font, fill=255)
+        mask = mask.resize((1720, 146), Image.Resampling.LANCZOS)
+        for channel, tone in (("BaseColor", "#fffcf2"), ("Emissive", "#ffe8c6")):
+            trim[channel].paste(tone, (164, y + 55), mask)
+    save("Trim", trim)
+    glass = blank()
+    glass["BaseColor"].paste((48, 106, 123, 57), (0, 0, SIZE, SIZE))
+    glass["Roughness"].paste(21, (0, 0, SIZE, SIZE))
+    save("Glass", glass)
+    far = blank()
+    for key, im in far.items():
+        with Image.open(path("Roof", key)) as roof:
+            # Preserve the average lime/clay balance on long, unsplit far slopes.
+            patch = roof.resize((64, 128), Image.Resampling.LANCZOS)
+            for x in range(0, 2048, 64):
+                for y in range(0, 1024, 128):
+                    im.paste(patch, (x, y))
+        with Image.open(path("Wall", key)) as wall:
+            im.paste(wall.crop((0, 0, 2048, 256)).resize((2048, 512)), (0, 1536))
+        for j in range(6):
+            im.paste(trim[key].crop(CELLS["night"]).resize((342, 512)), (j * 342, 1024))
+    save("Lod3", far)

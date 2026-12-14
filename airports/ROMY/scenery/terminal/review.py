@@ -11,99 +11,85 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 spec = json.loads((HERE / "spec.json").read_text())
-INCLUDE = [o["name"] for o in spec["included"] + spec["interior_objects"]]
-
 work = Path(bpy.data.filepath).parent
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
-scene.cycles.samples = 10
+scene.cycles.samples = 12
+scene.cycles.max_bounces = 5
+scene.cycles.transparent_max_bounces = 12
 scene.cycles.use_denoising = True
-scene.cycles.transparent_max_bounces = 8
+scene.cycles.sample_clamp_indirect = 5
+scene.view_settings.view_transform = "AgX"
+scene.view_settings.look = "AgX - Medium High Contrast"
 scene.render.resolution_x = 1600
-scene.render.resolution_y = 850
+scene.render.resolution_y = 900
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
-scene.world = bpy.data.worlds.new("Sky")
-if scene.world.node_tree is None:
-    scene.world.use_nodes = True
-sky = scene.world.node_tree.nodes.get("Background")
-bpy.ops.object.camera_add(location=(64, -200, 95))
-camera = scene.camera = bpy.context.object
-camera.data.type = "ORTHO"
-camera.data.ortho_scale = 232
-camera.rotation_euler = (
-    (Vector((0, -16, 6)) - camera.location).to_track_quat("-Z", "Y").to_euler()
-)
-bpy.ops.object.light_add(type="SUN", location=(0, 0, 50))
-sun = bpy.context.object
-sun.rotation_euler = Vector((0.45, 0.7, -0.83)).to_track_quat("-Z", "Y").to_euler()
-sun.data.angle = 0.09
-bpy.ops.mesh.primitive_plane_add(size=900)
+views = ["01_Terminal", "02_Airside", "03_PorteCochere", "10_Entrance"]
+with bpy.data.libraries.load(str(HERE.parents[1] / "model/ROMY.blend")) as (src, dst):
+    dst.objects = [*views, "Sun"]
+    dst.worlds = [w for w in src.worlds if "Miyako" in w]
+scene.world = dst.worlds[0]
+for obj in dst.objects:
+    scene.collection.objects.link(obj)
+    obj.location -= Vector(spec["design"]["center_world_m"])
+sun = bpy.data.objects["Sun"]
+cols = [bpy.data.collections[f"{i + 1}0_LOD{i}"] for i in range(4)]
+bpy.ops.mesh.primitive_plane_add(size=2400, location=(0, 0, -0.002))
 ground = bpy.context.object
 mat = bpy.data.materials.new("Ground")
-mat.diffuse_color = (0.29, 0.33, 0.36, 1)
+mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (
+    0.31,
+    0.31,
+    0.31,
+    1,
+)
 ground.data.materials.append(mat)
 
 
-def render(name, power=3.3, ambient=(0.48, 0.64, 0.84), warm=(1, 0.91, 0.78)):
-    sun.data.energy = power
-    sun.data.color = warm
-    sky.inputs[0].default_value = (*ambient, 1)
+def render(name, view=0):
+    scene.camera = bpy.data.objects[views[view]]
     scene.render.filepath = str(work / f"{name}.png")
     bpy.ops.render.render(write_still=True)
 
 
-cols = [bpy.data.collections[f"{i + 1}0_LOD{i}"] for i in range(4)]
-render("day")
-render("dusk", 1.1, (0.086, 0.114, 0.23), (1, 0.46, 0.22))
-camera.location = (38, -190, 21)
-camera.rotation_euler = (
-    (Vector((0, -5, 6)) - camera.location).to_track_quat("-Z", "Y").to_euler()
+for i in (3, 2, 0, 1):
+    render(views[i], i)
+if "--draft" in sys.argv:
+    sys.exit(0)
+scene.render.resolution_x = 1120
+scene.render.resolution_y = 630
+day = scene.world
+scene.world = bpy.data.worlds.new("Night")
+scene.world.node_tree.nodes["Background"].inputs[0].default_value = (
+    0.022,
+    0.034,
+    0.072,
+    1,
 )
-camera.data.ortho_scale = 158
-render("night", 0.042, (0.009, 0.016, 0.037))
-camera.location = (64, -200, 95)
-camera.rotation_euler = (
-    (Vector((0, -16, 6)) - camera.location).to_track_quat("-Z", "Y").to_euler()
-)
-camera.data.ortho_scale = 232
-for i in range(1, 4):
-    cols[i - 1].hide_render = True
-    cols[i].hide_render = False
+sun.data.energy = 0.09
+for mat in bpy.data.materials:
+    if mat.name.endswith("_Trim"):
+        mat.node_tree.nodes["Principled BSDF"].inputs[
+            "Emission Strength"
+        ].default_value = 10
+render("night", 2)
+render("apron_night", 1)
+scene.world = day
+sun.data.energy = 3.7
+bpy.data.materials["M_ROMY_Terminal_Trim"].node_tree.nodes["Principled BSDF"].inputs[
+    "Emission Strength"
+].default_value = 1
+for i, col in enumerate(cols):
+    for other in cols:
+        other.hide_render = other != col
     render(f"lod{i}")
 cols[-1].hide_render = True
-with bpy.data.libraries.load(str(HERE.parents[1] / "model/ROMY.blend")) as (src, dst):
-    dst.objects = sorted(INCLUDE)
-for obj in dst.objects:
-    scene.collection.objects.link(obj)
-    obj.hide_render = False
-    obj.location -= Vector(spec["design"]["center_world_m"])
-render("reference")
-for obj in dst.objects:
-    obj.hide_render = True
 cols[0].hide_render = False
-
-
-def view(location, target, scale):
-    camera.location = location
-    camera.data.ortho_scale = scale
-    camera.rotation_euler = (
-        (Vector(target) - camera.location).to_track_quat("-Z", "Y").to_euler()
-    )
-
-
-view((-35, 170, 40), (0, 10, 8), 151)
-sun.rotation_euler = Vector((0.3, -0.8, -0.84)).to_track_quat("-Z", "Y").to_euler()
-render("apron")
-view((1, -28, 2.2), (0, -18, 2.2), 12)
-render("entrance")
-render("entrance_night", 0.042, (0.009, 0.016, 0.037))
-view((52, -170, 88), (0, -3, 7), 160)
-sun.rotation_euler = Vector((0.45, 0.7, -0.83)).to_track_quat("-Z", "Y").to_euler()
 checker = bpy.data.images.new("Grid", width=2048, height=2048)
 checker.generated_type = "COLOR_GRID"
-for obj in cols[0].objects:
-    tree = obj.active_material.node_tree
+for material in {m for obj in cols[0].objects for m in obj.data.materials}:
+    tree = material.node_tree
     shader = tree.nodes.get("Principled BSDF")
     shader.inputs["Base Color"].links[0].from_node.image = checker
     shader.inputs["Emission Strength"].default_value = 0
@@ -127,5 +113,6 @@ tree.links.new(mix.outputs[0], edges.inputs[1])
 tree.links.new(wire.outputs[0], edges.inputs[0])
 tree.links.new(edges.outputs[0], tree.nodes["Principled BSDF"].inputs["Base Color"])
 for obj in cols[0].objects:
-    obj.data.materials[0] = diagnostic
+    for i in range(len(obj.data.materials)):
+        obj.data.materials[i] = diagnostic
 render("orientation")

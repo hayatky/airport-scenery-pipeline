@@ -4,7 +4,11 @@
 import argparse
 import json
 import shutil
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.bundle_inputs import texture_sets
 
 CHECKLIST = """# X-Plane 12 実機未検証
 
@@ -24,18 +28,22 @@ def scaffold(work, config):
     objects = package / "objects"
     objects.mkdir(parents=True, exist_ok=True)
     (package / "Earth nav data").mkdir(exist_ok=True)
-    prefix = config["prefix"]
-    meta = json.loads((work / f"packed/{prefix}.json").read_text(encoding="utf-8"))
-    for suffix in ("", "_NML", "_LIT"):
-        shutil.copy(work / f"packed/xplane12/{prefix}{suffix}.png", objects)
     placement = dict(
         config["placement"],
-        obj=f"objects/{config['asset']}.obj",
         normal_metalness=True,
-        f0=meta["f0"],
         blend_glass=False,
         verified_in_sim=False,
     )
+    for stem, prefix, role in texture_sets(config):
+        meta = json.loads((work / f"packed/{prefix}.json").read_text())
+        for suffix in ("", "_NML", "_LIT"):
+            shutil.copy(work / f"packed/xplane12/{prefix}{suffix}.png", objects)
+        part = dict(obj=f"objects/{stem}.obj", f0=meta["f0"])
+        if role:
+            placement["asset"] = config["asset"]
+            placement.setdefault("parts", {})[role] = dict(part, prefix=prefix)
+        else:
+            placement.update(part)
     placement.update(placement.pop("xplane12_placement", {}))
     if "xplane12_exclusion" in placement:
         placement["exclusion"] = placement.pop("xplane12_exclusion")

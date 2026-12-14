@@ -4,13 +4,14 @@
   "lods": [
     {
       "lod": 0,
-      "triangles": 14624,
-      "glass_triangles": 256,
-      "vertices": 9782,
-      "gltf_vertices": 29373,
-      "materials": 2,
-      "boundary_edges": 0,
-      "reduction_percent": 99.009,
+      "triangles": 54820,
+      "glass_triangles": 432,
+      "vertices": 35670,
+      "gltf_vertices": 110051,
+      "gltf_primitives": 71,
+      "materials": 4,
+      "boundary_edges": 1616,
+      "reduction_percent": 96.283,
       "passed": true,
       "errors": 0,
       "warnings": 0,
@@ -19,13 +20,14 @@
     },
     {
       "lod": 1,
-      "triangles": 5452,
-      "glass_triangles": 256,
-      "vertices": 3662,
-      "gltf_vertices": 11013,
-      "materials": 2,
-      "boundary_edges": 0,
-      "reduction_percent": 99.63,
+      "triangles": 17408,
+      "glass_triangles": 432,
+      "vertices": 11834,
+      "gltf_vertices": 35295,
+      "gltf_primitives": 63,
+      "materials": 4,
+      "boundary_edges": 1536,
+      "reduction_percent": 98.82,
       "passed": true,
       "errors": 0,
       "warnings": 0,
@@ -34,13 +36,14 @@
     },
     {
       "lod": 2,
-      "triangles": 1752,
-      "glass_triangles": 104,
-      "vertices": 1194,
-      "gltf_vertices": 3609,
-      "materials": 2,
-      "boundary_edges": 0,
-      "reduction_percent": 99.881,
+      "triangles": 3464,
+      "glass_triangles": 264,
+      "vertices": 2894,
+      "gltf_vertices": 7017,
+      "gltf_primitives": 33,
+      "materials": 4,
+      "boundary_edges": 1470,
+      "reduction_percent": 99.765,
       "passed": true,
       "errors": 0,
       "warnings": 0,
@@ -49,13 +52,14 @@
     },
     {
       "lod": 3,
-      "triangles": 256,
+      "triangles": 472,
       "glass_triangles": 0,
-      "vertices": 184,
-      "gltf_vertices": 573,
+      "vertices": 332,
+      "gltf_vertices": 1014,
+      "gltf_primitives": 11,
       "materials": 1,
       "boundary_edges": 0,
-      "reduction_percent": 99.983,
+      "reduction_percent": 99.968,
       "passed": true,
       "errors": 0,
       "warnings": 0,
@@ -78,19 +82,8 @@
       139
     ]
   },
-  "official_export": true,
-  "sdk_built": true,
-  "verified_in_sim": true,
-  "simulators": {
-    "xplane12": {
-      "version": "12.4.4-r2",
-      "verified_in_sim": true,
-      "status": "verified"
-    },
-    "msfs2024": {
-      "version": "1.9.36.0",
-      "verified_in_sim": true,
-      "status": "in_progress"
-    }
-  }
+  "official_export": false,
+  "sdk_built": false,
+  "verified_in_sim": false,
+  "dsf_compiled": false
 }

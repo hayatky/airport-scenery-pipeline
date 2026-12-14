@@ -14,15 +14,25 @@ from targets.xplane12.bundle import compile_overlay, overlay
 
 def build(root, tool):
     p = json.loads((root / "placement.json").read_text(encoding="utf-8"))
-    package = root / "Custom Scenery" / Path(p["obj"]).stem
-    if not (package / p["obj"]).is_file():
-        raise FileNotFoundError(p["obj"])
-    asset = Path(p["obj"]).stem
-    if p["obj"] != f"objects/{asset}.obj":
-        raise ValueError("Unexpected OBJ path")
-    compile_overlay(
-        root, package, tool, *overlay([(root, {"asset": asset, "placement": p})])
-    )
+    if "parts" in p:
+        asset = p["asset"]
+        config = {
+            "asset": asset,
+            "placement": p,
+            "materials": {role: part["prefix"] for role, part in p["parts"].items()},
+        }
+        files = {f"{asset}_{role}": part["obj"] for role, part in p["parts"].items()}
+    else:
+        asset = Path(p["obj"]).stem
+        config = {"asset": asset, "placement": p, "prefix": asset}
+        files = {asset: p["obj"]}
+    package = root / "Custom Scenery" / asset
+    for stem, obj in files.items():
+        if obj != f"objects/{stem}.obj":
+            raise ValueError("Unexpected OBJ path")
+        if not (package / obj).is_file():
+            raise FileNotFoundError(obj)
+    compile_overlay(root, package, tool, *overlay([(root, config)]))
 
 
 if __name__ == "__main__":

@@ -6,17 +6,19 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from tools.bundle_inputs import inputs, parser, placements
+from tools.bundle_inputs import inputs, parser, placements, texture_sets
 
 
 def overlay(models):
     definitions, objects, exclusions = [], [], []
-    for index, (_, cfg) in enumerate(models):
-        definitions.append(f"OBJECT_DEF objects/{cfg['asset']}.obj")
-        objects.extend(
-            (index, p["lon"], p["lat"], p["heading"])
-            for p in placements(cfg, "xplane12")
-        )
+    for _, cfg in models:
+        for stem, _, _role in texture_sets(cfg):
+            index = len(definitions)
+            definitions.append(f"OBJECT_DEF objects/{stem}.obj")
+            objects.extend(
+                (index, p["lon"], p["lat"], p["heading"])
+                for p in placements(cfg, "xplane12")
+            )
     lat, lon = math.floor(objects[0][2]), math.floor(objects[0][1])
     if any(math.floor(x) != lon or math.floor(y) != lat for _, x, y, _ in objects):
         raise ValueError("All placements must share a DSF tile")
@@ -209,10 +211,11 @@ def bundle(root, pairs, tool, global_data=None):
     for work, cfg in models:
         asset = cfg["asset"]
         src = work / "xplane12/Custom Scenery" / asset / "objects"
-        shutil.copyfile(src / f"{asset}.obj", objects / f"{asset}.obj")
-        for suffix in ("", "_LIT", "_NML"):
-            name = cfg["prefix"] + suffix + ".png"
-            shutil.copyfile(src / name, objects / name)
+        for stem, prefix, _ in texture_sets(cfg):
+            shutil.copyfile(src / f"{stem}.obj", objects / f"{stem}.obj")
+            for suffix in ("", "_LIT", "_NML"):
+                name = prefix + suffix + ".png"
+                shutil.copyfile(src / name, objects / name)
     compile_overlay(root, package, tool, lat, lon, lines)
 
 

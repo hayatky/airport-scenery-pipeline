@@ -17,11 +17,17 @@ config = json.loads(
     Path(sys.argv[sys.argv.index("--") + 1]).read_text(encoding="utf-8")
 )
 asset = config["asset"]
-prefix = config["prefix"]
 packed = work / "packed"
-meta = json.loads((packed / f"{prefix}.json").read_text())
-if not meta["flip_normal_y"] or meta["msfs_normal_y"] != "-Y":
-    raise ValueError("Pack DirectX normals before exporting")
+sets = config.get("materials") or {"": config["prefix"]}
+images_by_role = {}
+for role, prefix in sets.items():
+    meta = json.loads((packed / f"{prefix}.json").read_text())
+    if not meta["flip_normal_y"] or meta["msfs_normal_y"] != "-Y":
+        raise ValueError("Pack DirectX normals before exporting")
+    images_by_role[role] = {
+        key: bpy.data.images.load(str(packed / f"msfs2024/{prefix}_{key}.png"))
+        for key in ("ALBD", "COMP", "NORM", "EMIS")
+    }
 settings = bpy.context.scene.msfs_multi_exporter_settings_presets[0]
 settings.enable_msfs_extension = True
 Export.msfs_export_settings = settings
@@ -35,11 +41,12 @@ if asset == "ROMY_Tower":
     separate_unlit_red(bpy.data.objects[config["msfs_unlit_red_object"]].data)
     for lod in (0, 1):
         light_console_surfaces(bpy.data.objects[f"{asset}_Consoles_LOD{lod}"].data)
-images = {
-    key: bpy.data.images.load(str(packed / f"msfs2024/{prefix}_{key}.png"))
-    for key in ("ALBD", "COMP", "NORM", "EMIS")
-}
 for mat in list(bpy.data.materials):
+    if not mat.users:
+        continue
+    images = images_by_role[
+        mat.name.removeprefix(f"M_{asset}_") if "materials" in config else ""
+    ]
     glass = mat.name.endswith("_Glass")
     mat.msfs_material_type = "msfs_glass" if glass else "msfs_standard"
     mat.msfs_alpha_mode = "BLEND" if glass else "OPAQUE"
@@ -57,6 +64,10 @@ for mat in list(bpy.data.materials):
         mat.msfs_base_color_factor = (1, 1, 1, 0.22)
         mat.msfs_roughness_factor = 0.08
         mat.msfs_metallic_factor = 0
+        if "materials" in config:
+            # Glass alpha and roughness already reside in ALBD and COMP.
+            mat.msfs_base_color_factor = (1, 1, 1, 1)
+            mat.msfs_roughness_factor = 1
 out = work / "official" / asset
 out.mkdir(parents=True, exist_ok=True)
 paths = []

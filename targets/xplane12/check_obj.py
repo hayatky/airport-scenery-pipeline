@@ -70,6 +70,11 @@ def validate(
         ):
             raise ValueError("Invalid part allocation")
         active = [i for i, (count, _) in enumerate(expected) if count]
+        if active and active[0]:
+            if not ranges or ranges[0] != (0, BOUNDS[active[0]]) or draws[0]:
+                raise ValueError("Expected empty initial LOD starting at zero")
+            ranges.pop(0)
+            draws.pop(0)
         if (
             not active
             or ranges != [bounds[i] for i in active]

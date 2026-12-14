@@ -245,7 +245,7 @@ class Parts:
             for j in SIDES
             for i, h in [(-1, 0), (1, 0), (0, rise)]
         ]
-        if self.lod < 2 and (z < 6 or key == "glass"):
+        if self.lod < 3 and (z < 6 or key == "glass"):
             for face in ((1, 2, 5, 4), (2, 0, 3, 5)):
                 self.slab(
                     [pts[i] for i in face],
@@ -253,6 +253,10 @@ class Parts:
                     key,
                     "glass" if key == "glass" else "wood",
                 )
+            return
+        if z < 6:
+            # Even the distant silhouette must not cap the open truss below.
+            self.solid(pts, [((1, 2, 5, 4), key), ((2, 0, 3, 5), key)])
             return
         end = "glass" if key == "glass" else "wall"
         self.solid(
@@ -266,13 +270,20 @@ class Parts:
             ],
         )
 
-    def peak(self, loop, top):
+    def peak(self, loop, top, valley=None):
         n = len(loop)
-        self.solid(
-            [*loop, top],
-            [((0, i, i + 1), "wall") for i in range(1, n - 1)]
-            + [((i, (i + 1) % n, n), "tile") for i in range(n)],
-        )
+        points = [*loop, top]
+        faces = [((0, i, i + 1), "wall") for i in range(1, n - 1)]
+        faces.extend(((i, i + 1, n), "tile") for i in range(n - 1))
+        if valley is None:
+            faces.append(((n - 1, 0, n), "tile"))
+        else:
+            # Fold the inner slope up to the skylight instead of spanning
+            # the full length with a single low eave.
+            points.append(valley)
+            faces.extend([((i, n + 1, n), "tile") for i in (0, n - 1)])
+            faces.append(((0, n - 1, n + 1), "frame"))
+        self.solid(points, faces)
 
     def link(self, col, name, material):
         label = f"{ASSET}_{name}_{col.name[3:]}"
@@ -344,11 +355,20 @@ def roofs(p, lod):
             if lod == 3 and name == "Porch":
                 continue
             loop = [(x * s, y, z) for x, y in outline]
-            p[name].peak(loop, top)
+            valley = (1.84 * s, -8.74, 19.19) if name == "Crown" else None
+            p[name].peak(loop, top, valley)
+            if valley and lod < 3:
+                for end in (loop[0], loop[-1]):
+                    p["Flashing"].beam(end, valley, 0.34, "frame")
+                    glass_y = -27.76 if end == loop[0] else 10.32
+                    p["Flashing"].beam(
+                        (1.82 * s, glass_y, 14.87), (1.82 * s, -8.72, 19.39), 0.21, "al"
+                    )
             if lod < 2:
                 for a, b in pairwise([*loop, loop[0]]):
                     p["Ridges"].rod(a, top, 0.16, "ridge", 8)
-                    p["Fascia"].beam(a, b, 0.34)
+                    if not valley or b != loop[0]:
+                        p["Fascia"].beam(a, b, 0.34)
                 p["Finials"].box(*top, 0.23, 0.23, 1.73, "frame")
             if name == "Porch" and lod < 2:
                 for k in SIDES:
@@ -409,8 +429,7 @@ def roofs(p, lod):
             p["VentEast" if s > 0 else "VentWest"].box(
                 24 * s, 8.4, 10.36, 3, 2, 1.24, "vent"
             )
-    if lod < 3:
-        skylight(p, lod)
+    skylight(p, lod)
     if lod < 2:
         for y in (-22.5, 6):
             p["Clerestory"].box(0, y, 10.3, 20, 0.21, 4.44, "night")
@@ -634,6 +653,36 @@ def letters(col, mat, lod):
                 )
                 + OFFSET
             )
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        # Windows fonts can yield collinear triangles on the glyph caps.
+        # Flip their long diagonals without changing the outline or extrusion.
+        bmesh.ops.triangulate(
+            bm,
+            faces=[
+                f
+                for f in bm.faces
+                if len(f.verts) > 3 and len({v.co.y for v in f.verts}) == 1
+            ],
+        )
+
+        def flat_cap(face):
+            if len(face.verts) != 3:
+                return False
+            a, b, c = (v.co for v in face.verts)
+            return (b - a).cross(c - a).length < 1e-8
+
+        for _ in range(8):
+            flat = [f for f in bm.faces if flat_cap(f)]
+            if not flat:
+                break
+            for face in flat:
+                if face.is_valid and flat_cap(face):
+                    edge = max(face.edges, key=lambda e: e.calc_length())
+                    if edge.is_manifold:
+                        bmesh.ops.rotate_edges(bm, edges=[edge])
+        bm.to_mesh(mesh)
+        bm.free()
         mesh.update()
         uv = mesh.uv_layers.active or mesh.uv_layers.new()
         x, top, _r, _bottom = CELLS["red"]
@@ -707,6 +756,27 @@ def terrace(p, lod):
 
 
 def skylight(p, lod):
+    if lod == 3:
+        # Two pitched halves share a crest and use the opaque window trim.
+        for end in (-27.76, 10.32):
+            p["Skylight"].solid(
+                [
+                    (x, y, z - drop)
+                    for y, z in ((end, 15.68), (-8.72, 20.2))
+                    for x, drop in ((-1.82, 0.81), (0, 0), (1.82, 0.81))
+                ],
+                [
+                    (f, "night")
+                    for f in (
+                        (0, 1, 2),
+                        (3, 4, 5),
+                        (0, 1, 4, 3),
+                        (1, 2, 5, 4),
+                        (0, 2, 5, 3),
+                    )
+                ],
+            )
+        return
     if lod < 2:
         frame = p["Skylight"]
     for s in SIDES:
@@ -729,26 +799,6 @@ def skylight(p, lod):
                         0.115,
                         "al",
                     )
-            # Close the glazed side of the ridge down to its flashing.
-            a = 1.82 * s
-            p["Glass"].solid(
-                [
-                    (a + dx, v, z)
-                    for dx in (-0.025, 0.025)
-                    for v, z in ((y, 14.38), (y, 14.87), (-8.72, 19.39), (-8.72, 14.38))
-                ],
-                [
-                    (face, "glass")
-                    for face in (
-                        (0, 1, 2, 3),
-                        (4, 5, 6, 7),
-                        (0, 1, 5, 4),
-                        (1, 2, 6, 5),
-                        (2, 3, 7, 6),
-                        (3, 0, 4, 7),
-                    )
-                ],
-            )
     if lod == 2:
         return
     for i in range(0, 33, 1 if lod == 0 else 4):
@@ -921,14 +971,15 @@ def details(p, lod):
             truss = p["Rafters"]
             for j in range(12):
                 y = -38.88 + j * 0.89
-                truss.beam((x, y, 7.24), (x + k * 4.58, y, 4.82), 0.098, "iv")
+                truss.beam((x, y, 7.26), (x + k * 4.58, y, 4.83), 0.14, "iv")
             for u in (1.4, 3.38):
                 truss.box(
-                    x + k * u, -33.96, 7.145 - u * 0.53, 0.126, 10.23, 0.136, "shell"
+                    x + k * u, -33.96, 7.015 - u * 0.53, 0.16, 10.23, 0.17, "shell"
                 )
-            truss.beam((x, -38.19, 6.39), (x + 4.46 * k, -38.19, 4.74), 0.16, "shell")
+            for y in (-38.19, -30.1):
+                truss.beam((x, y, 6.39), (x + 4.46 * k, y, 4.74), 0.18, "shell")
             truss.box(x + k * 1.09, -33.98, 4.57, 0.046, 0.046, 1.96, "frame")
-        truss.box(x, -38.19, 4.66, 0.14, 0.19, 2.55, "iv")
+        truss.box(x, -38.19, 4.66, 0.14, 0.19, 2.60, "iv")
         p["Lamps"].box(x, -33.98, 4.49, 2.61, 0.44, 0.118, "al")
         p["Lamps"].box(x, -33.98, 4.45, 2.52, 0.38, 0.072, "lamp")
         for r, y, end, key in (

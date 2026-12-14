@@ -18,7 +18,9 @@ from tools.bundle_inputs import inputs, parser, placements, texture_sets
 def scene_xml(models):
     scene = ET.Element("FSData", version="9.0")
     for _, cfg in models:
-        add_exclusions(scene, cfg)
+        # Only clear the replacement footprints. Never exclude the airport
+        # itself, which would remove runways, pavement and navigation data.
+        add_exclusions(scene, cfg, all_objects=True)
     for _, cfg in models:
         for p in placements(cfg, "msfs2024"):
             if (

@@ -6,6 +6,20 @@ from random import Random
 SIZE = 2048
 
 
+def clear_msfs_glass(folder, prefix):
+    """Store tint in ALBD and leave opacity and roughness to glTF factors."""
+    from PIL import Image
+
+    for suffix, color in (("ALBD", (211, 222, 228, 255)), ("COMP", (255, 255, 0))):
+        path = folder / f"{prefix}_{suffix}.png"
+        with Image.open(path) as image:
+            atlas = image.copy()
+        for key, rect in CELLS.items():
+            if key.startswith("glass"):
+                atlas.paste(color, rect)
+        atlas.save(path)
+
+
 def mask_msfs_emission(path):
     """Keep the handle dark and reserve the upper right of red for the wind vane."""
     from PIL import Image
@@ -18,14 +32,23 @@ def mask_msfs_emission(path):
     # Boost only the packed MSFS map. Preserve black pixels and the shared LIT source.
     # Lamp red already clips at 255. Light the inward-facing caps separately.
     for key, rgb in {
-        "lamp": (255, 243, 212),
-        "cab_ceiling": (188, 143, 93),
-        "cab_floor": (95, 71, 47),
-        "console": (206, 157, 103),
+        "lamp": (255, 245, 215),
+        "cab_ceiling": (240, 205, 145),
+        "cab_floor": (190, 155, 105),
+        "console": (222, 183, 128),
     }.items():
         emission.paste(rgb, CELLS[key])
     region = CELLS["screen"]
-    emission.paste(emission.crop(region).point(lambda v: min(255, v * 3)), region)
+    screen = emission.crop(region)
+    emission.paste((190, 155, 105), region)
+    emission.paste(
+        screen.point(lambda v: min(255, v * 3)),
+        region,
+        screen.convert("L").point(lambda v: 255 if v else 0),
+    )
+    for key, rect in CELLS.items():
+        if key.startswith("glass"):
+            emission.paste(0, rect)
     emission.save(path)
 
 

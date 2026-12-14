@@ -148,6 +148,8 @@ for role, patch in [("Roof", roof), ("Wall", walls)]:
     bpy.ops.object.join()
     source = bpy.context.object
     mat = bpy.data.materials.new(role)
+    if mat.node_tree is None:  # Blender 4.x
+        mat.use_nodes = True
     plane = mesh(
         "Receiver",
         [(0, 0, -0.04), (w, 0, -0.04), (w, h, -0.04), (0, h, -0.04)],

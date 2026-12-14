@@ -67,13 +67,17 @@ def write_model(library, config):
     write_xml(library / asset / f"{asset}.xml", model)
 
 
-def add_exclusions(scene, config):
+def add_exclusions(scene, config, *, all_objects=False):
     p = config.get("placement", {})
     for box in p.get("msfs_exclusions", [p["exclusion"]] if "exclusion" in p else []):
+        flags = {"excludeLibraryObjects": "TRUE"}
+        if all_objects:
+            flags = {"excludeAllObjects": "TRUE"}
+            box = {k: v for k, v in box.items() if not k.startswith("exclude")}
         ET.SubElement(
             scene,
             "ExclusionRectangle",
-            excludeLibraryObjects="TRUE",
+            **flags,
             **{
                 k: str(v).upper() if isinstance(v, bool) else str(v)
                 for k, v in box.items()

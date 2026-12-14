@@ -158,10 +158,18 @@ def test_all_facilities():
             assert float(box.get(axis + "Minimum")) <= min(values)
             assert float(box.get(axis + "Maximum")) >= max(values)
         assert {k for k, v in box.attrib.items() if v == "TRUE"} == {
-            "excludeGenericBuildingObjects",
-            "excludeLibraryObjects",
-            "excludeSimPropContainer",
+            "excludeAllObjects"
         }
+    for obj in scene.iter("SceneryObject"):
+        assert any(
+            float(box.get("latitudeMinimum"))
+            < float(obj.get("lat"))
+            < float(box.get("latitudeMaximum"))
+            and float(box.get("longitudeMinimum"))
+            < float(obj.get("lon"))
+            < float(box.get("longitudeMaximum"))
+            for box in boxes
+        )
     _, _, lines = overlay(models)
     assert sum(line.startswith("OBJECT ") for line in lines) == 13
     assert sum("exclude_fac" in line for line in lines) == 12

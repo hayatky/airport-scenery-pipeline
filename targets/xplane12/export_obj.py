@@ -21,7 +21,8 @@ def export_parts():
     parts = placement["parts"]
     buckets = {role: [[] for _ in range(4)] for role in parts}
     for i in range(4):
-        col = bpy.data.collections[f"{i + 1}0_LOD{i}"]
+        name = f"{i + 1}0_LOD{i}"
+        col = bpy.data.collections.get(name) or bpy.data.collections[name + ".000"]
         col.hide_viewport = False
         bpy.context.view_layer.update()
         for obj in col.objects:
@@ -52,6 +53,8 @@ def export_parts():
             expected.append((count, count if role == "Glass" else 0))
             if not count:
                 continue
+            if not draws and i:
+                draws.append(f"ATTR_LOD 0 {BOUNDS[i]}")
             draws.extend(
                 [
                     f"ATTR_LOD {BOUNDS[i]} {BOUNDS[i + 1]}",

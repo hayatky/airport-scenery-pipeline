@@ -61,8 +61,8 @@ for mat in list(bpy.data.materials):
     mat.msfs_metallic_factor = mat.msfs_roughness_factor = 1
     if mat.name in {"M_ROMY_Tower_Glass", "M_ROMY_Terminal_Glass"}:
         # glTF multiplies these factors by the ALBD alpha and COMP green.
-        mat.msfs_base_color_factor = (1, 1, 1, 0.22)
-        mat.msfs_roughness_factor = 0.08
+        mat.msfs_base_color_factor = (1, 1, 1, 0.19)
+        mat.msfs_roughness_factor = 0.07
         mat.msfs_metallic_factor = 0
         if "materials" in config:
             # Glass alpha and roughness already reside in ALBD and COMP.

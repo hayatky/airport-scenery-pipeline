@@ -106,6 +106,8 @@ def generate(folder, prefix="T_ROMY_Terminal"):
             rough.rectangle(rect, 93)
         if key in ("lamp", "shop"):
             emit.rectangle(rect, "#ffe6bd" if key == "lamp" else "#ffbc79")
+        if key == "red":  # Extruded terminal lettering
+            emit.rectangle(rect, "#c44431")
         if key == "vent":
             for v in range(y + 24, b - 18, 14):
                 color.line((x + 24, v, r - 24, v), "#374650", 7)

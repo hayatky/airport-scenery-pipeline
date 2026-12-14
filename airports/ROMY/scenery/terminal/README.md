@@ -10,13 +10,13 @@ Blender 5.3.1 で v0.1.0 の 10〜14 を計測しました。[spec.json](spec.js
 
 ## 再現手順
 
-Blender 5.3.1 と uv を使用します。リポジトリのルートで未使用の作業名を指定してください。参照モデルの材質・カメラ・太陽光・空を読み込み、作業先にだけ書き込みます。切り文字にはヒラギノ角ゴシック W6、メイリオまたは游ゴシックが必要です。
+今回は Blender 4.5.17 LTS と uv を使用しました。リポジトリのルートで未使用の作業名を指定してください。参照モデルの材質・カメラ・太陽光・空を読み込み、作業先にだけ書き込みます。切り文字にはヒラギノ角ゴシック W6、メイリオまたは游ゴシックが必要です。
 
 ```sh
-uv run python airports/ROMY/scenery/terminal/prepare.py --run terminal_v2 --review
+uv run python airports/ROMY/scenery/terminal/prepare.py --run terminal_v2b --review --blender blender
 ```
 
-`work/terminal_v2/` に Blender ファイル、共通 PBR 画像、glTF、両シム用テクスチャ、MSFS プロジェクトの下書き、X-Plane の OBJ8、各 LOD の検査結果と比較画像を出力します。実編集は別の `work/terminal_v2_edit_test/` で実施します。再生成時は既存の手編集を保護するため別の作業名を使います。
+`work/terminal_v2b/` に Blender ファイル、共通 PBR 画像、glTF、両シム用テクスチャ、MSFS プロジェクトの下書き、X-Plane の OBJ8、各 LOD の検査結果と比較画像を出力します。実編集は別の `work/terminal_v2b_edit_test/` で実施します。再生成時は既存の手編集を保護するため別の作業名を使います。
 
 ## 材質と編集
 
@@ -35,7 +35,16 @@ uv run python airports/ROMY/scenery/terminal/prepare.py --run terminal_v2 --revi
 
 比較画像の左は参照 JPEG、右は同じカメラと昼光で撮影した建物単体です。庭園、道路、車両、搭乗橋などは比較の右側に含めていません。夜間と LOD の比較画像は上から夜間の車寄せとエプロン、LOD0 と 1、LOD2 と 3、UV と法線方向の順です。
 
-MSFS は全 5 セットの PNG と BitmapConfiguration XML を下書きに配置します。公式書き出し時は TextureLib が出力した XML を使用します。X-Plane は複数材質の静的メッシュを共通原点の OBJ8 に直接書き出します。Roof、Wall、Trim、Glass が 0〜8,000 m、Lod3 が 8,000〜16,000 m を受け持ちます。単一アトラスは従来の XPlane2Blender 経路を使用します。v2 の公式 Asobo 書き出し、SDK ビルド、DSFTool でのコンパイル、WED 検査、実機での透過順・LOD・描画負荷は未確認です。
+MSFS は全 5 セットの PNG と BitmapConfiguration XML を下書きに配置します。公式書き出し時は TextureLib が出力した XML を使用します。X-Plane は複数材質の静的メッシュを共通原点の OBJ8 に直接書き出します。Roof、Wall、Trim、Glass が 0〜8,000 m、Lod3 が 8,000〜16,000 m を受け持ちます。単一アトラスは従来の XPlane2Blender 経路を使用します。遠景専用 OBJ は描画命令のない `ATTR_LOD 0 8000` で始まり、次の `ATTR_LOD 8000 16000` で 420 三角形を描画します。
+
+## Phase 4 の修正と検証
+
+修正前の 7 施設の実機計測では、X-Plane 12 は 333〜337 FPS、MSFS 2024 は 94.5〜94.8 FPS でした。MSFS の管制塔キャブの夜間の明るさは調整前の 3.84 倍になり、暗い緑から暖かい黄褐色に変わりました。
+
+- 全 LOD で双峰の内側を前後の瓦面に分け、X = ±1.84 m の谷を軒の 14.74 m から中央の 19.19 m まで上げました。天窓の垂直なガラス側面を取り除き、LOD0〜2 では谷とガラス端に水切りを重ねました。LOD3 は不透明な窓の帯で棟の形を残します。
+- 車寄せと歩廊は LOD2 まで斜めの木目の軒天を使い、LOD3 では底を閉じず屋根の斜面だけを残します。LOD0 では垂木を 98 mm から 140 mm に広げ、母屋を下げて奥の柱列にも斜材を加えました。
+- Blender の比較画像 5 枚と X-Plane 12 の昼間の実機画像で、双峰の間に天窓が収まり、車寄せの中央まで垂木と木目が見えることを確認しました。全 4 LOD と編集用コピーの QA はエラー・警告ともに 0 件です。参照ファイルの読み込み時に長い ID 名の互換性警告が出ましたが、比較用のカメラ、太陽光、空を読み込めました。
+- Asobo Exporter 5.4.7、MSFS SDK、DSFTool で書き出しとビルドを確認しました。今回の WED 検査、距離境界の連続飛行、MSFS 実機での再確認は未実施です。重複建物は次工程で Scenery Editor を使って調査します。
 
 ## Phase 3 の配置
 

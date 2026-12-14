@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from maps import CELLS, generate, mask_msfs_emission
+from maps import CELLS, clear_msfs_glass, generate, mask_msfs_emission
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
@@ -87,6 +87,7 @@ def prepare(blender, run, review=False):
         config["prefix"],
         "--flip-normal-y",
     )
+    clear_msfs_glass(work / "packed/msfs2024", config["prefix"])
     mask_msfs_emission(work / "packed/msfs2024" / f"{config['prefix']}_EMIS.png")
     for target in ("msfs2024", "xplane12"):
         invoke(sys.executable, f"targets/{target}/scaffold.py", work, MANIFEST)

@@ -38,6 +38,8 @@ cols = [bpy.data.collections[f"{i + 1}0_LOD{i}"] for i in range(4)]
 bpy.ops.mesh.primitive_plane_add(size=2400, location=(0, 0, -0.002))
 ground = bpy.context.object
 mat = bpy.data.materials.new("Ground")
+if mat.node_tree is None:
+    mat.use_nodes = True
 mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (
     0.31,
     0.31,
@@ -61,6 +63,8 @@ scene.render.resolution_x = 1120
 scene.render.resolution_y = 630
 day = scene.world
 scene.world = bpy.data.worlds.new("Night")
+if scene.world.node_tree is None:
+    scene.world.use_nodes = True
 scene.world.node_tree.nodes["Background"].inputs[0].default_value = (
     0.022,
     0.034,

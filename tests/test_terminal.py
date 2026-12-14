@@ -86,7 +86,7 @@ def test_terminal_maps(tmp_path):
                             and 0 <= y < b - 2 * PAD < b <= SIZE
                         )
                         assert bool(image.crop((x, y, r, b)).getbbox()) == (
-                            key in SIGNS or key in {"lamp", "shop", "night"}
+                            key in SIGNS or key in {"lamp", "shop", "night", "red"}
                         )
                 if channel == "BaseColor":
                     assert image.getchannel("A").getextrema() == (
@@ -109,7 +109,7 @@ def test_msfs_cab_emission(tmp_path):
             cell = im.crop(rect)
             if key in {"lamp", "screen", "cab_floor", "cab_ceiling", "console"}:
                 assert ImageChops.subtract(cell, before.crop(rect)).getbbox()
-            elif key in {"door", "wall", "window"}:
+            elif key.startswith("glass") or key in {"door", "wall", "window"}:
                 assert not cell.getbbox()
             elif key == "red":
                 x, y, r, b = rect
@@ -188,6 +188,18 @@ ATTR_LOD {near} {far}
 TRIS 0 3"""
     expected = [(0, 0)] * 4
     expected[index] = (1, int(role == "Glass"))
+    if near:
+        with pytest.raises(ValueError, match="initial LOD"):
+            validate(data, tmp_path, "part", part=role, expected=expected)
+        data = data.replace("ATTR_LOD", f"ATTR_LOD 0 {near}\nATTR_LOD")
+        with pytest.raises(ValueError, match="initial LOD"):
+            validate(
+                data.replace(f"ATTR_LOD {near}", f"TRIS 0 3\nATTR_LOD {near}"),
+                tmp_path,
+                "part",
+                part=role,
+                expected=expected,
+            )
     assert validate(data, tmp_path, "part", part=role, expected=expected)[index] == 1
     with pytest.raises(ValueError, match="LOD"):
         validate(

@@ -1,17 +1,17 @@
 {
-  "blender": "5.3.1",
+  "blender": "4.5.17 LTS",
   "baseline_triangles": 1474944,
   "lods": [
     {
       "lod": 0,
-      "triangles": 54820,
-      "glass_triangles": 432,
-      "vertices": 35670,
-      "gltf_vertices": 110051,
-      "gltf_primitives": 71,
+      "triangles": 53996,
+      "glass_triangles": 384,
+      "vertices": 35326,
+      "gltf_vertices": 107815,
+      "gltf_primitives": 73,
       "materials": 4,
-      "boundary_edges": 1616,
-      "reduction_percent": 96.283,
+      "boundary_edges": 1628,
+      "reduction_percent": 96.339,
       "passed": true,
       "errors": 0,
       "warnings": 0,
@@ -20,14 +20,14 @@
     },
     {
       "lod": 1,
-      "triangles": 17408,
-      "glass_triangles": 432,
-      "vertices": 11834,
-      "gltf_vertices": 35295,
-      "gltf_primitives": 63,
+      "triangles": 17088,
+      "glass_triangles": 384,
+      "vertices": 11686,
+      "gltf_vertices": 34487,
+      "gltf_primitives": 65,
       "materials": 4,
-      "boundary_edges": 1536,
-      "reduction_percent": 98.82,
+      "boundary_edges": 1548,
+      "reduction_percent": 98.841,
       "passed": true,
       "errors": 0,
       "warnings": 0,
@@ -36,14 +36,14 @@
     },
     {
       "lod": 2,
-      "triangles": 3464,
-      "glass_triangles": 264,
-      "vertices": 2894,
-      "gltf_vertices": 7017,
-      "gltf_primitives": 33,
+      "triangles": 3856,
+      "glass_triangles": 216,
+      "vertices": 3148,
+      "gltf_vertices": 7763,
+      "gltf_primitives": 37,
       "materials": 4,
-      "boundary_edges": 1470,
-      "reduction_percent": 99.765,
+      "boundary_edges": 1524,
+      "reduction_percent": 99.739,
       "passed": true,
       "errors": 0,
       "warnings": 0,
@@ -52,14 +52,14 @@
     },
     {
       "lod": 3,
-      "triangles": 472,
+      "triangles": 420,
       "glass_triangles": 0,
-      "vertices": 332,
-      "gltf_vertices": 1014,
-      "gltf_primitives": 11,
+      "vertices": 346,
+      "gltf_vertices": 882,
+      "gltf_primitives": 12,
       "materials": 1,
-      "boundary_edges": 0,
-      "reduction_percent": 99.968,
+      "boundary_edges": 108,
+      "reduction_percent": 99.972,
       "passed": true,
       "errors": 0,
       "warnings": 0,
@@ -82,8 +82,25 @@
       139
     ]
   },
-  "official_export": false,
-  "sdk_built": false,
+  "official_export": true,
+  "sdk_built": true,
   "verified_in_sim": false,
-  "dsf_compiled": false
+  "dsf_compiled": true,
+  "phase4_before_revision": {
+    "xplane12_fps": [
+      333,
+      337
+    ],
+    "msfs2024_fps": [
+      94.5,
+      94.8
+    ],
+    "msfs2024_cab_brightness_ratio": 3.84
+  },
+  "phase4b": {
+    "xplane12_day_roof_and_soffit_verified": true,
+    "xplane12_obj_warnings": 0,
+    "msfs2024_in_sim_retested": false,
+    "msfs2024_duplicate_buildings_resolved": false
+  }
 }

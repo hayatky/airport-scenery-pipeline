@@ -20,7 +20,7 @@ def scene_xml(models):
     for _, cfg in models:
         # Only clear the replacement footprints. Never exclude the airport
         # itself, which would remove runways, pavement and navigation data.
-        add_exclusions(scene, cfg, all_objects=True)
+        add_exclusions(scene, cfg)
     for _, cfg in models:
         for p in placements(cfg, "msfs2024"):
             if (
@@ -54,14 +54,7 @@ def bundle(root, pairs):
                 bitmap = library / "texture" / f"{prefix}_{suffix}.png.xml"
                 if not bitmap.is_file() or not bitmap.stat().st_size:
                     raise ValueError(f"Missing TextureLib configuration: {bitmap.name}")
-    # Keep vector data independently inspectable. Object exclusions stay in
-    # the same BGL as the replacements so they cannot mask those objects.
-    polygons = ET.Element("FSData", version="9.0")
-    for polygon in scene.findall("Polygon"):
-        scene.remove(polygon)
-        polygons.append(polygon)
-    if len(polygons):
-        write_xml(sources / "scene/buildings.xml", polygons)
+    # Scenery Editor needs one source XML per BGL asset directory.
     write_xml(sources / "scene/placement.xml", scene)
     (root / "staging.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"

@@ -1,17 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
 
-from targets.msfs2024.bundle import scene_xml
+from targets.msfs2024.bundle import bundle, scene_xml
 from targets.xplane12.bundle import (
     airport_without_jetways,
     overlay,
     retain_airport_detail,
     verify,
 )
-from tools.bundle_inputs import inputs
+from tools.bundle_inputs import inputs, texture_sets
 
 ROOT = Path("airports/ROMY/scenery")
 PAIRS = [(ROOT / name, ROOT / name / "manifest.json") for name in ("tower", "terminal")]
@@ -140,6 +141,27 @@ def test_duplicate_identifiers(tmp_path, field):
         inputs([PAIRS[1], (tmp_path, manifest)])
 
 
+def test_bundle_writes_one_scene_source(tmp_path, monkeypatch):
+    def stage_textures(work, cfg, library, *, official):
+        texture = library / "texture"
+        texture.mkdir(exist_ok=True)
+        for _, prefix, _role in texture_sets(cfg):
+            for suffix in ("ALBD", "COMP", "NORM", "EMIS"):
+                (texture / f"{prefix}_{suffix}.png.xml").write_text(
+                    "<BitmapConfiguration/>"
+                )
+        return {}
+
+    monkeypatch.setattr("targets.msfs2024.bundle.stage_model", stage_textures)
+    root = tmp_path / "project"
+    bundle(root, PAIRS)
+    (source,) = (root / "PackageSources/scene").glob("*.xml")
+    scene = ET.parse(source)
+    assert scene.find("Airport").get("name") == "Miyako"
+    assert len(scene.findall("Polygon")) == 2
+    assert len(scene.findall(".//LibraryObject")) == 2
+
+
 def test_all_facilities():
     names = ("tower", "terminal", "annex", "jetway", "cargo", "maintenance", "rescue")
     models = inputs([(ROOT / a, ROOT / a / "manifest.json") for a in names])
@@ -153,12 +175,26 @@ def test_all_facilities():
     boxes = scene.findall("ExclusionRectangle")
     assert len(boxes) == 5
     for box, polygon in zip(boxes, scene.findall("Polygon"), strict=True):
+        assert polygon.get("version") == "0.5.0"
+        ring = [
+            (float(v.get("lon")), float(v.get("lat")))
+            for v in polygon.findall("Vertex")
+        ]
+        assert (
+            sum(
+                x * y2 - x2 * y
+                for (x, y), (x2, y2) in zip(ring, ring[1:] + ring[:1], strict=True)
+            )
+            > 0
+        )
         for axis, key in (("latitude", "lat"), ("longitude", "lon")):
             values = [float(v.get(key)) for v in polygon.findall("Vertex")]
             assert float(box.get(axis + "Minimum")) <= min(values)
             assert float(box.get(axis + "Maximum")) >= max(values)
         assert {k for k, v in box.attrib.items() if v == "TRUE"} == {
-            "excludeAllObjects"
+            "excludeLibraryObjects",
+            "excludeGenericBuildingObjects",
+            "excludeSimPropContainer",
         }
     for obj in scene.iter("SceneryObject"):
         assert any(

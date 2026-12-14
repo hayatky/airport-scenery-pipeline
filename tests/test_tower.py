@@ -146,12 +146,11 @@ def test_tower_placement(tmp_path):
         "ExcludeOSMBuildings",
         "ExcludeMSBuildings",
         "ExcludeDetectedBuildings",
-        "ExcludeTIN",
     }
     vertices = scene.findall("Polygon/Vertex")
     assert len(vertices) == 4
     for vertex, (along, landside) in zip(
-        vertices, [(-41, -26.5), (35, -26.5), (35, 47.5), (-41, 47.5)], strict=True
+        vertices, [(-41, 47.5), (35, 47.5), (35, -26.5), (-41, -26.5)], strict=True
     ):
         north = (float(vertex.get("lat")) - float(obj.get("lat"))) * 110770
         east = (float(vertex.get("lon")) - float(obj.get("lon"))) * 101130

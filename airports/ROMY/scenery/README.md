@@ -37,7 +37,7 @@ try { fspackagetool.exe Project.xml -nopause } finally { Pop-Location }
 
 モデル名の順に処理し、名前・テクスチャ接頭辞・GUID の重複は拒否します。複数配置ではマニフェスト直下の `instances` に `lat`、`lon`、`heading` を持つ辞書を並べます。各辞書は `placement` の値を継承し、単独配置を置き換えます。各配置の `xplane12_placement` または `msfs2024_placement` でシム別に補正できます。除外範囲はモデルごとに `placement` に指定します。X-Plane は全配置と除外矩形を同一タイルに収め、`xplane12_exclusions` の各矩形で `exclude_obj` と `exclude_fac` を選べます。MSFS は `msfs_building_exclusion` の頂点列と、`msfs_exclusions` の矩形一覧または単一の `exclusion` を使います。
 
-MSFS 2024 SDK 1.5.7 の BGL グループで、建物と TIN の除外ポリゴンを buildings.xml から buildings.bgl に、配置と除外矩形を placement.xml から placement.bgl にコンパイルします。統合パッケージの `PackageOrderHint` は、汎用空港を上書きする [CUSTOM_AIRPORT](https://docs.flightsimulator.com/msfs2024/flighting/sdk-tools/package-tool/package-tool-xml-properties/) です。Phase 4 の統合ビルドでは置換範囲の矩形に `excludeAllObjects` を指定します。範囲内のライブラリに含まれる小物や照明も除外される可能性があります。 [SDK の XML 仕様](https://docs.flightsimulator.com/msfs2024/flighting/content-configuration/environment/scenery-objects/scenery-xml-properties/) と [開発者向け回答](https://devsupport.flightsimulator.com/t/help-editing-airport-in-2024/18377) を参考に、単体の下書きでは `excludeSimPropContainer` も指定します。管制塔と付属庁舎は共通の範囲を使います。ターミナル、貨物、消防、整備を合わせて5範囲です。重複建物の調査状況は末尾に記載します。
+MSFS 2024 SDK 1.5.7 では [PackageOrderHint](https://docs.flightsimulator.com/msfs2024/flighting/sdk-tools/package-tool/package-tool-xml-properties/) を `CUSTOM_AIRPORT` とし、配置と建物除外を `placement.xml` から `placement.bgl` にまとめます。管制塔と付属庁舎は共通の範囲を使い、旅客棟、貨物、消防、整備を合わせて 5 範囲です。
 
 管制塔と搭乗橋を含む統合時には、空港の DeleteAirport で既定の管制塔と全搭乗橋を除外します。滑走路、誘導路、エプロンの削除は指定しません。搭乗橋は静止モデルで、シミュレーターの可動搭乗橋機能には接続しません。
 
@@ -85,4 +85,15 @@ X-Plane 12 の統合時は、ローカルの Global Airports から ROMY の空�
 [旅客棟の屋根と車寄せ](terminal/README.md)を修正後、7 施設の全 28 LOD が QA に合格し、エラー・警告はともに 0 件でした。旅客棟の三角形数は LOD0 から順に 53,996、17,088、3,856、420 です。両パッケージの配置先で全ファイルの SHA-256 がビルド出力と一致しました。
 
 - X-Plane 12.4.4-r2 は 46 ファイル、42,622,108 バイトです。DSF を再読込して旅客棟の 5 個の OBJ が同じ位置と方位にあること、投光器 12 基が残ることを確認しました。実機で昼間の屋根と軒裏を再撮影し、終了までのログで `W/OBJ` は 0 件でした。他空港とプラグインのログはこの判定に含めません。
-- MSFS 2024 は 95 ファイル、172,052,432 バイトです。SDK で 2 回ビルドし、両方とも報告されたエラー・警告は 0 件で、全ファイルのハッシュが一致しました。修正後の MSFS 実機表示と両シムの FPS は再確認していません。重複建物は未解決で、次工程では Scenery Editor で `fs-base-genericairports` の配置と除外範囲を調べます。
+- MSFS 2024 は 95 ファイル、172,052,432 バイトです。SDK で 2 回ビルドし、両方とも報告されたエラー・警告は 0 件で、全ファイルのハッシュが一致しました。修正後の MSFS 実機表示と両シムの FPS は再確認していません。この時点では既定建物が重複していました。
+
+## Phase 4C の MSFS 2024 実機検証（2026-12-14）
+
+MSFS 2024 1.9.36.0 の Scenery Editor で自作旅客棟を一時移動し、矩形の除外を有効にしたまま建物の除外を切り替えました。既定旅客棟は Exclude OSM buildings 単独で消えました。消防棟では detected だけでは重複が残り、OSM を加えると消えました。管制塔背面の低層棟は OSM だけでは残り、detected を加えると消えました。これはシミュレーター上の除外区分です。以前のデバッグ表示で確認した `fs-base-genericairports` というパッケージ名だけでは各建物の種類は分かりません。
+
+同じ BGL グループに 2 個の XML があると Load in Editor の選択一覧が空になりました。1 個に統合し、Airport の name を Miyako として Save Scenery を実行しました。出力は FSData 直下の Polygon で、version は 0.5.0、頂点は経度・緯度の平面で反時計回りです。5 範囲とも従来の頂点順と逆でした。属性 GUID、Project.xml、パッケージ定義は変わりませんでした。統合、バージョン、頂点順の寄与は個別には測定していません。
+
+- SDK 1.5.7 で 2 回再ビルドし、いずれもエラー・警告 0 件。94 ファイル（172,052,046 バイト、KTX2 は 44 個）の SHA-256 は 2 回の出力と Community で一致しました。7 種類の GUID と 9 か所の位置・方位は Phase 4B と一致します。
+- プロジェクトを閉じて再起動し、昼夜の俯瞰と各棟の近接画像で旅客棟、管制塔、搭乗橋 3 基、付属庁舎、貨物棟、消防棟、整備棟に重複は見られませんでした。滑走路、誘導路、エプロンと夜間の滑走路灯、青・緑の誘導路灯を確認しました。管制塔キャブの暖色の室内、天井灯、機器の輪郭は 50 m と 19 m で確認しました。
+- Cessna 172 G1000 の操縦席から旅客棟まで水平 505 m、高さ 255 m の同一視点で、現地 12 時と 21 時に約 10 秒ずつ計測しました。SimConnect Frame の平均は昼 101.52 FPS（1,015 件）、夜 103.69 FPS（1,036 件）。イベント受信間隔の平均／中央値／95 パーセンタイルは昼 9.85／9.47／10.94 ms、夜 9.65／9.32／10.87 ms です。受信間隔には通知遅延が含まれ、GPU の描画時間やフレーム生成後の表示間隔は未計測です。
+- ローカルの記録は `work/phase4c_evidence/SaveScenery.xml`、比較画像は同じフォルダー、再起動後の 33 枚と計測値は `work/phase4c_all/msfs2024_shots/` にあります。距離境界の連続飛行と航法データの実飛行確認は今回の対象外です。

@@ -14,6 +14,29 @@ SCENERY = Path("airports/ROMY/scenery")
 CONFIG = json.loads((SCENERY / "smoke_test/manifest.json").read_text(encoding="utf-8"))
 
 
+@pytest.mark.parametrize(
+    "flag",
+    [
+        "excludeAirports",
+        "excludeAllObjects",
+        "excludeTaxiwaySignObjects",
+        "excludePolygons",
+    ],
+)
+def test_reject_broad_exclusions(tmp_path, flag):
+    placement = dict(CONFIG["placement"], msfs_exclusions=[{flag: True}])
+    with pytest.raises(ValueError, match="Unsupported scenery exclusion"):
+        project_xml(tmp_path, dict(CONFIG, placement=placement))
+
+
+def test_reject_airport_overrides(tmp_path):
+    placement = dict(
+        CONFIG["placement"], msfs_control_tower_airport={"applyFlatten": True}
+    )
+    with pytest.raises(ValueError, match="Unsupported airport override"):
+        project_xml(tmp_path, dict(CONFIG, placement=placement))
+
+
 def test_project_and_persistent_guid(tmp_path):
     project_xml(tmp_path, CONFIG)
     first = {p: p.read_bytes() for p in tmp_path.rglob("*.xml")}

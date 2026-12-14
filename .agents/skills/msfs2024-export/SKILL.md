@@ -59,12 +59,15 @@ SDK 1.5.7 付属の Exporter はそのままでは `gltf2_blender_image` の読�
 2. **方位と既定施設の除外**
    - マニフェストの真方位は Blender の `+Y` が基準で、glTF では `-Z` になる。MSFS の配置 XML に限り `(heading + 180) % 360` の補正が必須。`targets/msfs2024/scaffold.py` で計算済みの値に再加算しない。除外範囲や撮影方位には適用しない。車寄せとエプロンの向きで照合する。
    - 空港統合時は `PackageOrderHint=CUSTOM_AIRPORT` とし、管制塔と搭乗橋をすべて置き換える場合だけ対象 Airport に `<DeleteAirport deleteAllControlTowers="TRUE" deleteAllJetways="TRUE"/>` を指定する。部分更新では残す設備を削除しない。
-   - `ExclusionRectangle` でライブラリ、汎用建物、`excludeSimPropContainer` を指定し、建物外周に沿う `<Polygon>` で Detected・OSM・MS 建物を除外する。TIN を除く場合は周辺地形への影響も調べる。
+   - 配置と除外を同じ BGL グループの 1 個の XML にまとめる。ROMY では 2 個の XML を置くと Project Inspector の Load in Editor で Asset path selection が空になった。空港の name も指定し、Scenery Editor でエラーがないことを確認する。
+   - 建物の範囲には FSData 直下の Polygon（version="0.5.0"、経度を横軸、緯度を縦軸にして反時計回り）を使う。Save Scenery が出力した頂点順と照合する。ExcludeDetectedBuildings、ExcludeOSMBuildings、ExcludeMSBuildings は UINT8 の 1 とし、GUID は targets/msfs2024/scaffold.py を参照する。地形を維持するため ExcludeTIN は指定しない。
+   - ExclusionRectangle はライブラリ、汎用建物、SimPropContainer に限定し、excludeAirports と excludeAllObjects は使わない。空港全体の削除や舗装、灯火、航法データの一括削除を避ける。
+
 3. **更新ビルド**
    - モデル・画像・テクスチャ XML と配置を同期し、プロジェクトのディレクトリで `fspackagetool.exe <project>.xml` を実行する。終了コードが 0 でも、今回の `BuilderLogError.txt` 追記分と `_RPTErrors.xml` でエラー・警告ともに 0 件を確認する。`layout.json` と実ファイルを照合し、全対象の KTX2 生成を確認する。再ビルド後も GUID と配置を維持する。
 4. **重複建物が残るとき**
    - まず Marketplace → My Library でストリーム配信やサードパーティの同一空港アドオンを確認する。有効状態を記録し、候補を一つずつ一時無効化して空港を再読み込みし、同じ構図で比較する。検証後は元に戻す。
-   - 残る場合は Developer Mode の Scenery Editor で提供元、パッケージ順、除外対象と範囲を調べる。ROMY の Phase 3 では原因未特定のため、競合と断定しない。
+   - 残る場合は Developer Mode の Scenery Editor で提供元、パッケージ順、除外対象と範囲を調べる。作業コピーで自作モデルを一時移動し、Polygon の Excludes を一つずつ切り替える。ROMY では旅客棟と消防棟が OSM、管制塔背面の低層棟が detected の切り替えに反応した。試験移動は保存せず、プロジェクトを閉じて Community のみで再確認する。
 
 ### 4. 実機検証と記録
 

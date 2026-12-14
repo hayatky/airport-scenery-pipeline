@@ -84,7 +84,7 @@
   },
   "official_export": true,
   "sdk_built": true,
-  "verified_in_sim": false,
+  "verified_in_sim": true,
   "dsf_compiled": true,
   "phase4_before_revision": {
     "xplane12_fps": [
@@ -102,5 +102,15 @@
     "xplane12_obj_warnings": 0,
     "msfs2024_in_sim_retested": false,
     "msfs2024_duplicate_buildings_resolved": false
+  },
+  "phase4c": {
+    "msfs2024_version": "1.9.36.0",
+    "community_restart": true,
+    "msfs2024_duplicate_buildings_resolved": true,
+    "terminal_v2b_day_details_verified": true,
+    "night_signs_verified": true,
+    "jetway_openings_verified": [3, 5, 6],
+    "simconnect_mean_fps": {"day": 101.52, "night": 103.69},
+    "frame_event_mean_interval_ms": {"day": 9.85, "night": 9.65}
   }
 }

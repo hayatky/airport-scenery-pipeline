@@ -13,7 +13,6 @@ BUILDING_EXCLUSIONS = {
     "ExcludeDetectedBuildings": "{5C1A2387-1F07-47DF-A569-962CF6258E55}",
     "ExcludeOSMBuildings": "{F3C2635D-9F2F-458F-8663-90B3837BED09}",
     "ExcludeMSBuildings": "{F78A3074-8AD5-4B8B-92C4-C1C948BB7AA5}",
-    "ExcludeTIN": "{18B58CBF-AE02-4A19-8AA9-3809E8E73400}",
 }
 
 
@@ -67,13 +66,20 @@ def write_model(library, config):
     write_xml(library / asset / f"{asset}.xml", model)
 
 
-def add_exclusions(scene, config, *, all_objects=False):
+def add_exclusions(scene, config):
     p = config.get("placement", {})
     for box in p.get("msfs_exclusions", [p["exclusion"]] if "exclusion" in p else []):
         flags = {"excludeLibraryObjects": "TRUE"}
-        if all_objects:
-            flags = {"excludeAllObjects": "TRUE"}
-            box = {k: v for k, v in box.items() if not k.startswith("exclude")}
+        allowed = {
+            "latitudeMinimum",
+            "latitudeMaximum",
+            "longitudeMinimum",
+            "longitudeMaximum",
+            "excludeGenericBuildingObjects",
+            "excludeSimPropContainer",
+        }
+        if set(box) - allowed:
+            raise ValueError("Unsupported scenery exclusion")
         ET.SubElement(
             scene,
             "ExclusionRectangle",
@@ -84,7 +90,7 @@ def add_exclusions(scene, config, *, all_objects=False):
             },
         )
     if vertices := p.get("msfs_building_exclusion"):
-        polygon = ET.SubElement(scene, "Polygon", version="1.0.0", altitude="0")
+        polygon = ET.SubElement(scene, "Polygon", version="0.5.0", altitude="0")
         ET.SubElement(
             polygon,
             "Attribute",
@@ -99,7 +105,16 @@ def add_exclusions(scene, config, *, all_objects=False):
             ET.SubElement(
                 polygon, "Attribute", name=name, guid=attr_guid, type="UINT8", value="1"
             )
-        for lat, lon in vertices:
+        # Save Scenery writes counterclockwise rings in (longitude, latitude).
+        area = sum(
+            (lon1 - lon0) * (lat1 + lat0)
+            for (lat0, lon0), (lat1, lon1) in zip(
+                vertices, vertices[1:] + vertices[:1], strict=True
+            )
+        )
+        if len(vertices) < 3 or area == 0:
+            raise ValueError("Degenerate building exclusion")
+        for lat, lon in reversed(vertices) if area > 0 else vertices:
             ET.SubElement(polygon, "Vertex", lat=str(lat), lon=str(lon))
 
 
@@ -109,6 +124,8 @@ def add_object(scene, config, p):
     if airport := p.get("msfs_control_tower_airport"):
         # A procedural Tower belongs to the airport. Supply its replacement
         # as a child, since an empty Tower can generate another stock model.
+        if set(airport) - {"name", "ident", "lat", "lon", "alt"}:
+            raise ValueError("Unsupported airport override")
         apt = ET.SubElement(scene, "Airport", **{k: str(v) for k, v in airport.items()})
         ET.SubElement(apt, "DeleteAirport", deleteAllControlTowers="TRUE")
         parent = ET.SubElement(

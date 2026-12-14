@@ -32,12 +32,16 @@ def inspect(base, work, config):
             "--collection",
             f"{i + 1}0_LOD{i}",
             "--profile",
-            "hero_terminal" if not i else f"hero_terminal_lod{i}",
+            "showcase_terminal" if not i else f"showcase_terminal_lod{i}",
             "--output",
             report,
         )
         result = json.loads(report.read_text(encoding="utf-8"))
-        if not result["passed"] or result["warnings"]:
+        if (
+            not result["passed"]
+            or result["warnings"]
+            or abs(result["metrics"]["world_bounds"]["min"][2] + 0.8) > 1e-5
+        ):
             raise ValueError(f"Review {report}")
 
 
@@ -66,7 +70,7 @@ def comparison(work):
             [HERE.parents[1] / "images" / f"{name}.jpg", work / f"{name}.png"],
             [
                 f"{name}   /   ROMY v0.1.0",
-                "Terminal v2   /   LOD0    +    neutral ground",
+                "Terminal v3   /   LOD0    +    neutral ground",
             ],
             name.lower(),
         )
@@ -145,7 +149,7 @@ def stage(base, work, config):
             "--f0",
             "0.06" if role == "Glass" else "0.04",
             "--ao-strength",
-            "0.22",
+            "0.42" if role in ("Roof", "Wall") else "0.22",
         )
     for target in ("msfs2024", "xplane12"):
         invoke(sys.executable, f"targets/{target}/scaffold.py", work, MANIFEST)
@@ -160,5 +164,5 @@ if __name__ == "__main__":
         "--blender", default="/Applications/Blender.app/Contents/MacOS/Blender"
     )
     parser.add_argument("--review", action="store_true")
-    parser.add_argument("--run", default="terminal_v2")
+    parser.add_argument("--run", default="terminal_v3")
     prepare(**vars(parser.parse_args()))

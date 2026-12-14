@@ -10,6 +10,9 @@ from runpy import run_path
 import bpy
 from mathutils import Vector as V
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from maps import BAKE_SIZE
+
 airport = Path(__file__).resolve().parents[2]
 out = Path(sys.argv[-1]).resolve()
 out.mkdir(exist_ok=True)
@@ -192,7 +195,7 @@ for role, patch in [("Roof", roof), ("Wall", walls)]:
                         "Surface"
                     ],
                 )
-        im = bpy.data.images.new(key, 2048, 2048, alpha=False)
+        im = bpy.data.images.new(key, BAKE_SIZE, BAKE_SIZE, alpha=False)
         if key not in ("BaseColor", "Emissive"):
             im.colorspace_settings.name = "Non-Color"
         tex.image = im
@@ -208,3 +211,5 @@ for role, patch in [("Roof", roof), ("Wall", walls)]:
         im.filepath_raw = str(out / f"T_ROMY_Terminal_{role}_{key}.png")
         im.save()
         print(im.filepath_raw, flush=True)
+        tex.image = None
+        bpy.data.images.remove(im)

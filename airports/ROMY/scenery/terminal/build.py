@@ -119,6 +119,7 @@ class Parts:
     def solid(self, points, faces):
         pts = list(map(Vector, points))
         center = sum(pts, Vector()) / len(pts)
+        first, uv_start = len(self.faces), len(self.uvs)
         start = len(self.points)
         self.points.extend(p + OFFSET for p in pts)
         for indices, key in faces:
@@ -133,6 +134,107 @@ class Parts:
                 self.tiles(corners, normal)
             else:
                 self.polygon(tuple(start + i for i in indices), corners, key, normal)
+
+        if self.lod < 3 and any(key == "tile" for _, key in faces):
+            self.stitch(start, first, uv_start)
+
+    def stitch(self, start, first, uv_start):
+        """Join UV patches within one roof solid, never across separate modules."""
+        from collections import Counter
+
+        from mathutils.kdtree import KDTree
+
+        # Both slopes can cut the same hip at different distances. Keep the
+        # union of the cuts and interpolate each face's own UVs at those cuts.
+        tree = KDTree(len(self.points) - start)
+        for i in range(start, len(self.points)):
+            tree.insert(self.points[i], i)
+        tree.balance()
+        tol = 0.00005
+        shared = {
+            i: min(k for _, k, _ in tree.find_range(self.points[i], tol))
+            for i in range(start, len(self.points))
+        }
+        faces = [[shared[i] for i in f] for f in self.faces[first:]]
+        counts = Counter(tuple(sorted(e)) for f in faces for e in pairwise(f + f[:1]))
+        border = {i for e, n in counts.items() if n == 1 for i in e}
+        uv = self.uvs[uv_start:]
+        del self.uvs[uv_start:]
+        offset = 0
+        roles = self.roles[first:]
+        del self.faces[first:], self.roles[first:]
+        for face, role in zip(faces, roles, strict=True):
+            mapped = []
+            result = []
+            coords = uv[offset : offset + len(face)]
+            offset += len(face)
+            for j, (a, b) in enumerate(pairwise(face + face[:1])):
+                result.append(a)
+                mapped.append(coords[j])
+                if counts[tuple(sorted((a, b)))] != 1:
+                    continue
+                origin = self.points[a]
+                line = self.points[b] - origin
+                cuts = []
+                for k in border - {a, b}:
+                    delta = self.points[k] - origin
+                    t = delta.dot(line) / line.length_squared
+                    if 0 < t < 1 and (delta - t * line).length < tol:
+                        cuts.append((t, k))
+                for t, k in sorted(cuts):
+                    result.append(k)
+                    mapped.append(
+                        tuple(
+                            Vector(coords[j]).lerp(
+                                Vector(coords[(j + 1) % len(face)]), t
+                            )
+                        )
+                    )
+            if len(result) == len(face):
+                self.faces.append(result)
+                self.roles.append(role)
+                self.uvs.extend(mapped)
+                continue
+            # The added collinear points can form zero-area ears in Blender's
+            # n-gon tessellation. Split just these convex faces about the center.
+            center = len(self.points)
+            self.points.append(
+                sum((self.points[i] for i in face), Vector()) / len(face)
+            )
+            middle = tuple(
+                sum(axis) / len(coords) for axis in zip(*coords, strict=True)
+            )
+            for j, a in enumerate(result):
+                self.faces.append((result[j - 1], a, center))
+                self.roles.append(role)
+                self.uvs.extend((mapped[j - 1], mapped[j], middle))
+
+    def eaves(self, a, b, outward, slope, count=None):
+        """Closed clay covers with a sloping lime rim and a terracotta face."""
+        a, b = Vector(a), Vector(b)
+        direction = Vector((*outward, 0)).normalized()
+        along = (b - a).normalized()
+        up = along.cross(direction)
+        if up.z < 0:
+            up = -up
+        axis = direction - Vector((0, 0, slope))
+        count = count or max(1, round((b - a).length / 0.247))
+        angles = (0, pi / 3, 2 * pi / 3, pi, 1.5 * pi)
+        n = len(angles)
+        for j in range(count):
+            center = a.lerp(b, (j + 0.5) / count)
+            points = [
+                center + length * axis + r * (cos(angle) * along + sin(angle) * up)
+                for length, r in ((-0.12, 0.097), (0.205, 0.101), (0.228, 0.069))
+                for angle in angles
+            ]
+            faces = [(tuple(range(n)), "ridge"), (tuple(range(2 * n, 3 * n)), "ridge")]
+            for base, key in ((0, "ridge"), (n, "lime")):
+                for i in range(n):
+                    k = base + i
+                    other = base + (i + 1) % n
+                    faces.append(((k, other, other + n, k + n), key))
+            self.solid(points, faces)
 
     def rod(self, a, b, r, key, n=10):
         a, b = Vector(a), Vector(b)
@@ -254,10 +356,6 @@ class Parts:
                     "glass" if key == "glass" else "wood",
                 )
             return
-        if z < 6:
-            # Even the distant silhouette must not cap the open truss below.
-            self.solid(pts, [((1, 2, 5, 4), key), ((2, 0, 3, 5), key)])
-            return
         end = "glass" if key == "glass" else "wall"
         self.solid(
             pts,
@@ -367,8 +465,34 @@ def roofs(p, lod):
             if lod < 2:
                 for a, b in pairwise([*loop, loop[0]]):
                     p["Ridges"].rod(a, top, 0.16, "ridge", 8)
+                    lift = Vector((0, 0, 0.145))
+                    p["Ridges"].beam(Vector(a) + lift, Vector(top) + lift, 0.18, "lime")
+                    if not lod:
+                        p["Ridges"].rod(
+                            Vector(a) + 1.8 * lift,
+                            Vector(top) + 1.8 * lift,
+                            0.094,
+                            "ridge",
+                            8,
+                        )
+                        if name == "Crown" and b != loop[0]:
+                            edge = Vector(b) - Vector(a)
+                            outward = Vector((edge.y, -edge.x)) * s
+                            p["CrownTiles"].eaves(a, b, outward, 0.45)
+
                     if not valley or b != loop[0]:
                         p["Fascia"].beam(a, b, 0.34)
+                for j in range(3):
+                    x, y, z = top
+                    p["Finials"].box(
+                        x,
+                        y,
+                        z + 0.2 * j,
+                        1.04 - 0.23 * j,
+                        1.04 - 0.23 * j,
+                        0.21,
+                        "lime" if j == 1 else "ridge",
+                    )
                 p["Finials"].box(*top, 0.23, 0.23, 1.73, "frame")
             if name == "Porch" and lod < 2:
                 for k in SIDES:
@@ -525,16 +649,27 @@ def envelope(p, lod):
                 for z in (4.53, 9.81):
                     for y in (-23, 5) if lod == 0 else (-23,):
                         p["Lamps"].box(s * x, y, z, 4, 0.6, 0.12, "lamp")
-                for z in (0.03, 5.08) if lod == 0 else (0.03,):
+                for z in (0.04, 5.09) if lod == 0 else (0.04,):
+                    if (z < 1 and s < 0) or (z > 1 and x == 6):
+                        continue
                     p["Counters"].box(s * x, -18, z, 6, 1, 1, "stone")
                     p["Counters"].box(s * x, -18, z + 1, 6.2, 1.2, 0.12, "frame")
                     p["Retail"].box(s * x, -14, z + 2.8, 5, 0.25, 0.59, "teal")
+                    if z < 1:
+                        for k in SIDES:
+                            p["Retail"].box(
+                                s * x + k * 2.2, -14, z, 0.13, 0.19, 2.81, "frame"
+                            )
                 if lod == 0:
                     for j in (-1.5, 1.5):
-                        p["Counters"].box(
-                            s * x + j, -18, 1.15, 0.68, 0.2, 0.45, "frame"
-                        )
-                        p["Retail"].box(s * x + j, -14, 5.08, 1.9, 0.38, 2.7, "night")
+                        if s > 0:
+                            p["Counters"].box(
+                                s * x + j, -18, 1.16, 0.68, 0.2, 0.45, "frame"
+                            )
+                        if x > 6:
+                            p["Retail"].box(
+                                s * x + j, -14, 5.09, 1.9, 0.38, 2.81, "night"
+                            )
     p["Mezzanine"].box(0, -3.12, 4.67, 7, 17.24, 0.4, "floor")
     for y in (-28.5, 12.5):
         if y < 0:
@@ -862,9 +997,234 @@ def stairs(p, lod, s):
     p["Steps"].box(61.5 * s, 8.5, 4.67, 11, 5.24, 0.4)
 
 
+def concourse(p, lod):
+    # Open atrium, porcelain floors and lit ceiling rafts behind the curtain wall.
+    hall = p["Concourse"]
+    for s in SIDES:
+        hall.box(28 * s, -19.7, 0.02, 56, 17.5, 0.02, "lobby")
+        hall.box(32 * s, -19.7, 5.07, 48, 17.5, 0.02, "lobby")
+        hall.box(32 * s, -11.34, 0.04, 48, 0.1, 4.38, "lobby")
+        hall.box(32 * s, -11.34, 5.09, 48, 0.1, 4.6, "lobby")
+        for z in (4.48, 9.65):
+            for y in (-25, -20, -15):
+                hall.box(s * 32, y, z, 48, 1.66, 0.3, "iv")
+                hall.box(s * 32, y, z - 0.04, 47.8, 0.24, 0.05, "lamp")
+        for x in (10.5, 26.5, 43):
+            for z in (0.04, 5.09):
+                y = -21.8
+                key = "toilets" if x == 26.5 else "depart" if s < 0 else "arrive"
+                width = 3.2 if key == "toilets" else 5.75
+                p["Directions"].box(
+                    x * s, y, z + 3.05, width, 0.16, 0.62, "frame", front=key
+                )
+                for k in SIDES:
+                    p["Directions"].box(
+                        x * s + k * width * 0.4, y, z + 3.67, 0.047, 0.047, 1.2, "al"
+                    )
+        for x in range(10, 55, 8):
+            for z in (0.04, 5.09):
+                seats = p["Seating"]
+                seats.box(s * x, -24.7, z + 0.32, 3.64, 0.58, 0.12, "teal")
+                seats.box(s * x, -24.43, z + 0.44, 3.64, 0.09, 0.48, "teal")
+                for k in SIDES:
+                    seats.box(s * x + k * 1.34, -24.7, z, 0.09, 0.49, 0.32, "al")
+                if not lod:
+                    for t in range(-2, 3):
+                        seats.box(
+                            s * x + t * 0.72, -24.64, z + 0.44, 0.045, 0.44, 0.17, "al"
+                        )
+        for x in range(12, 54, 8):
+            for z in (0.04, 5.09):
+                hall.box(x * s, -11.47, z, 3.8, 0.18, 2.61, "frame", front="night")
+                hall.box(x * s, -11.61, z + 2.61, 4.15, 0.38, 0.15, "iv")
+                hall.box(x * s, -11.67, z + 2.54, 3.68, 0.16, 0.075, "lamp")
+    for x in (-3.4, 3.4):
+        hall.box(x, -15.85, 0.04, 0.2, 9.6, 1, "lobby")
+        hall.box(x, -21.8, 0.04, 0.32, 0.38, 4.64, "iv")
+    hall.box(0, -21.8, 4.05, 7.14, 0.52, 0.62, "iv")
+    hall.box(0, -21.8, 3.99, 6.35, 0.28, 0.09, "lamp")
+    desks = p["CheckIn"]
+    desks.box(-30, -14.4, 3.1, 43, 1.59, 1.36, "iv")
+    desks.box(-30, -15.21, 3.2, 43, 0.08, 0.55, "teal")
+    for i in range(14):
+        x = -49.5 + 3 * i
+        desks.box(x, -15, 0.04, 1.78, 0.88, 0.99, "teal" if i < 5 else "wood")
+        desks.box(x, -15, 1.03, 1.9, 1.03, 0.08, "lobby")
+        desks.box(x + 1.37, -14, 0.04, 0.92, 3, 0.32, "iron")
+        desks.box(x, -15.29, 2.42, 1.03, 0.13, 0.64, "frame", front="night")
+        desks.box(x, -15.24, 3.06, 0.08, 0.08, 0.2, "al")
+    # Broad stair and the two narrow escalators terminate at the mezzanine.
+    for x, width in ((-2.06, 2.39), (0.012, 1.39), (1.97, 1.39)):
+        stair = p["AtriumStairs"]
+        if lod:
+            stair.slab(
+                [
+                    (x + t * width / 2, y, z)
+                    for t, y, z in [
+                        (-1, -20.68, 0.04),
+                        (1, -20.68, 0.04),
+                        (1, -11.74, 5.07),
+                        (-1, -11.74, 5.07),
+                    ]
+                ],
+                0.15,
+                "iv",
+            )
+        else:
+            for j in range(29):
+                stair.box(
+                    x,
+                    -20.68 + (j + 0.5) * 8.94 / 29,
+                    0.04,
+                    width,
+                    8.94 / 29,
+                    (j + 1) * 5.03 / 29,
+                    "iv",
+                )
+        for k in SIDES:
+            u = x + k * width / 2
+            stair.beam((u, -20.68, 0.48), (u, -11.74, 5.51), 0.12, "al")
+            for y, z in ((-20.68, 0.04), (-11.74, 5.07)):
+                stair.box(u, y, z, 0.08, 0.08, 0.46, "frame")
+
+
+def curb(p, lod):
+    for i in range(-7, 8):
+        if not i:
+            continue
+        x = i * 9.3
+        p["Ridges"].box(x, -33.93, 7.46, 0.48, 10.85, 0.19, "lime")
+        p["Ridges"].box(x, -33.94, 7.63, 0.37, 10.92, 0.08, "ridge")
+        for k in SIDES:
+            if lod:
+                p["Fascia"].bargeboard(x, -39.22, 7.46, k, 0.24, "lime")
+                continue
+            p["EaveCaps"].eaves(
+                (x, -39.21, 7.61), (x + 4.59 * k, -39.21, 5.18), (0, -1), 0, 17
+            )
+            p["Crest"].beam(
+                (x, -39.48, 7.73), (x + k * 0.44, -39.48, 7.52), 0.138, "ridge"
+            )
+            for j in range(3):
+                p["Crest"].rod(
+                    (x + k * (0.205 + j * 0.093), -39.41, 7.68 - j * 0.05),
+                    (x + k * (0.205 + j * 0.093), -39.57 - j * 0.014, 7.68 - j * 0.05),
+                    0.101 - j * 0.018,
+                    "lime",
+                    8,
+                )
+        if not lod:
+            for j in range(6):
+                a = 2 * pi * j / 6
+                u = x + 0.052 * cos(a)
+                z = 7.76 + 0.052 * sin(a)
+                p["Crest"].rod((u, -39.69, z), (u, -39.72, z), 0.019, "ridge", 6)
+    for s in SIDES:
+        for k in SIDES:
+            x = s * 41.85 + k * 2.825
+            p["Drips"].box(x, -52.9, 4.65, 0.17, 29.5, 0.16, "lime")
+            if not lod:
+                p["WalkTiles"].eaves(
+                    (x, -67.65, 4.91), (x, -38.15, 4.91), (k, 0), 1.53 / 2.825
+                )
+        if not lod:
+            p["GalleryTiles"].eaves(
+                (10.3 * s, 19.76, 9), (56 * s, 19.76, 9), (0, 1), 1.96 / 3.76
+            )
+            p["WalkTiles"].eaves(
+                (0, -65.2, 3.49), (104 * s, -65.2, 3.49), (0, 1), 1.54 / 2.9
+            )
+        for y in (-39.52, -37.3, -35.08, -32.86, -30.64, -28.52):
+            p["Lantern"].beam((0, y, 7.38), (2.08 * s, y, 5.39), 0.075, "iv")
+            p["Lantern"].beam((0, y, 5.34), (1.04 * s, y, 6.31), 0.068, "al")
+            p["Lantern"].box(1.04 * s, y, 5.32, 2.08, 0.1, 0.09, "al")
+    if lod:
+        return
+    for i in range(16):
+        x = (i - 7.5) * 9.3
+        if abs(abs(x) - 41.85) < 0.1:
+            continue
+        for y in (-38.2, -30.1):
+            p["Plinths"].box(x, y, 0, 0.87, 0.87, 0.11, "cement")
+            p["Plinths"].box(x, y, 0.45, 0.81, 0.81, 0.065, "iv")
+            p["Plinths"].solid(
+                [
+                    (x + a * w, y + b * w, z)
+                    for z, w in ((3.91, 0.3), (4.32, 0.41))
+                    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))
+                ],
+                [
+                    (f, "shell")
+                    for f in (
+                        (0, 1, 2, 3),
+                        (4, 5, 6, 7),
+                        (0, 1, 5, 4),
+                        (1, 2, 6, 5),
+                        (2, 3, 7, 6),
+                        (3, 0, 4, 7),
+                    )
+                ],
+            )
+        for k in SIDES:
+            u = x + k * 1.22
+            p["Bollards"].rod((u, -37.69, 0.02), (u, -37.69, 0.86), 0.091, "al", 8)
+            p["Bollards"].rod((u, -37.69, 0.68), (u, -37.69, 0.78), 0.095, "lime", 8)
+    for x in (-35.4, 7.2, 47.8):
+        kiosk = p["Information"]
+        kiosk.box(x, -31.4, 0.02, 1.55, 0.62, 0.17, "cement")
+        kiosk.box(x, -31.4, 0.19, 1.37, 0.31, 2.19, "frame", front="iv")
+        kiosk.box(x, -31.58, 1.89, 1.29, 0.09, 0.46, "teal", front="info")
+        for j, key in enumerate(("depart", "arrive", "toilets")):
+            kiosk.box(x, -31.58, 1.47 - j * 0.37, 1.16, 0.08, 0.25, "iv", front=key)
+
+
+def apron(p, lod):
+    for x in range(-9, 10, 3):
+        p["Arcade"].box(x, 19.27, 5.07, 0.38, 0.41, 0.88, "stone")
+        p["Arcade"].box(x, 19.27, 7.44, 0.37, 0.42, 0.18, "iv")
+        if x < 9:
+            for j in range(8):
+                a, b = j * pi / 8, (j + 1) * pi / 8
+                p["Archivolts"].beam(
+                    (x + 1.5 - 1.5 * cos(a), 19.32, 7.61 + 0.98 * sin(a)),
+                    (x + 1.5 - 1.5 * cos(b), 19.32, 7.61 + 0.98 * sin(b)),
+                    0.14,
+                    "iv",
+                )
+    for x in range(-5, 6):
+        p["SignSteel"].beam((x, 21.05, 12.82), (x, 19.24, 10.41), 0.071, "iron")
+        if x < 5:
+            p["SignSteel"].beam((x, 21.02, 11.22), (x + 1, 21.02, 12.76), 0.052, "al")
+    for s in SIDES:
+        vent = p["VentEast" if s > 0 else "VentWest"]
+        for x in (24, 28, 32):
+            if x != 24:
+                vent.box(s * x, 8.4, 10.36, 3, 2, 1.24, "vent")
+            vent.box(s * x, 8.4, 11.6, 3.12, 2.12, 0.12, "al")
+            if not lod:
+                for j in range(8):
+                    vent.box(s * x, 9.46, 10.49 + 0.14 * j, 2.9, 0.14, 0.053, "al")
+                for k in SIDES:
+                    vent.rod(
+                        (s * x + k * 0.74, 8.4, 11.72),
+                        (s * x + k * 0.74, 8.4, 11.8),
+                        0.57,
+                        "iron",
+                        12,
+                    )
+    for i in range(0, 33, 2 if not lod else 4):
+        y = -27.76 + i * 1.19
+        z = 15.68 + 4.52 * (1 - abs(i / 16 - 1))
+        for s in SIDES:
+            p["Skylight"].beam((0, y, z - 0.92), (0.94 * s, y, z - 0.42), 0.065, "iv")
+
+
 def details(p, lod):
     if lod >= 2:
         return
+    concourse(p, lod)
+    curb(p, lod)
+    apron(p, lod)
     for x, key in ((53, "bus"), (12, "taxi"), (-29, "depart")):
         p["Wayfinding"].box(x, -38.59, 3.3, 5.81, 0.18, 0.78, "teal", front=key)
         for k in SIDES:
@@ -909,7 +1269,8 @@ def details(p, lod):
         p["Lamps"].box(x, -26.1, 4.32, 2.96, 0.36, 0.095, "lamp")
         if not lod:
             p["Lamps"].box(x, 16.5, 4.23, 2.42, 0.39, 0.105, "lamp")
-            p["Lamps"].box(x, -16.1, 4.42, 2.42, 0.44, 0.11, "lamp")
+            if abs(x) > 8:
+                p["Lamps"].box(x, -16.1, 4.42, 2.42, 0.44, 0.11, "lamp")
     if lod:
         return
     for s in SIDES:
@@ -962,12 +1323,6 @@ def details(p, lod):
                 (-38.9, 6.94, 0.17, "iv"),
             ]:
                 edge.bargeboard(x, y, z, k, w, key)
-            for j in range(17):
-                u = 0.13 + 0.27 * j
-                z = 7.61 - 0.529 * u
-                edge.rod(
-                    (x + k * u, -39.2, z), (x + k * u, -39.43, z), 0.094, "ridge", 6
-                )
             truss = p["Rafters"]
             for j in range(12):
                 y = -38.88 + j * 0.89
@@ -1047,6 +1402,7 @@ def material(folder, prefix, role_name):
         if role == "Normal":
             node = tree.nodes.new("ShaderNodeNormalMap")
             node.location = (-500, -500)
+            node.inputs["Strength"].default_value = 1.18 if role_name == "Roof" else 1
             tree.links.new(output, node.inputs["Color"])
             output = node.outputs["Normal"]
         tree.links.new(output, shader.inputs[slot])

@@ -179,16 +179,22 @@ def test_unknown_profile_raises() -> None:
 @pytest.mark.parametrize(
     ("profile", "triangles", "materials"),
     [
+        ("showcase_terminal", 150_000, 6),
+        ("showcase_terminal_lod1", 35_000, 6),
+        ("showcase_terminal_lod2", 6_000, 4),
+        ("showcase_terminal_lod3", 600, 1),
         ("hero_terminal", 60_000, 6),
         ("hero_terminal_lod1", 20_000, 6),
         ("hero_terminal_lod2", 5_000, 4),
         ("hero_terminal_lod3", 500, 1),
     ],
 )
-def test_hero_terminal_budget_boundaries(
+def test_terminal_budget_boundaries(
     profile: str, triangles: int, materials: int
 ) -> None:
     metrics = _valid_tower_metrics()
+    if profile.startswith("showcase_terminal"):
+        metrics["boundary_edges"] = 0
     metrics["evaluated_triangles"] = triangles
     metrics["materials"] = [f"material_{i}" for i in range(materials)]
     assert evaluate_asset_metrics(metrics, profile)["passed"]
@@ -201,3 +207,9 @@ def test_hero_terminal_budget_boundaries(
     metrics["materials"].append("extra")
     report = evaluate_asset_metrics(metrics, profile)
     assert [error["rule"] for error in report["errors"]] == ["material_budget"]
+
+    if profile.startswith("showcase_terminal"):
+        metrics["materials"].pop()
+        metrics["boundary_edges"] = 1
+        report = evaluate_asset_metrics(metrics, profile)
+        assert [e["rule"] for e in report["errors"]] == ["boundary_edges"]

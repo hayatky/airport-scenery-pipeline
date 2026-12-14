@@ -1,4 +1,4 @@
-# ROMY 旅客ターミナル v2
+# ROMY 旅客ターミナル v3 Showcase-Practical
 
 ## 寸法と配置
 
@@ -10,22 +10,26 @@ Blender 5.3.1 で v0.1.0 の 10〜14 を計測しました。[spec.json](spec.js
 
 ## 再現手順
 
-今回は Blender 4.5.17 LTS と uv を使用しました。リポジトリのルートで未使用の作業名を指定してください。参照モデルの材質・カメラ・太陽光・空を読み込み、作業先にだけ書き込みます。切り文字にはヒラギノ角ゴシック W6、メイリオまたは游ゴシックが必要です。
+v3 では macOS の Blender 5.3.1 と uv を使用しました。リポジトリのルートで未使用の作業名を指定してください。参照モデルの材質・カメラ・太陽光・空を読み込み、作業先にだけ書き込みます。切り文字にはヒラギノ角ゴシック W6、メイリオまたは游ゴシックが必要です。
 
 ```sh
-uv run python airports/ROMY/scenery/terminal/prepare.py --run terminal_v2b --review --blender blender
+uv run python airports/ROMY/scenery/terminal/prepare.py --run terminal_v3_mac --review
 ```
 
-`work/terminal_v2b/` に Blender ファイル、共通 PBR 画像、glTF、両シム用テクスチャ、MSFS プロジェクトの下書き、X-Plane の OBJ8、各 LOD の検査結果と比較画像を出力します。実編集は別の `work/terminal_v2b_edit_test/` で実施します。再生成時は既存の手編集を保護するため別の作業名を使います。
+`work/terminal_v3_mac/` に Blender ファイル、共通 PBR 画像、glTF、両シム用テクスチャ、MSFS プロジェクトの下書き、X-Plane の OBJ8、各 LOD の検査結果と比較画像を出力します。実編集は別の `work/terminal_v3_mac_edit_test/` で実施します。再生成時は既存の手編集を保護するため別の作業名を使います。
 
 ## 材質と編集
 
-全セットとも 2048 × 2048 px の BaseColor、Normal（+Y）、Roughness、Metallic、AO、Emissive を持ちます。AO は両シムへの変換時に使います。
+全セットに BaseColor、Normal（+Y）、Roughness、Metallic、AO、Emissive を用意します。Roof と Wall は 4096 px、Trim は 2048 px、Glass は 512 px、Lod3 は 1024 px 四方です。AO は両シムへの変換時に使います。
 
-- Roof は [bake.py](bake.py) で参照設計の `tiled` を実行し、丸瓦、白漆喰、重ね目、曲面の平瓦を作ります。周囲に余分な列を配置し、中央の 16 列 × 10 段（3.952 × 4.4 m）を Cycles の Selected to Active で投影します。屋根の傾斜に沿う方向を +V とし、各斜面を反復数に合わせて分割します。瓦面と妻・軒裏は別の面として境界を残します。
-- Wall は上から順に render、stone、wood、sea、cement、shell、iv、paving の 256 px 幅の帯です。参照モデルの材質をベイクし、石張りと木材、舗装に面取りした目地を含めています。軒天では木目と明るい外壁材の色を混ぜています。
-- Trim は上部に出発口・中央口・到着口・路線バス・タクシーの順で各 256 px、下部に建具・照明・ルーバー・切り文字用の色を配置します。[maps.py](maps.py) の CELLS は左上基準です。「宮古空港」と「MIYAKO」は個別の押し出しメッシュです。
-- Glass のアルファは 57/255、粗さは 21/255、金属度は 0 です。MSFS 用の変換ではアルファと粗さを再度乗算して低下させないようにします。Lod3 は縮小した瓦の反復と不透明な窓を統合します。
+- Roof は [bake.py](bake.py) で参照設計の `tiled` を実行し、丸瓦、白漆喰、重ね目、曲面の平瓦を作ります。周囲に余分な列を配置し、中央の 16 列 × 10 段（3.952 × 4.4 m）を Cycles の Selected to Active で投影します。屋根の傾斜に沿う方向を +V とし、各斜面を反復数に合わせて分割します。斜面と妻・軒裏で分割点を共有し、UV は面ごとに分けます。分割点を加えた面は面内の中心から三角形に分割し、直線上の 3 点で退化三角形ができるのを防ぎます。
+- Wall は上から順に render、stone、wood、sea、cement、shell、iv、paving の 4096 × 512 px の帯です。参照モデルの材質をベイクし、石張りと木材、舗装に面取りした目地を含めています。軒天では木目と明るい外壁材の色を混ぜています。
+- Trim は上部に出発口・中央口・到着口を配置し、路線バス・タクシーの帯はそれぞれ案内板・トイレ表示と分けて使います。下部に建具・照明・ルーバー・切り文字用の色を配置します。[maps.py](maps.py) の CELLS は左上基準です。「宮古空港」と「MIYAKO」は個別の押し出しメッシュです。
+- Glass のアルファは 51/255、粗さは 15/255、金属度は 0 です。MSFS 用の変換ではアルファと粗さを再度乗算して低下させないようにします。Lod3 は縮小した瓦の反復と不透明な窓を統合します。
+
+LOD0 の軒瓦は車寄せの切妻で片側 17 個、歩廊・中央の寄棟・ギャラリーで約 0.247 m 間隔です。丸瓦の断面と漆喰の縁を一体の閉じたメッシュで繰り返し、棟飾り、柱頭、車止め、案内キオスクを別部品として編集できます。コンコースは参照モデルの中央階段と 14 か所のチェックインカウンターを基に、外から見える床、ベンチ、照明と案内表示を加えました。キオスクやベンチ、設備の細部と配置には外観用の近似を含みます。
+
+LOD1 では軒瓦と車止めを省き、中央階段を傾斜面に置き換えます。LOD2 は外形・開口部を優先し、LOD3 は不透明な切妻の底面も閉じます。
 
 ## 検証範囲
 
@@ -35,7 +39,15 @@ uv run python airports/ROMY/scenery/terminal/prepare.py --run terminal_v2b --rev
 
 比較画像の左は参照 JPEG、右は同じカメラと昼光で撮影した建物単体です。庭園、道路、車両、搭乗橋などは比較の右側に含めていません。夜間と LOD の比較画像は上から夜間の車寄せとエプロン、LOD0 と 1、LOD2 と 3、UV と法線方向の順です。
 
-MSFS は全 5 セットの PNG と BitmapConfiguration XML を下書きに配置します。公式書き出し時は TextureLib が出力した XML を使用します。X-Plane は複数材質の静的メッシュを共通原点の OBJ8 に直接書き出します。Roof、Wall、Trim、Glass が 0〜8,000 m、Lod3 が 8,000〜16,000 m を受け持ちます。単一アトラスは従来の XPlane2Blender 経路を使用します。遠景専用 OBJ は描画命令のない `ATTR_LOD 0 8000` で始まり、次の `ATTR_LOD 8000 16000` で 420 三角形を描画します。
+MSFS は全 5 セットの PNG と BitmapConfiguration XML を下書きに配置します。公式書き出し時は TextureLib が出力した XML を使用します。X-Plane は複数材質の静的メッシュを共通原点の OBJ8 に直接書き出します。Roof、Wall、Trim、Glass が 0〜8,000 m、Lod3 が 8,000〜16,000 m を受け持ちます。単一アトラスは従来の XPlane2Blender 経路を使用します。遠景専用 OBJ は描画命令のない `ATTR_LOD 0 8000` で始まり、次の `ATTR_LOD 8000 16000` で 492 三角形を描画します。
+
+## Phase 5A の検証範囲
+
+v3 は macOS での Blender 検査、実編集、標準 glTF、MSFS プロジェクトの下書き、X-Plane 用 OBJ8 までが対象です。実機での表示、FPS、VRAM、公式エクスポーターによる頂点数と描画負荷は Phase 5B の確認事項です。以下の Phase 4 の実機結果は v2b までの記録です。
+
+[qa.json](qa.json) の最上位は v3、`previous_v2b` は Phase 4 までの記録です。容量は両方とも macOS で生成した `packed/` 以下の PNG 35 枚の合計です。v2b は 44.22 MiB、v3 は 138.47 MiB（X-Plane 67.01 MiB、MSFS 71.46 MiB）です。v2b の過去のモデル検査は Blender 4.5.17 LTS で行われたため、macOS で再生成した v2b の三角形数とは差があります。
+
+Blender 5.3.1 で生成した標準 glTF の LOD0 は、v2b の 110,791 頂点・73 プリミティブから v3 の 265,838 頂点・94 プリミティブに増えました。材質数が同じでも実際の描画回数や速度は変わり得ます。Phase 5B では公式出力の頂点数と描画回数、近距離からの LOD 切り替え、夜間のガラス越しの明るさを重点的に確認します。
 
 ## Phase 4 の修正と検証
 

@@ -8,6 +8,7 @@ import pytest
 from PIL import Image, ImageChops
 
 from airports.ROMY.scenery.terminal.maps import (
+    BAKE_SIZE,
     CELLS,
     CHANNELS,
     PAD,
@@ -17,6 +18,7 @@ from airports.ROMY.scenery.terminal.maps import (
 )
 from airports.ROMY.scenery.tower import maps as tower
 from targets.xplane12.check_obj import BOUNDS, validate
+from tools.pack_textures import pack
 
 ROOT = Path("airports/ROMY/scenery")
 
@@ -69,16 +71,17 @@ def test_terminal_manifest():
 def test_terminal_maps(tmp_path):
     for role in ("Roof", "Wall"):
         for key, (mode, value) in CHANNELS.items():
-            Image.new(mode, (SIZE, SIZE), value).save(
+            Image.new(mode, (BAKE_SIZE, BAKE_SIZE), value).save(
                 tmp_path / f"test_{role}_{key}.png"
             )
     generate(tmp_path, "test")
     for (x, y, r, b), (u, v, s, t) in combinations(CELLS.values(), 2):
         assert x >= s or y >= t or r <= u or b <= v
-    for role in ("Trim", "Glass", "Lod3"):
+    assert BAKE_SIZE == 4096
+    for role, side in {"Trim": 2048, "Glass": 512, "Lod3": 1024}.items():
         for channel in CHANNELS:
             with Image.open(tmp_path / f"test_{role}_{channel}.png") as image:
-                assert image.size == (2048, 2048)
+                assert image.size == (side, side)
                 if role == "Trim" and channel == "Emissive":
                     for key, (x, y, r, b) in CELLS.items():
                         assert (
@@ -86,16 +89,30 @@ def test_terminal_maps(tmp_path):
                             and 0 <= y < b - 2 * PAD < b <= SIZE
                         )
                         assert bool(image.crop((x, y, r, b)).getbbox()) == (
-                            key in SIGNS or key in {"lamp", "shop", "night", "red"}
+                            key in SIGNS or key in {"lamp", "lobby", "night", "red"}
                         )
                 if channel == "BaseColor":
                     assert image.getchannel("A").getextrema() == (
-                        (57, 57) if role == "Glass" else (255, 255)
+                        (51, 51) if role == "Glass" else (255, 255)
                     )
                 if role == "Glass" and channel in {"Metallic", "Roughness"}:
                     assert image.getextrema() == (
-                        (0, 0) if channel == "Metallic" else (21, 21)
+                        (0, 0) if channel == "Metallic" else (15, 15)
                     )
+
+
+def test_pack_independent_material_sizes(tmp_path):
+    for prefix, side in (("roof", 64), ("glass", 8)):
+        for key, (mode, value) in CHANNELS.items():
+            Image.new(mode, (side, side), value).save(tmp_path / f"{prefix}_{key}.png")
+        pack(tmp_path, tmp_path / "packed", prefix)
+    for target, count in (("msfs2024", 4), ("xplane12", 3)):
+        for prefix, side in (("roof", 64), ("glass", 8)):
+            files = list((tmp_path / "packed" / target).glob(f"{prefix}*.png"))
+            assert len(files) == count
+            for path in files:
+                with Image.open(path) as image:
+                    assert image.size == (side, side)
 
 
 def test_msfs_cab_emission(tmp_path):

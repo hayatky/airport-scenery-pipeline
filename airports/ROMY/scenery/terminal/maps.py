@@ -4,7 +4,8 @@
 import os
 from pathlib import Path
 
-SIZE = 2048
+SIZE = 2048  # UV layout units and Trim pixels
+BAKE_SIZE = 4096
 PAD = 12
 WALL = ("wall", "stone", "wood", "deck", "cement", "shell", "iv", "floor")
 SIGNS = dict(
@@ -19,7 +20,7 @@ COLORS = dict(
     frame="#415159",
     band="#c5b9a4",
     lamp="#fff9e7",
-    shop="#bc743a",
+    lobby="#f1e5d3",
     vent="#9a9f9e",
     night="#31515f",
     red="#b42c2a",
@@ -29,6 +30,14 @@ COLORS = dict(
     teal="#14616a",
 )
 CELLS = {k: (0, i * 256, 2048, i * 256 + 256) for i, k in enumerate(SIGNS)}
+# Keep the long entrance signs full width. Share the bus/taxi rows.
+CELLS.update(
+    bus=(0, 768, 1408, 1024),
+    taxi=(0, 1024, 1408, 1280),
+    info=(1408, 768, 2048, 1024),
+    toilets=(1408, 1024, 2048, 1280),
+)
+SIGNS.update(info="案内板", toilets="← Toilets →")
 for i, k in enumerate(COLORS):
     x, y = i % 4 * 512, 1280 + i // 4 * 256
     CELLS[k] = (x, y, x + 512, y + 256)
@@ -56,16 +65,24 @@ def font_path():
 
 
 def generate(folder, prefix="T_ROMY_Terminal"):
-    from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
+    from PIL import (
+        Image,
+        ImageChops,
+        ImageDraw,
+        ImageEnhance,
+        ImageFilter,
+        ImageFont,
+        ImageOps,
+    )
 
     folder.mkdir(exist_ok=True, parents=True)
 
     def path(role, key):
         return folder / f"{prefix}_{role}_{key}.png"
 
-    def blank():
+    def blank(size=SIZE):
         return {
-            k: Image.new(mode, (SIZE, SIZE), value)
+            k: Image.new(mode, (size, size), value)
             for k, (mode, value) in CHANNELS.items()
         }
 
@@ -76,22 +93,53 @@ def generate(folder, prefix="T_ROMY_Terminal"):
     for role in ("Roof", "Wall"):
         ao = path(role, "AO")
         with Image.open(ao) as im:
-            filtered = im.convert("L").filter(ImageFilter.GaussianBlur(1.6))
-        filtered.save(ao)
-    # Weathered pale soffits retain the direction and knots of the timber bake.
+            filtered = im.convert("L").filter(ImageFilter.GaussianBlur(1.3))
+        filtered.point(lambda v: max(0, 255 - 1.25 * (255 - v))).save(ao)
+    roof_path = path("Roof", "BaseColor")
+    with Image.open(roof_path) as image:
+        clay = image.convert("RGB")
+    # Expand the natural range of the four clays while retaining the lime.
+    ImageEnhance.Color(ImageEnhance.Contrast(clay).enhance(1.12)).enhance(1.06).save(
+        roof_path
+    )
     wall_path = path("Wall", "BaseColor")
     with Image.open(wall_path) as image:
         wall_color = image.convert("RGB")
-    wood = wall_color.crop((0, 512, 2048, 768))
-    shell = wall_color.crop((0, 1280, 2048, 1536))
-    wall_color.paste(Image.blend(wood, shell, 0.43), (0, 512))
-    deck = wall_color.crop((0, 768, 2048, 1024))
+    width, height = BAKE_SIZE, BAKE_SIZE // len(WALL)
+
+    def strip(key):
+        y = WALL.index(key) * height
+        return (0, y, width, y + height)
+
+    shell = wall_color.crop(strip("shell"))
+    wood = ImageEnhance.Contrast(wall_color.crop(strip("wood"))).enhance(1.35)
+    wall_color.paste(Image.blend(wood, shell, 0.33), strip("wood"))
+    deck = wall_color.crop(strip("deck"))
     wall_color.paste(
         ImageChops.multiply(
             deck, shell.convert("L").point(lambda n: min(255, n + 24)).convert("RGB")
         ),
-        (0, 768),
+        strip("deck"),
     )
+    with Image.open(path("Wall", "AO")) as ao:
+        joints = ao.crop(strip("stone")).point(lambda v: 176 + v * 0.31).convert("RGB")
+    wall_color.paste(
+        ImageChops.multiply(wall_color.crop(strip("stone")), joints), strip("stone")
+    )
+    for key in ("wall", "cement", "shell"):
+        # Stretch noise from this finish along gravity for subtle runoff.
+        patch = wall_color.crop(strip(key))
+        streaks = (
+            ImageOps.autocontrast(patch.convert("L").resize((512, 8)))
+            .resize(patch.size)
+            .point(lambda v: 230 + min(25, v * 0.14))
+        )
+        wall_color.paste(
+            ImageChops.multiply(
+                ImageEnhance.Contrast(patch).enhance(1.55), streaks.convert("RGB")
+            ),
+            strip(key),
+        )
     wall_color.save(wall_path)
     trim = blank()
     color, normal, rough, metal, _, emit = map(ImageDraw.Draw, trim.values())
@@ -104,10 +152,16 @@ def generate(folder, prefix="T_ROMY_Terminal"):
         if key in ("frame", "al", "vent", "iron", "band"):
             metal.rectangle(rect, 180)
             rough.rectangle(rect, 93)
-        if key in ("lamp", "shop"):
-            emit.rectangle(rect, "#ffe6bd" if key == "lamp" else "#ffbc79")
+        if key in ("lamp", "lobby"):
+            emit.rectangle(rect, "#ffe6bd" if key == "lamp" else "#55483a")
+        if key == "lobby":
+            paving = wall_color.crop(strip("floor")).resize((512, 256))
+            trim["BaseColor"].paste(
+                Image.blend(paving, Image.new("RGB", paving.size, tone), 0.62), (x, y)
+            )
+            rough.rectangle(rect, 98)
         if key == "red":  # Extruded terminal lettering
-            emit.rectangle(rect, "#c44431")
+            emit.rectangle(rect, "#87281b")
         if key == "vent":
             for v in range(y + 24, b - 18, 14):
                 color.line((x + 24, v, r - 24, v), "#374650", 7)
@@ -117,7 +171,7 @@ def generate(folder, prefix="T_ROMY_Terminal"):
                 color.rectangle((x + j, y + 22, x + j + 34, b - 22), "#52717a")
                 if j % 3:
                     emit.rectangle((x + j, y + 22, x + j + 34, b - 22), "#71482d")
-        if key not in ("lamp", "shop"):
+        if key not in ("lamp", "lobby"):
             tile = trim["BaseColor"].crop((x, y, r, b)).convert("RGB")
             relief = ImageOps.autocontrast(
                 grain.crop((i * 100, 0, i * 100 + 512, 256))
@@ -132,7 +186,13 @@ def generate(folder, prefix="T_ROMY_Terminal"):
     )
     for key, label in SIGNS.items():
         if not font_path():
-            label = label.split(maxsplit=1)[1]
+            label = (
+                "Info"
+                if key == "info"
+                else label
+                if key == "toilets"
+                else label.split(maxsplit=1)[1]
+            )
         x, y, r, b = CELLS[key]
         color.rectangle(
             (x, y, r - 1, b - 1), "#155c67" if key in ("bus", "taxi") else "#203e48"
@@ -140,24 +200,31 @@ def generate(folder, prefix="T_ROMY_Terminal"):
         left, t, w, h = font.getbbox(label)
         mask = Image.new("L", (w - left, h - t))
         ImageDraw.Draw(mask).text((-left, -t), label, font=font, fill=255)
-        mask = mask.resize((1720, 146), Image.Resampling.LANCZOS)
-        for channel, tone in (("BaseColor", "#fffcf2"), ("Emissive", "#ffe8c6")):
-            trim[channel].paste(tone, (164, y + 55), mask)
+        width = int((r - x) * 0.84)
+        height = (
+            min(146, round(mask.height * width / mask.width))
+            if key == "toilets"
+            else 146
+        )
+        mask = mask.resize((width, height), Image.Resampling.LANCZOS)
+        for channel, tone in (("BaseColor", "#fffcf2"), ("Emissive", "#dbc399")):
+            trim[channel].paste(
+                tone, ((x + r - width) // 2, (y + b - height) // 2), mask
+            )
     save("Trim", trim)
-    glass = blank()
-    glass["BaseColor"].paste((48, 106, 123, 57), (0, 0, SIZE, SIZE))
-    glass["Roughness"].paste(21, (0, 0, SIZE, SIZE))
+    glass = blank(512)
+    glass["BaseColor"].paste((68, 123, 136, 51), (0, 0, 512, 512))
+    glass["Roughness"].paste(15, (0, 0, 512, 512))
     save("Glass", glass)
-    far = blank()
+    far = blank(1024)
     for key, im in far.items():
         with Image.open(path("Roof", key)) as roof:
-            # Preserve the average lime/clay balance on long, unsplit far slopes.
-            patch = roof.resize((64, 128), Image.Resampling.LANCZOS)
-            for x in range(0, 2048, 64):
-                for y in range(0, 1024, 128):
+            patch = roof.resize((32, 64), Image.Resampling.LANCZOS)
+            for x in range(0, 1024, 32):
+                for y in range(0, 512, 64):
                     im.paste(patch, (x, y))
         with Image.open(path("Wall", key)) as wall:
-            im.paste(wall.crop((0, 0, 2048, 256)).resize((2048, 512)), (0, 1536))
+            im.paste(wall.crop(strip("wall")).resize((1024, 256)), (0, 768))
         for j in range(6):
-            im.paste(trim[key].crop(CELLS["night"]).resize((342, 512)), (j * 342, 1024))
+            im.paste(trim[key].crop(CELLS["night"]).resize((171, 256)), (j * 171, 512))
     save("Lod3", far)

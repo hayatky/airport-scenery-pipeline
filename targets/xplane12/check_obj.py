@@ -14,6 +14,7 @@ def validate(
     *,
     expected=((120, 12), (96, 12), (84, 12), (36, 0)),
     part=None,
+    has_glass=True,
     glass_region=(0.78, 0.78, 1, 1),
 ):
     """Expected pairs are total and glass triangles for each LOD."""
@@ -61,7 +62,7 @@ def validate(
             used.extend(range(start, start + count))
             for idx in indices[start : start + count]:
                 u, v = vt[idx]
-                draws[-1].append(left < u <= right and bottom < v <= top)
+                draws[-1].append(has_glass and left < u <= right and bottom < v <= top)
     bounds = list(itertools.pairwise(BOUNDS))
     if part is not None:
         if len(expected) != 4 or any(
@@ -91,9 +92,27 @@ def validate(
     if len(expected) != 4:
         raise ValueError("Expected four LODs")
     for i, (count, glass_count) in enumerate(expected):
-        if count <= 0 or not 0 <= glass_count <= count or (glass_count > 0) != (i < 3):
+        if (
+            count <= 0
+            or not 0 <= glass_count <= count
+            or (glass_count > 0) != (has_glass and i < 3)
+        ):
             raise ValueError("Unexpected glass allocation")
         glass = 3 * glass_count
         if draws[i] != [False] * (count * 3 - glass) + [True] * glass:
             raise ValueError(f"LOD{i}: wrong triangle count or glass draw order")
     return [len(d) // 3 for d in draws]
+
+
+def validate_atlas(data, folder, base, expected, glass_uv, has_glass=None):
+    """Use the actual panel UV bounds, leaving the whole atlas opaque without glass."""
+    if has_glass is None:
+        has_glass = bool(glass_uv)
+    if has_glass != bool(glass_uv):
+        raise ValueError("Glass UVs disagree with has_glass")
+    if not has_glass:
+        return validate(data, folder, base, expected=expected, has_glass=False)
+    u, v = zip(*glass_uv, strict=True)
+    epsilon = 0.00001
+    region = (min(u) - epsilon, min(v) - epsilon, max(u) + epsilon, max(v) + epsilon)
+    return validate(data, folder, base, expected=expected, glass_region=region)

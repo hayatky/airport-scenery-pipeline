@@ -11,19 +11,19 @@ description: Run automated Blender geometry/UV/material QA checks (tools/inspect
 
 ### 1. 自動検査スクリプトの実行
 
-Blender バックグラウンドで `tools/inspect_asset.py` を各 LOD コレクション（`--collection` は完全一致）に対して実行します。
+Blender バックグラウンドで `tools/inspect_asset.py` を実行します。全 4 LOD（`10_LOD0`〜`40_LOD3`）を一括検査する場合は `--all-lods --profile-family <family>` を使い、Blender の起動を 1 回で済ませます（`showcase_terminal` 系では `--strict-warnings` を併用）。単一 LOD 指定（`--collection` / `--profile`）や、レガシー参照モデルの前方一致監査（`--collection-prefix` + `--report-only`）も引き続き利用できます。
 
 ```sh
 /Applications/Blender.app/Contents/MacOS/Blender \
   -b --factory-startup airports/<ICAO>/work/<run>/<asset>.blend \
   --python-exit-code 1 \
   --python tools/inspect_asset.py -- \
-  --profile <profile> \
-  --collection 10_LOD0 \
-  --output airports/<ICAO>/work/<run>/qa-lod0.json
+  --all-lods --profile-family <tower|building|hero_terminal|showcase_terminal> \
+  --strict-warnings \
+  --output airports/<ICAO>/work/<run>/qa-all.json
 ```
 
-施設と品質水準に応じたプロファイルを LOD0〜LOD3（`10_LOD0` / `20_LOD1` / `30_LOD2` / `40_LOD3`）へ順に指定します。OBJ 分割前の各 LOD 全体を一括で検査し、出力 JSON を分けます。レガシー参照モデルを前方一致で監査する場合は `--collection-prefix` と `--report-only` を使います。なお `inspect_asset.py` は子コレクション配下（`col.all_objects`）と評価後メッシュを検査するため、直下オブジェクト（`col.objects`）のみを扱うエクスポーターへ渡す前に、書き出し用コピーで子コレクション平坦化・モディファイアー適用後の部品数と三角形数を照合してください。
+OBJ 分割前の各 LOD 全体を一括で検査します。なお出力 JSON のメトリクスには `nested_collection_objects`（`col.all_objects` と `col.objects` の差）・`unapplied_modifier_objects`・`absolute_image_paths`・`unused_font_count`・`ngon_faces` も自動記録されるため、書き出し前の階層・モディファイアー・パス・フォント衛生をこの 1 パスで照合できます。
 
 | 対象 | LOD0 | LOD1 | LOD2 | LOD3 | 補足 |
 | --- | --- | --- | --- | --- | --- |
@@ -69,9 +69,9 @@ Blender または書き出したプレビュー画像で以下を確認し、レ
    - 夜間に室内や入口が暗く沈みすぎていないか、かつ照明や看板文字に **白飛び** や意図しない発光漏れがないか。
 5. **引継ぎ容易性**：アウトライナーのコレクション名・オブジェクト名・マテリアル名・テクスチャ名だけを見て他人が迷わず編集できるか。
 
-#### 大型建築の同画角比較
+#### 大型建築の比較確認（新規制作 vs 既存再構築）
 
-遠景 1 枚では薄い板に置き換えた看板や壁の解像度不足を見落とす。元の詳細モデルと LOD0 のカメラ位置・向き・画角・照明・解像度を合わせ、以下の視点と夜間・LOD0〜3・UV チェッカー・法線向きの比較シートを残す。
+遠景 1 枚では薄い板に置き換えた看板や壁の解像度不足を見落とす。**既存リファレンスからの再構築・改修**では元の詳細モデルと LOD0 を同画角・同照明で並べて比較し、**新規空港のクリーン制作**では比較用の高密度モデルを別途作らず実物写真・航空図と各視点を照合する。あわせて夜間・LOD0〜3・UV チェッカー・法線向きの確認シートを残す。
 
 | 視点 | 比較する箇所（括弧内は ROMY の確認例。他施設は固有の特徴部位へ置き換える） |
 | --- | --- |

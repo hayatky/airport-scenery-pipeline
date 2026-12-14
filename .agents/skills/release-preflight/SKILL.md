@@ -14,20 +14,21 @@ description: Run pre-commit, lint, format, unit tests, pipeline integrity checks
 リポジトリルートで以下を順に実行し、すべて終了コード 0 であることを確認する（Windows で `uv` がシムに遮られる場合は PowerShell で `& "$env:USERPROFILE\.local\bin\uv.exe"` を使用する）。
 
 ```sh
+uv run --no-project python tools/doctor.py
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
-uv run --no-project python tools/pipeline.py check
-uv run --no-project python tools/pipeline.py plan
+uv run --no-project python tools/pipeline.py check --airport <ICAO>
+uv run --no-project python tools/pipeline.py plan --airport <ICAO>
 uv run --no-project python -m compileall -q tools targets airports/<ICAO>/scenery
 ```
 
-`pre-commit` が導入されている環境では `uv run pre-commit run --all-files`（または対象ファイル）も実行する。`tools/pipeline.py` の既定対象は `ROMY` であり、現行の `check_inputs()` には ROMY 固有の検証参照があるため、別空港へ転用する際は対象マニフェスト・検査関数を合わせて拡張する。
+`pre-commit` が導入されている環境では `uv run pre-commit run --all-files`（または対象ファイル）も実行する。`tools/pipeline.py` はレガシー参照付き空港（ROMY）と新規グリーンフィールド空港（`scenery/*/manifest.json` の必須キーと GUID 重複検証）の両方に対応する。
 
-過去の映像・楽曲を含む `airport.json` の全登録成果物を手元に配置している場合は追加で実行する：
+配布モデル・映像・楽曲・シーナリー ZIP など `airport.json` の登録成果物を手元に配置している場合は追加で実行する（`default_assets` のみ確認する場合は `--all` なし、全履歴成果物を含める場合は `--all`）：
 
 ```sh
-uv run --no-project python tools/pipeline.py verify --all
+uv run --no-project python tools/pipeline.py verify --airport <ICAO> --all
 ```
 
 ### 2. ステージ差分（統計＋本文）と公開禁止物の目視点検

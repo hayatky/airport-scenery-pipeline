@@ -9,7 +9,7 @@ import bpy
 from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_obj import BOUNDS, validate
+from check_obj import BOUNDS, validate, validate_atlas
 
 work = Path(bpy.data.filepath).parent
 asset = Path(bpy.data.filepath).stem
@@ -35,16 +35,17 @@ def export_parts():
             normals = mesh.corner_normals
             transform = ground @ obj.matrix_world
             rotation = transform.to_3x3().inverted().transposed()
+            underside = []
+            if "Lod3" in parts and i < 3 and obj.name == f"{asset}_Foundation_LOD{i}":
+                underside = [
+                    tri.index for tri in mesh.loop_triangles if tri.normal.z < -0.999
+                ]
             for tri in mesh.loop_triangles:
                 mat = mesh.materials[tri.material_index]
                 role = mat.name.removeprefix(f"M_{asset}_")
                 # An empty first distance band can expose the far shell up close.
                 # Move just the buried underside to keep this OBJ active at every LOD.
-                if (
-                    "Lod3" in parts
-                    and obj.name == f"{asset}_Foundation_LOD{i}"
-                    and tri.normal.z < -0.999
-                ):
+                if len(underside) == 2 and tri.index in underside:
                     role = "Lod3"
                 # Blender Z-up to OBJ8 Y-up. OBJ8 faces wind clockwise.
                 for i_loop in reversed(tri.loops):
@@ -53,8 +54,14 @@ def export_parts():
                     )
                     nx, ny, nz = (rotation @ normals[i_loop].vector).normalized()
                     buckets[role][i].append((x, z, -y, nx, nz, -ny, *uv[i_loop].uv))
-    if "Lod3" in parts and any(len(b) != 6 for b in buckets["Lod3"][:3]):
-        raise ValueError("Expected two foundation underside triangles per near LOD")
+    # OBJ8 uses clockwise winding and Y-up. A buried 2 cm square keeps
+    # the far shell out of the near bands even without a rectangular foundation.
+    for corners in buckets.get("Lod3", [])[:3]:
+        if not corners:
+            square = [(-0.01, -0.01), (-0.01, 0.01), (0.01, 0.01), (0.01, -0.01)]
+            for j in (0, 1, 2, 0, 2, 3):
+                x, z = square[j]
+                corners.append((x, -0.5, z, 0, -1, 0, 0.5, 0.5))
     for role, part in parts.items():
         path = package / part["obj"]
         prefix = part["prefix"]
@@ -154,21 +161,13 @@ def export_single():
     data = createFileFromBlenderRootObject(root, bpy.context.view_layer).write()
     if not data or logger.findErrors():
         raise RuntimeError(logger.findErrors())
-    options = {}
-    if asset != "ROMY_Smoke":
-        # Both atlases reserve a rectangular region for transparent panels.
-        u, v = zip(*glass_uv, strict=True)
-        epsilon = 0.00001
-        options = dict(
-            expected=expected,
-            glass_region=(
-                min(u) - epsilon,
-                min(v) - epsilon,
-                max(u) + epsilon,
-                max(v) + epsilon,
-            ),
+    if asset == "ROMY_Smoke" and glass_uv:
+        counts = validate(data, obj.parent, base)
+    else:
+        counts = validate_atlas(
+            data, obj.parent, base, expected, glass_uv, placement.get("has_glass")
         )
-    print("Validated triangles:", validate(data, obj.parent, base, **options))
+    print("Validated triangles:", counts)
     obj.write_text(data, encoding="utf-8")
 
 

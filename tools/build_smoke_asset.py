@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Blender background builder. Pass an unused work directory containing source/."""
 
+import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -15,8 +17,8 @@ DARK = (820, 500, 1004, 680)
 LIGHT = (820, 740, 1004, 1000)
 
 
-def material(folder, prefix, glass):
-    mat = bpy.data.materials.new("M_ROMY_Smoke_" + ("Glass" if glass else "Opaque"))
+def material(folder, prefix, glass, asset):
+    mat = bpy.data.materials.new(f"M_{asset}_" + ("Glass" if glass else "Opaque"))
     if mat.node_tree is None:  # Blender 4.x
         mat.use_nodes = True
     tree = mat.node_tree
@@ -52,7 +54,7 @@ def material(folder, prefix, glass):
 
 
 def box(collection, part, center, size, mat, swatch=LIGHT, front=None):
-    name = f"ROMY_Smoke_{part}_{collection.name[3:]}"
+    name = f"{mat.name[2:].rsplit('_', 1)[0]}_{part}_{collection.name[3:]}"
     mesh = bpy.data.meshes.new(name)
     corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
     vertices = [
@@ -78,14 +80,17 @@ def box(collection, part, center, size, mat, swatch=LIGHT, front=None):
     collection.objects.link(bpy.data.objects.new(name, mesh))
 
 
-def build(folder, prefix):
-    path = folder / "ROMY_Smoke.blend"
+def build(folder, prefix, asset="ROMY_Smoke", has_glass=True):
+    if not all(re.fullmatch("[A-Za-z0-9_-]+", v) for v in (asset, prefix)):
+        raise ValueError("Invalid asset or prefix")
+    path = folder / f"{asset}.blend"
     if path.exists() or (folder / "gltf").exists():
         raise FileExistsError("Preserve existing edits. Use a fresh work directory.")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
-    opaque, glass = (material(folder / "source", prefix, g) for g in (False, True))
+    opaque = material(folder / "source", prefix, False, asset)
+    glass = material(folder / "source", prefix, True, asset) if has_glass else opaque
 
     def collection(name):
         col = bpy.data.collections.new(name)
@@ -104,7 +109,14 @@ def build(folder, prefix):
             box(col, "Back", (0, 2.1, 4.5), (4.4, 0.2, 1.8), opaque)
             for side, x in [("Left", -2.1), ("Right", 2.1)]:
                 box(col, side + "Frame", (x, -0.1, 4.5), (0.2, 4.2, 1.8), opaque)
-            box(col, "Glass", (0, -2.1, 4.5), (4, 0.04, 1.8), glass, GLASS)
+            box(
+                col,
+                "Glass",
+                (0, -2.1, 4.5),
+                (4, 0.04, 1.8),
+                glass,
+                GLASS if has_glass else WINDOW,
+            )
             if lod < 2:
                 box(col, "Console", (0, -0.9, 3.98), (2.8, 0.8, 0.76), opaque, DARK)
             if lod == 0:
@@ -125,7 +137,7 @@ def build(folder, prefix):
         for obj in col.objects:
             obj.select_set(True)
         bpy.ops.export_scene.gltf(
-            filepath=str(folder / f"gltf/ROMY_Smoke_LOD{lod}.gltf"),
+            filepath=str(folder / f"gltf/{asset}_LOD{lod}.gltf"),
             export_format="GLTF_SEPARATE",
             use_selection=True,
             export_tangents=True,
@@ -137,8 +149,19 @@ def build(folder, prefix):
 
 
 if __name__ == "__main__":
-    folder, manifest = sys.argv[sys.argv.index("--") + 1 :]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("legacy_manifest", type=Path, nargs="?")
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--asset")
+    parser.add_argument("--prefix")
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+    path = args.manifest or args.legacy_manifest
+    cfg = json.loads(path.read_text(encoding="utf-8")) if path else {}
+    asset = args.asset or cfg.get("asset", "ROMY_Smoke")
     build(
-        Path(folder).resolve(),
-        json.loads(Path(manifest).read_text(encoding="utf-8"))["prefix"],
+        args.folder.resolve(),
+        args.prefix or cfg.get("prefix", f"T_{asset}_Opaque"),
+        asset,
+        cfg.get("has_glass", True),
     )

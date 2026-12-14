@@ -15,6 +15,7 @@ def pack(
     *,
     f0=0.04,
     ao_strength=0.0,
+    fill_missing=False,
     flip_normal_y=True,
 ):
     if not prefix or Path(prefix).name != prefix or "\\" in prefix:
@@ -22,8 +23,14 @@ def pack(
     if not (0 < f0 <= 1 and 0 <= ao_strength <= 1):
         raise ValueError("Expected 0 < F0 <= 1 and 0 <= AO strength <= 1")
 
+    defaults = dict(
+        Normal=(128, 128, 255), Roughness=178, Metallic=0, AO=255, Emissive=(0, 0, 0)
+    )
+
     def read(role, mode):
         path = source / f"{prefix}_{role}.png"
+        if fill_missing and role in defaults and not path.exists():
+            return Image.new(mode, color.size, defaults[role])
         with Image.open(path, formats=["PNG"]) as im:
             if any(n & (n - 1) for n in im.size):
                 raise ValueError(f"Not power of two: {path}")
@@ -36,7 +43,7 @@ def pack(
     rough, metal, ao = (read(name, "L") for name in ("Roughness", "Metallic", "AO"))
     emission = (
         read("Emissive", "RGB")
-        if (source / f"{prefix}_Emissive.png").exists()
+        if fill_missing or (source / f"{prefix}_Emissive.png").exists()
         else None
     )
     if any(
@@ -92,6 +99,7 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("prefix")
+    parser.add_argument("--fill-missing", action="store_true")
     parser.add_argument("--f0", type=float, default=0.04)
     parser.add_argument("--ao-strength", type=float, default=0.0)
     parser.add_argument(

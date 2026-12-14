@@ -18,17 +18,33 @@ Agent Skills が担保するのは「作業手順と品質観点の標準化」�
 
 ---
 
-## 全体アーキテクチャ（3 段階構成）
+## 全体アーキテクチャ（2 つの制作ルート）
 
 ```text
-[1. Reference Model]              [2. Clean Scenery Source]           [3. Simulator Packages]
-airports/ROMY/model/ROMY.blend    work/ (作業) + scenery/ (設計記録)   targets/xplane12/ & msfs2024/
-airports/ROMY/src/ (設計値参照)    ──────────────────────────────      ──────────────────────────────
-──────────────────────────────    ・ASSET_SPEC.md 準拠                ・X-Plane 12: OBJ8 + NML/LIT + WED
-・空港全域の空間・寸法基準         ・対称/回転対称・人間可読UV          ・MSFS 2024: glTF + COMP + SDK
-・v0.1.0 固定（直接編集禁止）      ・ハイブリッド再構築 + PBR画像       ・実機検証（昼夜/接地/透過/FPS）
-・そのまま自動変換しない           ・LOD0〜3 + ローカル原点 + 基礎
-                                  ・自動QA + 実編集テスト合格
+【ルート A：新規空港グリーンフィールド直結（推奨・2 空港目以降の標準）】
+tools/doctor.py + tools/init_airport.py <ICAO>
+  → airport-scenery（調査・測量・最初からクリーンな LOD0〜3 & 標準 PBR 制作）
+  → scenery-asset-qa（tools/inspect_asset.py --all-lods + 目視 + 実編集テスト）
+  → xplane12-export / msfs2024-export（共通変換・統合ビルド・両シム実機検証）
+  → release-preflight（公開境界確認・ZIP 検証・Releases 公開）
+
+【ルート B：既存リファレンスモデルからの再構築（ROMY v0.1.0 → v0.2.0 等）】
+airports/<ICAO>/model/<ICAO>.blend（固定・直接編集禁止）
+  → scenery-asset-rebuild（寸法・素材ベイク活用でクリーン再構築）
+  → scenery-asset-qa → xplane12-export / msfs2024-export → release-preflight
+```
+
+マニフェスト仕様と新規空港の初期化コマンドは [docs/MANIFEST_SCHEMA.md](MANIFEST_SCHEMA.md) に集約しています。
+
+```text
+[1. Reference Model (ルート B のみ)]  [2. Clean Scenery Source]           [3. Simulator Packages]
+airports/ROMY/model/ROMY.blend       work/ (作業) + scenery/ (設計記録)   targets/xplane12/ & msfs2024/
+airports/ROMY/src/ (設計値参照)       ──────────────────────────────      ──────────────────────────────
+──────────────────────────────       ・ASSET_SPEC.md 準拠                ・X-Plane 12: OBJ8 + NML/LIT + DSFTool/WED
+・空港全域の空間・寸法基準            ・対称/回転対称・人間可読UV          ・MSFS 2024: glTF + COMP + SDK
+・v0.1.0 固定（直接編集禁止）         ・クリーン造形 + PBR画像             ・実機検証（昼夜/接地/透過/FPS）
+・そのまま自動変換しない              ・LOD0〜3 + ローカル原点 + 基礎
+                                     ・自動QA (--all-lods) + 実編集テスト合格
 ```
 
 ### 役割分担（ハードウェア環境）

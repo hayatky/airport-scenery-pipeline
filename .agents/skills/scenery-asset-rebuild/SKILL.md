@@ -11,9 +11,9 @@ description: Rebuild a clean, human-editable flight-simulator 3D asset (topology
 
 ## 前提と入力
 
-- 基準規約：`docs/ASSET_SPEC.md` および `tools/asset_rules.py`
+- 基準規約：`docs/ASSET_SPEC.md`、`docs/MANIFEST_SCHEMA.md`、および `tools/asset_rules.py`
 - 対象リファレンス：`airports/<ICAO>/model/<ICAO>.blend`（読み取り専用または `work/` コピーを参照）および `airports/<ICAO>/src/` の設計コード
-- 新規空港を一から調査・制作する場合は `airport-scenery` スキルを先に使用する。本スキルは既存リファレンスからの再構築・高精細化を担当する。
+- 新規空港を一からクリーン制作する場合（既存リファレンスがない場合）は本スキルを通さず、`airport-scenery` → `scenery-asset-qa` → 両エクスポートスキルへ直結する。本スキルは既存リファレンスからの再構築・高精細化を担当する。
 
 ## 手順
 
@@ -62,7 +62,7 @@ description: Rebuild a clean, human-editable flight-simulator 3D asset (topology
 ### 5. マテリアル・PBR ベイク・ガラスと昼夜照明
 
 1. 許可されるシェーダーノード（`Material Output`, `Principled BSDF`, `Image Texture`, `Normal Map`, `UV Map`, `Separate/Combine Color` 等）のみを出力へ接続し、プロシージャル／ワールド座標ノード（`ShaderNodeNewGeometry`, `ShaderNodeTexNoise` 等）の接続を残さない。未接続の作業ノードも整理する。
-2. 共通 PBR テクスチャ（2 のべき乗 PNG、`Normal` は OpenGL `+Y` 基準）は外部ファイルとして保存し、相対パスでリンクする。共通モデルの仕様上は一定の金属度・粗さにスカラー値を許容するが、現行の変換経路（`tools/pack_textures.py`・`targets/xplane12/check_obj.py`・`targets/msfs2024/export_gltf.py`）はセットごとに同一寸法の 5 マップ（`BaseColor`, `Normal`, `Roughness`, `Metallic`, `AO`）と `Emissive`（非発光なら黒画像）を要求するため、書き出し前に定数画像・黒画像を含めて揃える。
+2. 共通 PBR テクスチャ（2 のべき乗 PNG、`Normal` は OpenGL `+Y` 基準）は外部ファイルとして保存し、相対パスでリンクする。定数パラメーターや非発光マテリアルは `tools/pack_textures.py --fill-missing` で欠損マップ（フラット Normal・定数 Roughness/Metallic・白 AO・黒 Emissive）を自動補完できるため、手作業でダミー画像を作る必要はない。
 3. **高精細タイリング PBR のベイク**：
    - 反復する実瓦や既存プロシージャル材質は、周囲に余分な列を並べた高密度ソースから Cycles の `Selected to Active` 等で `BaseColor`（太陽光影抜き）、タンジェント空間 `Normal`、`Roughness`、`AO` を個別にベイクする（必要に応じて 2K または 4K）。
    - 外壁の塗装むら・石張り・木目はベイクか高精細素材（Codex の画像生成による BaseColor 補助も可）で作り、単色塗りや単純な幾何図形の擬似タイルで代用しない。継ぎ目・凹凸の向き・影の焼き込みを斜光下で確認する。

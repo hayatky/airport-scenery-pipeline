@@ -6,9 +6,9 @@
 
 - 空港固有のモデル・検証記録・生成処理は `airports/<ICAO>/` に置き、その階層の `AGENTS.md` も必ず読む。
 - 共通ツール・品質検査は `tools/`、変換先ごとの設定と処理は `targets/`、テストは `tests/` に置く。
-- 3D アセットの設計・制作・レビューを行う前に、[docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) と [docs/WORKFLOW.md](docs/WORKFLOW.md) を確認する。
+- 3D アセットの設計・制作・レビューを行う前に、[docs/ASSET_SPEC.md](docs/ASSET_SPEC.md)・[docs/WORKFLOW.md](docs/WORKFLOW.md)・[docs/MANIFEST_SCHEMA.md](docs/MANIFEST_SCHEMA.md) を確認する。
 - 定型作業は `.agents/skills/` の該当スキル（`SKILL.md`）を読んで手順に従う。
-  - 空港モデルの新規制作・改修（初期制作〜共通モデル基盤）：`airport-scenery`
+  - 新規空港モデルの制作・改修（グリーンフィールド直結の入口）：`airport-scenery`
   - 既存リファレンスからのクリーンアセット再構築：`scenery-asset-rebuild`
   - 品質ゲート検査：`scenery-asset-qa`
   - X-Plane 12 書き出し・配置：`xplane12-export`

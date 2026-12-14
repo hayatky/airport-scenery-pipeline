@@ -41,13 +41,25 @@ if asset == "ROMY_Tower":
     separate_unlit_red(bpy.data.objects[config["msfs_unlit_red_object"]].data)
     for lod in (0, 1):
         light_console_surfaces(bpy.data.objects[f"{asset}_Consoles_LOD{lod}"].data)
-for mat in list(bpy.data.materials):
-    if not mat.users:
-        continue
+collections = []
+for i in range(4):
+    name = f"{i + 1}0_LOD{i}"
+    collections.append(
+        bpy.data.collections.get(name) or bpy.data.collections[name + ".000"]
+    )
+materials = {
+    obj.material_slots[index].material
+    for col in collections
+    for obj in col.objects
+    if obj.type == "MESH"
+    for index in {face.material_index for face in obj.data.polygons}
+    if index < len(obj.material_slots) and obj.material_slots[index].material
+}
+for mat in sorted(materials, key=lambda mat: mat.name):
     images = images_by_role[
         mat.name.removeprefix(f"M_{asset}_") if "materials" in config else ""
     ]
-    glass = mat.name.endswith("_Glass")
+    glass = config.get("has_glass", True) and mat.name.endswith("_Glass")
     mat.msfs_material_type = "msfs_glass" if glass else "msfs_standard"
     mat.msfs_alpha_mode = "BLEND" if glass else "OPAQUE"
     mat.msfs_base_color_texture = images["ALBD"]
@@ -59,21 +71,19 @@ for mat in list(bpy.data.materials):
     mat.msfs_day_night_cycle = night_scale is not None
     mat.msfs_emissive_scale = night_scale if night_scale is not None else 1
     mat.msfs_metallic_factor = mat.msfs_roughness_factor = 1
-    if mat.name in {"M_ROMY_Tower_Glass", "M_ROMY_Terminal_Glass"}:
-        # glTF multiplies these factors by the ALBD alpha and COMP green.
-        mat.msfs_base_color_factor = (1, 1, 1, 0.19)
-        mat.msfs_roughness_factor = 0.07
-        mat.msfs_metallic_factor = 0
-        if "materials" in config:
-            # Glass alpha and roughness already reside in ALBD and COMP.
-            mat.msfs_base_color_factor = (1, 1, 1, 1)
-            mat.msfs_roughness_factor = 1
+    if glass:
+        # Multi-atlas glass already carries alpha and roughness in ALBD and COMP.
+        multi = "materials" in config
+        factors = config.get("msfs_glass_factors", {})
+        mat.msfs_base_color_factor = factors.get(
+            "base_color", (1, 1, 1, 1 if multi else 0.19)
+        )
+        mat.msfs_roughness_factor = factors.get("roughness", 1 if multi else 0.07)
+        mat.msfs_metallic_factor = factors.get("metallic", 0)
 out = work / "official" / asset
 out.mkdir(parents=True, exist_ok=True)
 paths = []
-for i in range(4):
-    name = f"{i + 1}0_LOD{i}"
-    col = bpy.data.collections.get(name) or bpy.data.collections[name + ".000"]
+for i, col in enumerate(collections):
     col.hide_viewport = col.hide_render = False
     bpy.context.view_layer.update()
     bpy.ops.object.select_all(action="DESELECT")

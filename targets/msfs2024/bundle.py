@@ -5,6 +5,7 @@ import json
 import xml.etree.ElementTree as ET
 
 from targets.msfs2024.scaffold import (
+    add_airport,
     add_exclusions,
     add_object,
     stage_model,
@@ -31,16 +32,46 @@ def scene_xml(models):
             add_object(scene, cfg, p)
     if any(cfg.get("replace_airport_jetways") for _, cfg in models):
         delete = scene.find("Airport/DeleteAirport")
-        if delete is not None:
-            delete.set("deleteAllJetways", "TRUE")
+        if delete is None:
+            airport = next(
+                (
+                    source[key]
+                    for _, cfg in models
+                    for source in (cfg, cfg.get("placement", {}))
+                    for key in ("msfs_airport", "msfs_control_tower_airport")
+                    if source.get(key)
+                ),
+                None,
+            )
+            if not airport:
+                raise ValueError(
+                    "replace_airport_jetways requires msfs_airport or msfs_control_tower_airport"
+                )
+            delete = ET.SubElement(add_airport(scene, airport), "DeleteAirport")
+        delete.set("deleteAllJetways", "TRUE")
     return scene
 
 
-def bundle(root, pairs):
+def bundle(
+    root,
+    pairs,
+    *,
+    package="romy-miyako",
+    title="ROMY Miyako",
+    creator="ROMY",
+    version="0.1.0",
+):
     models = inputs(pairs)
     scene = scene_xml(models)
     root.mkdir(parents=True, exist_ok=False)
-    write_project(root, "romy-miyako", "ROMY Miyako", order_hint="CUSTOM_AIRPORT")
+    write_project(
+        root,
+        package,
+        title,
+        creator=creator,
+        version=version,
+        order_hint="CUSTOM_AIRPORT",
+    )
     sources = root / "PackageSources"
     library = sources / "modelLib"
     report = {}
@@ -62,5 +93,17 @@ def bundle(root, pairs):
 
 
 if __name__ == "__main__":
-    args = parser(__doc__).parse_args()
-    bundle(args.output, args.asset)
+    cli = parser(__doc__)
+    cli.add_argument("--package", default="romy-miyako")
+    cli.add_argument("--title", default="ROMY Miyako")
+    cli.add_argument("--creator", default="ROMY")
+    cli.add_argument("--version", default="0.1.0")
+    args = cli.parse_args()
+    bundle(
+        args.output,
+        args.asset,
+        package=args.package,
+        title=args.title,
+        creator=args.creator,
+        version=args.version,
+    )

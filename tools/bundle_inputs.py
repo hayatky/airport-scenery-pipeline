@@ -63,11 +63,14 @@ def inputs(pairs):
 def placements(cfg, target):
     """Instances replace the single placement. Exclusions remain asset-wide."""
     base = cfg.get("placement", {})
-    instances = cfg.get("instances", [base])
+    instances = cfg.get("instances", [{}])
     if not instances:
         raise ValueError("Empty instances")
+    key = target + "_placement"
     for instance in instances:
-        p = base | instance | instance.get(target + "_placement", {})
+        # Parent simulator coordinates are absolute defaults, not deltas.
+        # Explicit instance coordinates must not collapse onto the same point.
+        p = base | base.get(key, {}) | instance | instance.get(key, {})
         if not (
             -90 <= p["lat"] < 90 and -180 <= p["lon"] < 180 and 0 <= p["heading"] < 360
         ):

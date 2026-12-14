@@ -1,0 +1,78 @@
+# マニフェスト契約と新規空港クイックスタート（Manifest Schema）
+
+新しい空港（例：`RORS`、`ROIG`）を追加する際、`airport.json` と施設別 `manifest.json` をこの契約に沿って配置すれば、`tools/` と `targets/` の共通処理をそのまま利用できます。
+
+## 1. 新規空港の最短立ち上げコマンド
+
+```sh
+# 1. 環境確認（Blender / uv / 日本語フォント / gh / Windows SDK・シム有無）
+uv run --no-project python tools/doctor.py
+
+# 2. 新規空港の初期化（airport.json / AGENTS.md / README.md / scenery/README.md）
+uv run --no-project python tools/init_airport.py RORS \
+  --name "Shimojishima" --lat 24.8267 --lon 125.1447 --elevation 17.0 --heading 350.0
+
+# 3. 施設マニフェスト追加（固定 UUID v4 GUID を自動採番）
+uv run --no-project python tools/init_airport.py RORS --add-asset terminal --profile hero_terminal
+uv run --no-project python tools/init_airport.py RORS --add-asset warehouse --profile building --no-glass
+
+# 4. 整合性チェックと計画表示
+uv run --no-project python tools/pipeline.py check --airport RORS
+uv run --no-project python tools/pipeline.py plan --airport RORS
+```
+
+## 2. `airports/<ICAO>/airport.json`
+
+| キー | 必須 | 型 | 説明 |
+| --- | --- | --- | --- |
+| `icao` | 必須 | `str` | 英大文字 4 桁の ICAO コード（例：`"RORS"`） |
+| `release` | 必須 | `str` | 既定の配布タグ（`vX.Y.Z` 形式） |
+| `assets` | 必須 | `dict[str, str]` | 配布成果物パス（`model/*.blend`, `movie/*.mp4\|wav`, `scenery/*.blend\|zip`）→ SHA-256（64 桁 hex） |
+| `asset_releases` | 任意 | `dict[str, str]` | アセット別の個別配布タグ（`vX.Y.Z`） |
+| `default_assets` | 任意 | `list[str]` | `--all` なしの `pipeline.py verify` / `fetch` で検証対象にする `assets` キー一覧 |
+| `name`, `lat`, `lon`, `elevation`, `heading` | 推奨 | `str` / `float` | 空港名と基準点座標（WGS84・標高 m・真方位度） |
+
+※ `airports/<ICAO>/references/images.json` が存在するレガシー参照付き空港（ROMY）は従来の参照画像 80 枚検査も自動実行され、存在しないグリーンフィールド空港では `scenery/*/manifest.json` の必須キーと GUID 重複が検査されます。
+
+## 3. `airports/<ICAO>/scenery/<facility>/manifest.json`
+
+| キー | 必須 | 型 | 説明 |
+| --- | --- | --- | --- |
+| `asset` | 必須 | `str` | アセット識別子（例：`"RORS_Terminal"`）。オブジェクト名 `<asset>_<Part>_LOD<i>` の接頭辞 |
+| `guid` | 必須 | `str` | MSFS 2024 用固定 UUID v4（初回採番後は絶対に変更しない） |
+| `package` | 推奨 | `str` | 単体 MSFS 試験時のパッケージ名（小文字ハイフン） |
+| `profile` | 推奨 | `str` | QA プロファイル系列（`tower` / `building` / `hero_terminal` / `showcase_terminal`） |
+| `prefix` または `materials` | 必須 | `str` / `dict[str, str]` | 単一アトラスは `prefix`（例：`"T_RORS_Warehouse_Opaque"`）、複数材質は `materials`（例：`{"Roof": "...", "Wall": "...", "Trim": "...", "Glass": "...", "Lod3": "..."}`） |
+| `has_glass` | 任意 | `bool` | ガラスを持たない不透明施設（倉庫・格納庫等）は `false` を指定 |
+| `lod_materials` | 任意 | `list[list[str]]` / `dict` | LOD0〜3 ごとに使用する材質名（またはロール名）を明示する場合に指定（例：LOD2 でガラス省略） |
+| `min_size` | 必須 | `list[int]` | MSFS 2024 の LOD0〜3 `minSize` 配列（4 要素、末尾 `0`） |
+| `msfs_night_emissive_scale` | 任意 | `float` | MSFS 不透明材質の夜間発光倍率（初期目安 `10〜12`、設定時は `msfs_day_night_cycle=True`） |
+| `msfs_glass_factors` | 任意 | `dict` | MSFS ガラス材質の係数上書き（`base_color`, `roughness`, `metallic`）。複数材質で `ALBD`/`COMP` へ焼き込み済みなら自動で `(1,1,1,1)` / `roughness=1` / `metallic=0` |
+| `replace_airport_jetways` | 任意 | `bool` | `true` の場合、MSFS 統合時に `deleteAllJetways="TRUE"` を付与。管制塔置換を含まない場合は `msfs_airport` を併記必須 |
+| `msfs_airport` | 条件付 | `dict` | 管制塔なしに `deleteAllJetways` 等を出力するための空港識別情報（`ident`, `name`, `lat`, `lon`, `alt`） |
+| `placement` | 必須 | `dict` | 配置座標・方位・除外設定・`instances`（複数配置）・`xplane12_placement`（`ground_offset_m`, `grade_x`, 緯度経度補正） |
+| `verified_in_sim` | 推奨 | `bool` | 当該施設の実機検証済みフラグ（未確認の間は `false`） |
+
+## 4. 代表的な施設パターン例
+
+- **ガラスなし倉庫（単一アトラス）**：`prefix`, `has_glass: false`, `profile: "building"`
+- **複数材質大型旅客棟**：`materials: {"Roof": ..., "Wall": ..., "Trim": ..., "Glass": ..., "Lod3": ...}`, `profile: "hero_terminal"` または `"showcase_terminal"`, `msfs_night_emissive_scale: 10`
+- **反復配置モジュール（搭乗橋等）**：`placement.instances` に各ゲートの `lat`, `lon`, `heading` を列挙（親の `placement.xplane12_placement` 共通補正を自動継承し、個別指定で上書き可能）
+
+## 5. 共通検査・変換・統合コマンド
+
+```sh
+# 1 パス全 4 LOD 検査（ネスト子コレクション・未適用モディファイアー・絶対パス画像・不要フォントも検出）
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup <asset>.blend \
+  --python-exit-code 1 --python tools/inspect_asset.py -- \
+  --all-lods --profile-family building --strict-warnings --output qa.json
+
+# PBR パッキング（省略した定数マップ・非発光黒 Emissive を自動補完可能）
+uv run --no-project python tools/pack_textures.py <source_dir> <packed_dir> <prefix> --fill-missing
+
+# X-Plane 12 統合（空港ごとにパラメータ指定・DSF タイルは座標から自動算出）
+uv run --no-project python -m targets.xplane12.bundle --icao RORS --package-name RORS_Shimojishima ...
+
+# MSFS 2024 統合（空港ごとにパラメータ指定）
+uv run --no-project python -m targets.msfs2024.bundle --package rors-shimojishima --title "RORS Shimojishima" --creator RORS ...
+```

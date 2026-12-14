@@ -22,7 +22,7 @@ SDK 1.5.7 付属の Exporter はそのままでは `gltf2_blender_image` の読�
 
 ### 1. MSFS 2024 向けテクスチャのパッキング
 
-共通 PBR ソーステクスチャから `tools/pack_textures.py` で MSFS 2024 形式を生成する（2 のべき乗サイズ・PNG 入力、SDK 1.5.7 の検証構成では KTX2 に変換。複数材質アセットではセットごとに独立解像度［例：屋根・壁 4K、トリム 2K、遠景 1K、ガラス 512］を保持できる）。なお現行の `pack_textures.py` はセットごとに同一寸法の 5 マップ（`BaseColor`, `Normal`, `Roughness`, `Metallic`, `AO`）を必須とし、`targets/msfs2024/export_gltf.py` も `EMIS` を必須で読み込むため、定数パラメーターや非発光セットでも定数画像・黒の `Emissive` 画像を用意する：
+共通 PBR ソーステクスチャから `tools/pack_textures.py` で MSFS 2024 形式を生成する（2 のべき乗サイズ・PNG 入力、SDK 1.5.7 の検証構成では KTX2 に変換。複数材質アセットではセットごとに独立解像度［例：屋根・壁 4K、トリム 2K、遠景 1K、ガラス 512］を保持できる）。省略マップがある場合は `--fill-missing` を使うと、フラット Normal・定数 Roughness/Metallic・白 AO・非発光黒 Emissive が自動補完される：
 
 | MSFS テクスチャ | チャンネル構成 | 備考 |
 | --- | --- | --- |
@@ -33,12 +33,13 @@ SDK 1.5.7 付属の Exporter はそのままでは `gltf2_blender_image` の読�
 
 ### 2. glTF + LOD XML（LOD0〜LOD3）の書き出しと GUID 管理
 
-1. MSFS マテリアルタイプを割り当てる（`targets/msfs2024/export_gltf.py` 参照。出力はまず `official/<asset>/` へ書き出され、後続の `scaffold.py --official` または `bundle.py` で `PackageSources/modelLib/` へステージされる）：
-   - **階層整合**：`export_gltf.py` は各 LOD コレクション直下（`col.objects`）のみを選択して書き出すため、書き出し用コピーで子コレクションを平坦化し必要なモディファイアーを適用したうえで、QA と書き出し後の部品・三角形数を照合する。
+1. MSFS マテリアルタイプを割り当てる（`targets/msfs2024/export_gltf.py` 参照。出力はまず `official/<asset>/` へ書き出され、後続の `scaffold.py --official` または `bundle.py` で `PackageSources/modelLib/` へステージされる。出力対象外の参照・深部内装マテリアルには触れず、`10_LOD0`〜`40_LOD3` で使用中の材質のみ処理する）：
+   - **階層整合**：書き出し前に `inspect_asset.py --all-lods` の `nested_collection_objects` と `unapplied_modifier_objects` が空であることを確認する。
+   - **材質・ガラス構成の柔軟宣言**：ガラスのない不透明施設は `manifest.json` に `"has_glass": false`、LOD ごとに材質を省略する場合は `lod_materials` を宣言する（`docs/MANIFEST_SCHEMA.md` 参照）。
    - 不透明部：`MSFS Standard`（ALBD / COMP / NORM / EMIS）
    - ガラス部：`MSFS Glass`（近景で室内・キャブ内部が自然に見える透過・反射パラメータを設定。遠景 LOD3 では不透明 1 マテリアルへ統合可）
    - **夜間発光と反射光**：`msfs_night_emissive_scale` はマニフェスト指定で不透明マテリアルへ適用され（初期目安 10〜12、`msfs_day_night_cycle=True`。ガラスには適用しない）、5.4.7 では強度が `emissiveFactor` に乗算される。sRGB の暗い発光色はリニア空間で強く減衰するため、明るい暖色 sRGB の発光面に加え、周囲の柱・階段・壁面の反射光表現も併せて設計し、昼間の発光漏れと夜間の白飛び（評価対象領域・露出・画像形式を固定して確認。例：ROMY 中央口 80,000 画素で白飛び 0 画素）を確認する。
-   - **透過ガラスの二重乗算防止**：現行の `export_gltf.py` の個別ガラス係数調整は `M_ROMY_Tower_Glass` と `M_ROMY_Terminal_Glass` に限定されている。別施設・別空港では自動適用されないため、生成した `.gltf` の `baseColorFactor` / `roughnessFactor` / `metallicFactor` を直接確認する。`metallicFactor=0` を基本とし、係数制御する場合は `roughnessFactor` 0.06〜0.11・アルファ 0.16〜0.25 から調整し、すでに `ALBD` / `COMP` に焼き込み済みの複数材質構成では `baseColorFactor=(1,1,1,1)`・`roughnessFactor=1` として二重乗算を防ぐ。正面と斜めの両方から鏡面反射や曇りで内部が隠れないか確認する。
+   - **透過ガラスの二重乗算防止**：`manifest.json` の任意項目 `msfs_glass_factors` で係数を指定でき、未指定時は複数材質構成で `(1,1,1,1)` / `roughness=1` / `metallic=0`（`ALBD`/`COMP` 焼き込み済み前提）、単一アトラスの `*_Glass` で `(1,1,1,0.19)` / `roughness=0.07` / `metallic=0` が適用される。生成した `.gltf` の係数を確認し、正面と斜めの両方から鏡面反射や曇りで内部が隠れないか確認する。
 2. **N-gon の接線対策**：Blender 4.5 は 5 角形以上の多角形（N-gon）で接線計算ができない。ソース `.blend` の四角形トポロジは保ったまま、書き出しセッション中だけ N-gon を三角形化し、出力後の全 `.gltf` で全プリミティブに `TANGENT` 属性があることを自動検証する。
 3. MSFS 2024 公式推奨（原則 4 段階以上、最終 LOD 目安 〜150 三角・1 材質、最終 `minSize=0` 扱い）を踏まえ、`official/<asset>/` から `PackageSources/modelLib/<asset>/` へ LOD ごとの glTF とモデル XML をステージする：
    - `<asset>_LOD0.gltf` / `.bin`、`LOD1`、`LOD2`、`LOD3`
@@ -51,7 +52,7 @@ SDK 1.5.7 付属の Exporter はそのままでは `gltf2_blender_image` の読�
 
 ### 3. Windows PC での SDK プロジェクト構成・ビルド・配置
 
-`fspackagetool.exe` は `PackageSources` 単体ではなく **プロジェクト XML** を入力に取ります。複数施設の統合には `targets/msfs2024/bundle.py` を使用します（現行の `bundle.py` はパッケージ名 `romy-miyako` を固定しているため、別空港へ適用する際はパッケージ名・タイトル・座標設定を差し替えること）。
+`fspackagetool.exe` は `PackageSources` 単体ではなく **プロジェクト XML** を入力に取ります。複数施設の統合には `targets/msfs2024/bundle.py` に `--package <pkg> --title "<Title>" --creator <ICAO> [--version 0.1.0]` を渡して使用します。
 
 1. **プロジェクト定義と TextureLib**：
    - プロジェクトルート XML（`Project.xml`）、パッケージ定義（`PackageDefinitions/<package>.xml`）、および以下の `AssetGroups` を構成する：
@@ -60,7 +61,7 @@ SDK 1.5.7 付属の Exporter はそのままでは `gltf2_blender_image` の読�
    - SDK 本体やビルド生成物（`Packages/`, `_PackageInt/`）は Git にコミットしない。
 2. **方位と既定施設の除外**：
    - マニフェストの真方位は Blender の `+Y` が基準で、glTF では `-Z` になる。MSFS の配置 XML に限り `(heading + 180) % 360` の補正が必須。`targets/msfs2024/scaffold.py` で計算済みの値に再加算しない。除外範囲や撮影方位には適用しない。車寄せとエプロンの向きで照合する。
-   - 空港統合時は `PackageOrderHint=CUSTOM_AIRPORT` とし、管制塔と搭乗橋をすべて置き換える場合だけ対象 Airport に `<DeleteAirport deleteAllControlTowers="TRUE" deleteAllJetways="TRUE"/>` を指定する。部分更新では残す設備を削除しない。なお現行の `bundle.py` は管制塔置換で作られた既存の `Airport/DeleteAirport` 要素がある場合だけ `deleteAllJetways` を追加するため、管制塔を含めず搭乗橋だけを置換する場合は個別に `Airport/DeleteAirport` を生成し、出力 XML を必ず目視確認する。
+   - 空港統合時は `PackageOrderHint=CUSTOM_AIRPORT` とし、管制塔と搭乗橋をすべて置き換える場合だけ対象 Airport に `<DeleteAirport deleteAllControlTowers="TRUE" deleteAllJetways="TRUE"/>` を指定する。部分更新では残す設備を削除しない。管制塔を含めず搭乗橋だけを置換する場合は、マニフェストに `replace_airport_jetways: true` と `msfs_airport` を併記する（空港情報欠如時は `bundle.py` が明示エラーで停止する）。
    - 配置と除外は同じ BGL グループの **1 個の XML（`placement.xml`）** にまとめる（複数 XML へ分けると Project Inspector の `Load in Editor` で Asset path selection が空になることがある）。空港の `name` も指定し、Scenery Editor でエラーがないことを確認する。
    - 建物の範囲には `FSData` 直下の `Polygon`（`version="0.5.0"`、経度を横軸・緯度を縦軸にして **反時計回り**）を使う。`Save Scenery` が出力した頂点順と照合する。`ExcludeDetectedBuildings`、`ExcludeOSMBuildings`、`ExcludeMSBuildings` は `UINT8` の `1` とし、GUID は `targets/msfs2024/scaffold.py` を参照する。地形を維持するため `ExcludeTIN` は指定しない。
    - `ExclusionRectangle` はライブラリ、汎用建物、SimPropContainer に限定し、`excludeAirports` と `excludeAllObjects` は使わない。空港全体の削除や舗装、灯火、航法データの一括削除を避ける。
@@ -90,3 +91,11 @@ Windows PC の MSFS 2024 実機で以下を確認し、結果を `airports/<ICAO
 - [ ] 使用した Blender / Exporter / SDK / MSFS 2024 のバージョン、確定 GUID、ビルドログ要約
 
 ※ 実機未確認の項目は「未検証」と明記すること。SDK 本体や MSFS 付属ファイルはリポジトリへコミットしない。
+
+#### 実機フィードバック後の最短増分修正（Fast-Loop）
+
+| 実機で見つかった問題 | 再ベイク不要で差し替える最小対象 |
+| --- | --- |
+| 既定建物の重複残存 | Scenery Editor で有効な除外種別と反時計回り頂点を確認 → `manifest.json` の `msfs_building_exclusion` 更新 → `bundle.py` + `fspackagetool.exe` のみ再実行 |
+| 夜間の暗さ・白飛び・ガラス反射 | `manifest.json` の `msfs_night_emissive_scale` / `msfs_glass_factors` または `Emissive` / `Glass` 画像のみ更新 → `pack_textures.py` → `export_gltf.py` → `bundle.py` + SDK 再ビルド |
+| 配置ずれ・方位ずれ | `manifest.json` の `placement` のみ更新 → `bundle.py` + `fspackagetool.exe`（glTF 再出力不要） |

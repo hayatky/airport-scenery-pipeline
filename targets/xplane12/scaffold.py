@@ -34,6 +34,8 @@ def scaffold(work, config):
         blend_glass=False,
         verified_in_sim=False,
     )
+    if "has_glass" in config:
+        placement["has_glass"] = config["has_glass"]
     for stem, prefix, role in texture_sets(config):
         meta = json.loads((work / f"packed/{prefix}.json").read_text())
         for suffix in ("", "_NML", "_LIT"):

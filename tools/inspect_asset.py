@@ -57,7 +57,18 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         action="store_true",
         help="Exit 0 even when quality gates fail (useful for auditing references).",
     )
-    return parser.parse_args(argv)
+    parser.add_argument("--all-lods", action="store_true")
+    parser.add_argument(
+        "--profile-family",
+        choices=("tower", "building", "hero_terminal", "showcase_terminal"),
+    )
+    parser.add_argument("--strict-warnings", action="store_true")
+    args = parser.parse_args(argv)
+    if args.all_lods and (args.collection or args.collection_prefix):
+        parser.error("--all-lods selects its own collections")
+    if args.profile_family and not args.all_lods:
+        parser.error("--profile-family requires --all-lods")
+    return args
 
 
 def _select_mesh_objects(
@@ -206,6 +217,7 @@ def _inspect_material_graph(
     unsaved_images: set[str] = set()
     missing_images: set[str] = set()
     valid_images: set[str] = set()
+    absolute_paths: set[str] = set()
 
     for node in all_nodes:
         is_reachable = node.as_pointer() in reachable_ids
@@ -230,6 +242,8 @@ def _inspect_material_graph(
                 unsaved_images.add(f"{mat_name}:{img.name}")
                 continue
             if img.packed_file is None and img.source == "FILE":
+                if not img.filepath.startswith("//"):
+                    absolute_paths.add(img.filepath)
                 abs_path = Path(bpy_mod.path.abspath(img.filepath))
                 if not abs_path.is_file():
                     missing_images.add(f"{mat_name}:{img.name} ({img.filepath})")
@@ -245,6 +259,7 @@ def _inspect_material_graph(
         "unsaved_images": sorted(unsaved_images),
         "missing_images": sorted(missing_images),
         "valid_images": valid_images,
+        "absolute_paths": absolute_paths,
         "opaque_without_image": (not is_translucent) and (len(valid_images) == 0),
     }
 
@@ -388,6 +403,7 @@ def collect_blender_metrics(
     unsaved_images: set[str] = set()
     missing_images: set[str] = set()
     valid_images: set[str] = set()
+    absolute_paths: set[str] = set()
 
     for mat_name in sorted(materials_used):
         mat_info = _inspect_material_graph(bpy, mat_name, materials_used[mat_name])
@@ -402,7 +418,18 @@ def collect_blender_metrics(
         unsaved_images.update(mat_info["unsaved_images"])
         missing_images.update(mat_info["missing_images"])
         valid_images.update(mat_info["valid_images"])
+        absolute_paths.update(mat_info["absolute_paths"])
 
+    nested = set()
+    for col in bpy.data.collections:
+        if (
+            (not exact_filters and not prefix_filters)
+            or col.name in exact_filters
+            or any(col.name.startswith(p) for p in prefix_filters)
+        ):
+            nested.update(
+                obj.name for obj in col.all_objects if obj.name not in col.objects
+            )
     world_bounds = None
     if objects and math.isfinite(min_co[0]):
         world_bounds = {
@@ -418,6 +445,15 @@ def collect_blender_metrics(
         "collections": exact_filters,
         "collection_prefixes": prefix_filters,
         "object_count": len(objects),
+        "nested_collection_objects": sorted(nested),
+        "unapplied_modifier_objects": sorted(
+            obj.name for obj in objects if obj.modifiers
+        ),
+        "absolute_image_paths": sorted(absolute_paths),
+        "unused_font_count": sum(font.users == 0 for font in bpy.data.fonts),
+        "ngon_faces": sum(
+            len(poly.vertices) > 4 for obj in objects for poly in obj.data.polygons
+        ),
         "unique_mesh_count": len(unique_meshes),
         "empty_mesh_objects": sorted(empty_mesh_objects),
         "evaluated_triangles": evaluated_triangles,
@@ -446,23 +482,16 @@ def collect_blender_metrics(
     }
 
 
-def main() -> int:
-    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-    args = parse_args(argv)
+def inspect(collections, prefixes, profile, strict):
     metrics = collect_blender_metrics(
-        collection_filters=args.collection,
-        collection_prefixes=args.collection_prefix,
+        collection_filters=collections, collection_prefixes=prefixes
     )
-    report = asset_rules.evaluate_asset_metrics(metrics, profile_name=args.profile)
-
-    payload = json.dumps(report, indent=2, ensure_ascii=False)
-    if args.output is not None:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(payload + "\n", encoding="utf-8")
-
+    report = asset_rules.evaluate_asset_metrics(metrics, profile_name=profile)
+    if strict and report["warnings"]:
+        report["passed"] = False
     status = "PASS" if report["passed"] else "FAIL"
     print(
-        f"[{status}] profile={args.profile} objects={metrics['object_count']} "
+        f"[{status}] profile={profile} objects={metrics['object_count']} "
         f"tris={metrics['evaluated_triangles']} verts={metrics['evaluated_vertices']} "
         f"materials={len(metrics['materials'])} images={metrics['valid_image_count']} "
         f"errors={len(report['errors'])} warnings={len(report['warnings'])}"
@@ -472,6 +501,34 @@ def main() -> int:
     for warn in report["warnings"]:
         print(f"  WARN  [{warn['rule']}]: {warn['message']}")
 
+    return report
+
+
+def main() -> int:
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    args = parse_args(argv)
+    if args.all_lods:
+        family = args.profile_family or args.profile.split("_lod")[0]
+        lods = {}
+        for i in range(4):
+            name = f"{i + 1}0_LOD{i}"
+            profile = family if i == 0 else f"{family}_lod{i}"
+            lods[name] = inspect([name], [], profile, args.strict_warnings)
+        report = dict(
+            passed=all(r["passed"] for r in lods.values()),
+            profile_family=family,
+            lods=lods,
+        )
+    else:
+        report = inspect(
+            args.collection, args.collection_prefix, args.profile, args.strict_warnings
+        )
+    payload = json.dumps(report, indent=2, ensure_ascii=False)
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(payload + "\n", encoding="utf-8")
+    elif args.all_lods:
+        print(payload)
     if not report["passed"] and not args.report_only:
         return 1
     return 0

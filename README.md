@@ -169,7 +169,8 @@ uv run pre-commit install
 - [airports/ROMY/scenery/README.md](airports/ROMY/scenery/README.md) — 全 7 施設の両シム統合ビルド・座標キャリブレーション・実機検証記録
 - [airports/ROMY/scenery/terminal/README.md](airports/ROMY/scenery/terminal/README.md) — 旅客ターミナル v3（Showcase-Practical）の設計・ベイク・QA・実機検証詳細
 - [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) — シーナリー向け 3D アセット制作規約（トポロジ・対称性・UV・PBR・LOD・命名規則・実編集テスト）
-- [docs/WORKFLOW.md](docs/WORKFLOW.md) — 最小疎通試験から全施設再構築・両シミュレーター検証までの工程
+- [docs/WORKFLOW.md](docs/WORKFLOW.md) — 新規空港グリーンフィールド直結ルートおよび既存リファレンス再構築ルートの工程
+- [docs/MANIFEST_SCHEMA.md](docs/MANIFEST_SCHEMA.md) — `airport.json` / `manifest.json` 契約と新規空港クイックスタート（`init_airport.py` / `doctor.py`）
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — 開発環境構築、チェック手順、公開禁止ファイルルール
 - [AGENTS.md](AGENTS.md) — AI エージェントおよび開発者向けの必須手順
 - [LICENSING.md](LICENSING.md) — ライセンスと再配布条件

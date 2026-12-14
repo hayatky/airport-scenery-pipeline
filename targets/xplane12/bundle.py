@@ -2,6 +2,7 @@
 """Build one airport overlay. Use python -m targets.xplane12.bundle."""
 
 import math
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -94,8 +95,15 @@ def verify(source, decoded):
         raise ValueError(f"Unexpected DSF placements: {remaining}")
 
 
-def airport_without_jetways(source):
-    """Keep the installed ROMY definition, including all ground and ATC data."""
+def check_jetways(count, expected, icao):
+    if expected is None and icao == "ROMY":
+        expected = 3
+    if count < 1 or (expected is not None and count != expected):
+        raise ValueError(f"Unexpected {icao} jetway count: {count}")
+
+
+def airport_without_jetways(source, icao="ROMY", expected_jetways=None):
+    """Keep the installed airport definition, including all ground and ATC data."""
     rows = []
     removed = 0
     with source.open(encoding="utf-8-sig") as stream:
@@ -110,31 +118,32 @@ def airport_without_jetways(source):
             if code in {"1", "16", "17", "99"}:
                 if rows:
                     break
-                if code != "1" or fields[4] != "ROMY":
+                if code != "1" or fields[4] != icao:
                     continue
             if not rows and code != "1":
                 continue
             if code == "1500":
                 removed += 1
             elif code == "1501":
-                raise ValueError("Unexpected custom jetway at ROMY")
+                raise ValueError(f"Unexpected custom jetway at {icao}")
             else:
                 rows.append(line.rstrip())
         else:
-            raise ValueError("Missing or incomplete ROMY airport")
-    if removed != 3 or not any(row.startswith("100 ") for row in rows):
-        raise ValueError("Unexpected ROMY runway or jetway data")
+            raise ValueError(f"Missing or incomplete {icao} airport")
+    check_jetways(removed, expected_jetways, icao)
+    if not any(row.startswith("100 ") for row in rows):
+        raise ValueError(f"Unexpected {icao} runway or jetway data")
     return "\n".join([*header, "", *rows, "", "99", ""])
 
 
-def retain_airport_detail(lines, global_lines):
-    """An apt.dat override also disables all FILTER ROMY scenery in Global Airports."""
+def retain_airport_detail(lines, global_lines, icao="ROMY", expected_jetways=None):
+    """An apt.dat override also disables all filtered scenery in Global Airports."""
     ids = [
         s.split()[-1]
         for s in global_lines
         if s.startswith("PROPERTY sim/filter/aptid ")
     ]
-    target = ids.index("ROMY")
+    target = ids.index(icao)
     offset = sum(s.startswith("OBJECT_DEF ") for s in lines)
     boxes = {"obj": [], "fac": []}
     for line in lines:
@@ -178,30 +187,57 @@ def retain_airport_detail(lines, global_lines):
                 "fac", *first.split()[1:3]
             ):
                 detail.extend(block)
-    if jetways != 3 or not detail:
-        raise ValueError("Unexpected Global Airports ROMY DSF")
+    check_jetways(jetways, expected_jetways, icao)
+    if not detail:
+        raise ValueError(f"Unexpected Global Airports {icao} DSF")
     start = next(i for i, s in enumerate(lines) if s.startswith("OBJECT "))
     return lines[:start] + definitions + lines[start:] + detail
 
 
-def bundle(root, pairs, tool, global_data=None):
+def dsf_tile(lat, lon):
+    lat, lon = math.floor(lat), math.floor(lon)
+    return (
+        Path(f"{lat // 10 * 10:+03d}{lon // 10 * 10:+04d}")
+        / f"{lat:+03d}{lon:+04d}.dsf"
+    )
+
+
+def bundle(
+    root,
+    pairs,
+    tool,
+    global_data=None,
+    *,
+    icao="ROMY",
+    package_name="ROMY_Miyako",
+    expected_jetways=None,
+):
+    if not re.fullmatch("[A-Z]{4}", icao) or not re.fullmatch(
+        "[A-Za-z0-9_-][A-Za-z0-9 _-]*", package_name
+    ):
+        raise ValueError("Invalid ICAO or package name")
     models = inputs(pairs)
     lat, lon, lines = overlay(models)
     root.mkdir(parents=True, exist_ok=False)
-    package = root / "Custom Scenery/ROMY_Miyako"
+    package = root / "Custom Scenery" / package_name
     if any(cfg.get("replace_airport_jetways") for _, cfg in models):
         if global_data is None:
             raise ValueError(
                 "Jetway replacement needs --global-data (Global Airports/Earth nav data)"
             )
-        airport = airport_without_jetways(global_data / "apt.dat")
+        airport = airport_without_jetways(
+            global_data / "apt.dat", icao, expected_jetways
+        )
         decoded = root / "global-airports.txt"
         subprocess.run(
-            [tool, "--dsf2text", global_data / "+20+120/+24+125.dsf", decoded],
+            [tool, "--dsf2text", global_data / dsf_tile(lat, lon), decoded],
             check=True,
         )
         lines = retain_airport_detail(
-            lines, decoded.read_text(encoding="utf-8").splitlines()
+            lines,
+            decoded.read_text(encoding="utf-8").splitlines(),
+            icao,
+            expected_jetways,
         )
         nav = package / "Earth nav data"
         nav.mkdir(parents=True)
@@ -220,9 +256,8 @@ def bundle(root, pairs, tool, global_data=None):
 
 
 def compile_overlay(root, package, tool, lat, lon, lines):
-    folder = package / "Earth nav data" / f"{lat // 10 * 10:+03d}{lon // 10 * 10:+04d}"
-    folder.mkdir(parents=True)
-    dsf = folder / f"{lat:+03d}{lon:+04d}.dsf"
+    dsf = package / "Earth nav data" / dsf_tile(lat, lon)
+    dsf.parent.mkdir(parents=True)
     source, decoded = root / "overlay.txt", root / "decoded.txt"
     source.write_text("\n".join(lines) + "\n", encoding="ascii")
     subprocess.run([tool, "--text2dsf", source, dsf], check=True)
@@ -234,5 +269,16 @@ if __name__ == "__main__":
     cli = parser(__doc__)
     cli.add_argument("--dsftool", type=Path, required=True)
     cli.add_argument("--global-data", type=Path)
+    cli.add_argument("--icao", default="ROMY")
+    cli.add_argument("--package-name", default="ROMY_Miyako")
+    cli.add_argument("--expected-jetways", type=int)
     args = cli.parse_args()
-    bundle(args.output, args.asset, args.dsftool, args.global_data)
+    bundle(
+        args.output,
+        args.asset,
+        args.dsftool,
+        args.global_data,
+        icao=args.icao,
+        package_name=args.package_name,
+        expected_jetways=args.expected_jetways,
+    )

@@ -17,7 +17,7 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 
 ### 1. X-Plane 12 向けテクスチャのパッキング
 
-共通 PBR ソーステクスチャから `tools/pack_textures.py` で X-Plane 12 形式を生成する（2 のべき乗サイズを維持。複数材質アセットではセットごとに独立解像度［例：屋根・壁 4K、トリム 2K、遠景 1K、ガラス 512］を保持できる）。なお現行の `pack_textures.py` はセットごとに同一寸法の 5 マップ（`BaseColor`, `Normal`, `Roughness`, `Metallic`, `AO`）を必須とし、`targets/xplane12/check_obj.py` も `_LIT` を必須としているため、定数パラメーターや非発光セットでも定数画像・黒の `Emissive` 画像を用意する：
+共通 PBR ソーステクスチャから `tools/pack_textures.py` で X-Plane 12 形式を生成する（2 のべき乗サイズを維持。複数材質アセットではセットごとに独立解像度［例：屋根・壁 4K、トリム 2K、遠景 1K、ガラス 512］を保持できる）。省略マップがある場合は `--fill-missing` を使うと、フラット Normal・定数 Roughness/Metallic・白 AO・非発光黒 Emissive が自動補完される：
 
 | X-Plane テクスチャ | チャンネル構成 | 備考 |
 | --- | --- | --- |
@@ -29,12 +29,12 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 
 > **重要（`BLEND_GLASS` 禁止）**：`BLEND_GLASS` は航空機用であり、シーナリー（`EXPORT_TYPE_SCENERY` / `INSTANCED_SCENERY`）では使用できません（XPlane2Blender でもエラーになります）。シーナリー用ガラスに `BLEND_GLASS` を指定しないでください。
 
-1. **単一アトラスの施設**は XPlane2Blender でコレクション単位に Root Collection を設定して書き出し、**複数材質の大型建築**は `xplane12/placement.json` を事前生成したうえで `targets/xplane12/export_obj.py` によりセット別 OBJ8 に書き出す。`export_obj.py` は各 LOD コレクション直下（`col.objects`）の未評価メッシュ（`obj.data`）を読むため、書き出し用コピーで子コレクションを平坦化し必要なモディファイアーを適用したうえで、QA と書き出し後の部品・三角形数を照合する。
+1. **単一アトラスの施設**（ガラスなし施設 `has_glass: false` を含む）は XPlane2Blender でコレクション単位に Root Collection を設定して書き出し、**複数材質の大型建築**は `xplane12/placement.json` を事前生成したうえで `targets/xplane12/export_obj.py` によりセット別 OBJ8 に書き出す。書き出し前に `inspect_asset.py --all-lods` の `nested_collection_objects` と `unapplied_modifier_objects` が空であることを確認する。
 2. マテリアル／OBJ 設定を確認する：
    - `NORMAL_METALNESS` 有効、`GLOBAL_specular 1.0`
-   - **ガラス表現**：通常のアルファ透過と描画順（不透明な内装・外殻を先に描き、透過ガラスを後に描く）を基本とし、複数材質建築では透過部を専用 OBJ に分離して遠景 LOD では不透明窓表現へ切り替える。
+   - **ガラス表現**：通常のアルファ透過と描画順（不透明な内装・外殻を先に描き、透過ガラスを後に描く）を基本とし、複数材質建築では透過部を専用 OBJ に分離して遠景 LOD では不透明窓表現へ切り替える。ガラスを持たない不透明施設は `manifest.json` に `"has_glass": false` を指定する。
    - LOD 距離を設定する（例：`LOD0` 0–500 m、`LOD1` 500–2000 m、`LOD2` 2000–8000 m、`LOD3` 8000–16000 m）。
-   - `_LIT` テクスチャを割り当てる（非発光時は黒画像）。
+   - `_LIT` テクスチャを割り当てる（非発光時は `--fill-missing` で黒画像を自動生成）。
 3. 生成された `.obj` の自動検査を確認する（`export_obj.py` は内部から `targets/xplane12/check_obj.py` の `validate()` を呼び出す。`check_obj.py` 単体には CLI がないため単体呼び出し時は Python から `validate()` を呼ぶ）：
    - ヘッダーの `TEXTURE`, `TEXTURE_NORMAL`, `TEXTURE_LIT`, `NORMAL_METALNESS` を確認する。
    - 描画命令セクションの `ATTR_LOD` 範囲、各 LOD の `TRIS`（頂点・三角形数・描画順）を確認する。
@@ -42,12 +42,12 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 #### 大型建築の多 OBJ 分割と遠景 `ATTR_LOD` 規約
 
 - OBJ8 は 1 OBJ につき 1 テクスチャセットを使う。屋根、外壁、トリム、ガラス、遠景などセットごとに OBJ を分け、**すべて建物基準のローカル原点 `(0, 0, 0)` を共有する**（部位ごとの中心へ原点を移さない）。DSF／WED では全 OBJ に同一の緯度・経度・高さ・真方位を与える。
-- **遠景専用 OBJ（例：`Lod3`）の開始距離 `0` と近距離描画命令**：先頭の `ATTR_LOD` が `0` 以外から始まると `W/OBJ` 警告の原因になるだけでなく、**先頭区間が空（描画命令なし）の `ATTR_LOD 0 <near>` だと X-Plane 12 実機で遠景外壁が近景でも露出して室内を遮蔽することがある**。`targets/xplane12/export_obj.py` の実装どおり、LOD0〜2 の地中に埋まる基礎底面（例：2 三角形）を `Lod3` 側へ移して近距離区間にも実描画命令（`TRIS`）を持たせ、遠距離区間 `ATTR_LOD <near> <far>` で遠景外殻を描画する。
+- **遠景専用 OBJ（例：`Lod3`）の開始距離 `0` と近距離描画命令**：先頭の `ATTR_LOD` が `0` 以外だと `W/OBJ` 警告になり、空（描画命令なし）の `ATTR_LOD 0 <near>` だと実機で遠景外壁が近景露出して室内を遮蔽することがある。`targets/xplane12/export_obj.py` は基礎底面 2 三角形が存在すればそれを移設し、存在しない一般形状（L 字・複合棟等）では地中の極小ダミー底面 2 三角形（`Z = -0.5 m`）を自動挿入して近距離区間にも実描画命令（`TRIS`）を持たせる。
 
 ### 3. パッケージ統合・除外・配置（DSFTool / WED）
 
-1. Custom Scenery パッケージ（例：`ROMY_Miyako/`）を作成し、`objects/` に `.obj` とテクスチャ、`Earth nav data/` に DSF（必要に応じ `apt.dat`）を配置する。
-   - **DSFTool 経路（統合ビルド）**：`targets/xplane12/bundle.py` は `DSFTool` で DSF を直接生成・逆変換検証する（WED プロジェクトは生成しない）。現行の `bundle.py` は ROMY の ICAO・DSF タイル・搭乗橋 3 基・パッケージ名を固定しているため、別空港へ適用する際は識別子・タイル・期待件数・出力名を差し替える。
+1. Custom Scenery パッケージ（例：`<ICAO>_<Name>/`）を作成し、`objects/` に `.obj` とテクスチャ、`Earth nav data/` に DSF（必要に応じ `apt.dat`）を配置する。
+   - **DSFTool 経路（統合ビルド）**：`targets/xplane12/bundle.py` に `--icao <ICAO> --package-name <Name> [--expected-jetways <N>]` を渡して実行する（Global Airports の入力 DSF タイルは配置座標から動的算出される。WED プロジェクトは生成しない）。
    - **WED 検証経路**：WED で GUI 検証を行う場合は、生成済みパックの作業コピーへ `Import DSF` して `Validate`（Target: X-Plane 12、エラー 0 件）と `Export Scenery Pack` を確認する。
 2. 既存シーナリー（Global Airports / Gateway）との重複を避けるため、対象範囲へ **Exclusion Zone（Objects / Facades）** を配置する。
    - フェンスや壁などのファサード（`.fac`、例：`fence_Wall-2m_03.fac`）を限定除去する場合は、**そのファサードの始点ノードが除外矩形内に入る**ことを展開済み DSF で確認し、周囲の不要な消去を避ける。
@@ -81,3 +81,11 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 - [ ] 使用した Blender / XPlane2Blender / WED / DSFTool / X-Plane 12 のバージョン
 
 ※ 実機未確認の項目は「未検証」と明記すること。SDK 本体や X-Plane 付属ファイルはリポジトリへコミットしない。
+
+#### 実機フィードバック後の最短増分修正（Fast-Loop）
+
+| 実機で見つかった問題 | 再ベイク不要で差し替える最小対象 |
+| --- | --- |
+| 接地ずれ・傾斜による床埋没 | `manifest.json` の `xplane12_placement`（`ground_offset_m`, `grade_x`）→ `export_obj.py` + `bundle.py` のみ再実行 |
+| 既定フェンス・壁の残存 | 展開済み Global Airports DSF で始点ノード特定 → `manifest.json` の `xplane12_exclusions` 追加 → `bundle.py` のみ再実行 |
+| 夜間発光の強弱・ガラス透過 | `Emissive` / `Glass` ソース画像のみ更新 → `pack_textures.py` → 配置先テクスチャ更新 |

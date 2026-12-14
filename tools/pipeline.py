@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Verify tracked ROMY inputs, retrieve immutable assets and report conversion work."""
+"""Verify airport inputs, retrieve immutable assets and report conversion work."""
 
 import argparse
 import hashlib
@@ -10,6 +10,7 @@ import sys
 import tempfile
 import urllib.request
 from pathlib import Path
+from uuid import UUID
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "hayatky/airport-scenery-pipeline"
@@ -30,8 +31,17 @@ def digest(path):
 
 
 def assets(folder, config, mode, include_extras):
+    legacy = "model/ROMY.blend"
+    defaults = config.get(
+        "default_assets", [legacy] if legacy in config["assets"] else []
+    )
+    check(
+        isinstance(defaults, list)
+        and all(isinstance(n, str) and n in config["assets"] for n in defaults),
+        "Invalid default_assets",
+    )
     for name, expected in config["assets"].items():
-        if not include_extras and name != "model/ROMY.blend":
+        if not include_extras and name not in defaults:
             continue
         check(
             ".." not in name
@@ -72,7 +82,45 @@ def assets(folder, config, mode, include_extras):
             print("OK", name)
 
 
+def facilities(folder):
+    names, guids = set(), set()
+    result = []
+    for path in sorted(folder.glob("scenery/*/manifest.json")):
+        data = read(path)
+        check(isinstance(data, dict), f"Invalid manifest: {path}")
+        asset = data.get("asset")
+        check(
+            isinstance(asset, str) and re.fullmatch(r"[A-Za-z0-9_-]+", asset),
+            f"Invalid asset in {path}",
+        )
+        check(asset.casefold() not in names, f"Duplicate asset: {asset}")
+        names.add(asset.casefold())
+        try:
+            guid = UUID(str(data.get("guid")))
+        except ValueError as exc:
+            raise ValueError(f"Invalid guid for {asset}") from exc
+        check(guid not in guids, f"Duplicate guid: {guid}")
+        guids.add(guid)
+        check(isinstance(data.get("placement"), dict), f"Missing placement for {asset}")
+        result.append(
+            dict(
+                name=path.parent.name,
+                asset=asset,
+                profile=data.get("profile", "building"),
+                guid=data["guid"],
+                placement=data["placement"],
+                verified_in_sim=data.get("verified_in_sim", False),
+                **({"instances": data["instances"]} if "instances" in data else {}),
+            )
+        )
+    return result
+
+
 def check_inputs(folder, cfg):
+    facilities(folder)
+    if not (folder / "references/images.json").is_file():
+        print(f"{cfg['icao']}: facility manifests OK")
+        return
     refs = folder / "references"
     images = read(refs / "images.json")
     gallery = (folder / "images/index.html").read_text(encoding="utf-8")
@@ -106,6 +154,9 @@ def check_inputs(folder, cfg):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["check", "fetch", "verify", "plan"])
+    parser.add_argument(
+        "--root", type=Path, default=ROOT, help="Project root containing airports/"
+    )
     parser.add_argument("--airport", default="ROMY")
     parser.add_argument(
         "--all",
@@ -114,34 +165,31 @@ def main():
     )
     args = parser.parse_args()
     check(re.fullmatch("[A-Z]{4}", args.airport), "Expected a four-letter ICAO code")
-    folder = ROOT / "airports" / args.airport
+    folder = args.root / "airports" / args.airport
     cfg = read(folder / "airport.json")
     check(
         cfg["icao"] == args.airport and re.fullmatch(r"v\d+\.\d+\.\d+", cfg["release"]),
         "Invalid manifest",
     )
     if args.command == "plan":
-        inventory = read(folder / "references/inventory.json")
-        pilot = cfg["pilot"]
-        parts = [inventory[key] for key in pilot["sections"]]
-        counts = {
-            k: sum(p[k] for p in parts)
-            for k in ("instances", "meshes_without_uv", "triangles")
-        }
         targets = [read(f) for f in sorted((ROOT / "targets").glob("*/target.json"))]
         check({t["id"] for t in targets} == {"xplane12", "msfs2024"}, "Missing target")
-        print(
-            json.dumps(
-                {
-                    "airport": cfg["icao"],
-                    "pilot": pilot,
-                    "source_counts": counts,
-                    "targets": targets,
-                },
-                indent=2,
-                ensure_ascii=False,
+        if (folder / "references/inventory.json").is_file():
+            inventory = read(folder / "references/inventory.json")
+            pilot = cfg["pilot"]
+            parts = [inventory[key] for key in pilot["sections"]]
+            counts = {
+                k: sum(p[k] for p in parts)
+                for k in ("instances", "meshes_without_uv", "triangles")
+            }
+            plan = dict(
+                airport=cfg["icao"], pilot=pilot, source_counts=counts, targets=targets
             )
-        )
+        else:
+            plan = dict(
+                airport=cfg["icao"], facilities=facilities(folder), targets=targets
+            )
+        print(json.dumps(plan, indent=2, ensure_ascii=False))
         return
     check_inputs(folder, cfg)
     assets(folder, cfg, args.command, args.all)

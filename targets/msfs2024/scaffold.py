@@ -3,10 +3,17 @@
 
 import argparse
 import json
+import re
 import shutil
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from uuid import UUID, uuid5
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from tools.bundle_inputs import placements
 
 # SDK Scenery XML Properties, Polygon/Attribute. No flattening or road exclusions.
 BUILDING_EXCLUSIONS = {
@@ -22,7 +29,17 @@ def write_xml(path, root):
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
-def write_project(root, package, asset, *, order_hint="CUSTOM_LOCAL_SCENERY"):
+def write_project(
+    root,
+    package,
+    asset,
+    *,
+    order_hint="CUSTOM_LOCAL_SCENERY",
+    creator="ROMY",
+    version="0.1.0",
+):
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", package):
+        raise ValueError("Invalid package name")
     project = ET.Element(
         "Project",
         Version="2",
@@ -36,20 +53,23 @@ def write_project(root, package, asset, *, order_hint="CUSTOM_LOCAL_SCENERY"):
     ET.SubElement(definitions, "Package").text = f"PackageDefinitions\\{package}.xml"
     write_xml(root / "Project.xml", project)
 
-    definition = ET.Element("AssetPackage", Version="0.1.0")
+    definition = ET.Element("AssetPackage", Version=version)
     ET.SubElement(definition, "PackageOrderHint").text = order_hint
     item = ET.SubElement(definition, "ItemSettings")
     for key, value in dict(
-        ContentType="SCENERY", Title=asset, Manufacturer="", Creator="ROMY"
+        ContentType="SCENERY", Title=asset, Manufacturer="", Creator=creator
     ).items():
         ET.SubElement(item, key).text = value
     flags = ET.SubElement(definition, "Flags")
     ET.SubElement(flags, "VisibleInStore").text = "false"
     ET.SubElement(flags, "CanBeReferenced").text = "false"
     groups = ET.SubElement(definition, "AssetGroups")
-    for name, kind, version in [("modelLib", "ModelLib", "1"), ("scene", "BGL", "0")]:
+    for name, kind, type_version in [
+        ("modelLib", "ModelLib", "1"),
+        ("scene", "BGL", "0"),
+    ]:
         group = ET.SubElement(groups, "AssetGroup", Name=name)
-        ET.SubElement(group, "Type", Version=version).text = kind
+        ET.SubElement(group, "Type", Version=type_version).text = kind
         ET.SubElement(ET.SubElement(group, "Flags"), "FSXCompatibility").text = "false"
         ET.SubElement(group, "AssetDir").text = f"PackageSources\\{name}\\"
         ET.SubElement(group, "OutputDir").text = f"scenery\\{package}\\{name}\\"
@@ -118,15 +138,19 @@ def add_exclusions(scene, config):
             ET.SubElement(polygon, "Vertex", lat=str(lat), lon=str(lon))
 
 
+def add_airport(scene, airport):
+    if set(airport) != {"name", "ident", "lat", "lon", "alt"}:
+        raise ValueError("Unsupported airport override")
+    return ET.SubElement(scene, "Airport", **{k: str(v) for k, v in airport.items()})
+
+
 def add_object(scene, config, p):
     guid = "{" + str(UUID(config["guid"])).upper() + "}"
     parent = scene
     if airport := p.get("msfs_control_tower_airport"):
         # A procedural Tower belongs to the airport. Supply its replacement
         # as a child, since an empty Tower can generate another stock model.
-        if set(airport) - {"name", "ident", "lat", "lon", "alt"}:
-            raise ValueError("Unsupported airport override")
-        apt = ET.SubElement(scene, "Airport", **{k: str(v) for k, v in airport.items()})
+        apt = add_airport(scene, airport)
         ET.SubElement(apt, "DeleteAirport", deleteAllControlTowers="TRUE")
         parent = ET.SubElement(
             apt, "Tower", lat=str(p["lat"]), lon=str(p["lon"]), alt=airport["alt"]
@@ -154,11 +178,27 @@ def project_xml(root, config):
     write_model(sources / "modelLib", config)
     scene = ET.Element("FSData", version="9.0")
     add_exclusions(scene, config)
-    add_object(scene, config, config["placement"])
+    # Keep the primary placement first in standalone projects.
+    base = config["placement"]
+    for p in sorted(
+        placements(config, "msfs2024"),
+        key=lambda p: any(p[k] != base.get(k) for k in ("lat", "lon", "heading")),
+    ):
+        add_object(scene, config, p)
     write_xml(sources / "scene" / "placement.xml", scene)
 
 
-def stage_lod(source, library, asset, prefix, lod, *, official=False):
+def stage_lod(
+    source,
+    library,
+    asset,
+    prefix,
+    lod,
+    *,
+    official=False,
+    has_glass=True,
+    lod_materials=None,
+):
     """Rebind by glTF material slot, independent of Blender's image order."""
     stem = f"{asset}_LOD{lod}"
     doc = json.loads((source / f"{stem}.gltf").read_text(encoding="utf-8"))
@@ -167,12 +207,30 @@ def stage_lod(source, library, asset, prefix, lod, *, official=False):
         raise ValueError(f"Unexpected buffer for {stem}")
     bindings = {}
     multi = isinstance(prefix, dict)
+    roles = None
+    if isinstance(lod_materials, list):
+        if len(lod_materials) != 4:
+            raise ValueError("Expected four LOD material lists")
+        roles = lod_materials[lod]
+    elif lod_materials is not None:
+        roles = lod_materials.get(str(lod), lod_materials.get(f"LOD{lod}"))
+    if roles is not None:
+        if not isinstance(roles, list) or not roles:
+            raise ValueError(f"Invalid materials for {stem}")
+        roles = [role.removeprefix(f"M_{asset}_") for role in roles]
+        if not has_glass and "Glass" in roles:
+            raise ValueError(f"Unexpected glass for {stem}")
     if multi:
-        expected = {
-            f"M_{asset}_{role}": value
-            for role, value in prefix.items()
-            if "Lod3" not in prefix or (role == "Lod3") == (lod == 3)
-        }
+        if roles is None:
+            roles = [
+                role
+                for role in prefix
+                if ("Lod3" not in prefix or (role == "Lod3") == (lod == 3))
+                and (has_glass or role != "Glass")
+            ]
+        if not set(roles) <= prefix.keys():
+            raise ValueError(f"Unknown materials for {stem}")
+        expected = {f"M_{asset}_{role}": prefix[role] for role in roles}
         if sorted(m["name"] for m in doc["materials"]) != sorted(expected):
             raise ValueError(f"Unexpected materials for {stem}")
     if official:
@@ -180,7 +238,8 @@ def stage_lod(source, library, asset, prefix, lod, *, official=False):
         if convention["tangent_space_convention"] != "DirectX":
             raise ValueError("Expected DirectX normal convention")
         modes = sorted(m.get("alphaMode", "OPAQUE") for m in doc["materials"])
-        if not multi and modes != (["BLEND", "OPAQUE"] if lod < 3 else ["OPAQUE"]):
+        glass = "Glass" in roles if roles is not None else has_glass and lod < 3
+        if not multi and modes != (["BLEND", "OPAQUE"] if glass else ["OPAQUE"]):
             raise ValueError(f"Unexpected materials for {stem}")
     for mat in doc["materials"]:
         base = expected[mat["name"]] if multi else prefix
@@ -269,6 +328,8 @@ def stage_model(work, config, library, *, official=False):
             sets,
             i,
             official=official,
+            has_glass=config.get("has_glass", True),
+            lod_materials=config.get("lod_materials"),
         )
         for i in range(4)
     ]

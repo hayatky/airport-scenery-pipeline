@@ -119,6 +119,18 @@ PROFILES: dict[str, AssetProfile] = {
     "building_lod3": AssetProfile(
         name="building_lod3", max_triangles=300, max_materials=1
     ),
+    "hero_terminal": AssetProfile(
+        name="hero_terminal", max_triangles=60_000, max_materials=6
+    ),
+    "hero_terminal_lod1": AssetProfile(
+        name="hero_terminal_lod1", max_triangles=20_000, max_materials=6
+    ),
+    "hero_terminal_lod2": AssetProfile(
+        name="hero_terminal_lod2", max_triangles=5_000, max_materials=4
+    ),
+    "hero_terminal_lod3": AssetProfile(
+        name="hero_terminal_lod3", max_triangles=500, max_materials=1
+    ),
 }
 
 

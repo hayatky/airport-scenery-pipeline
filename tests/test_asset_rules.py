@@ -174,3 +174,30 @@ def test_warning_for_missing_below_grade_skirt() -> None:
 def test_unknown_profile_raises() -> None:
     with pytest.raises(ValueError, match="Unknown asset profile"):
         get_profile("nonexistent")
+
+
+@pytest.mark.parametrize(
+    ("profile", "triangles", "materials"),
+    [
+        ("hero_terminal", 60_000, 6),
+        ("hero_terminal_lod1", 20_000, 6),
+        ("hero_terminal_lod2", 5_000, 4),
+        ("hero_terminal_lod3", 500, 1),
+    ],
+)
+def test_hero_terminal_budget_boundaries(
+    profile: str, triangles: int, materials: int
+) -> None:
+    metrics = _valid_tower_metrics()
+    metrics["evaluated_triangles"] = triangles
+    metrics["materials"] = [f"material_{i}" for i in range(materials)]
+    assert evaluate_asset_metrics(metrics, profile)["passed"]
+
+    metrics["evaluated_triangles"] += 1
+    report = evaluate_asset_metrics(metrics, profile)
+    assert [error["rule"] for error in report["errors"]] == ["triangle_budget"]
+
+    metrics["evaluated_triangles"] = triangles
+    metrics["materials"].append("extra")
+    report = evaluate_asset_metrics(metrics, profile)
+    assert [error["rule"] for error in report["errors"]] == ["material_budget"]

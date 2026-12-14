@@ -39,6 +39,10 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
    - ヘッダーの `TEXTURE`, `TEXTURE_NORMAL`, `TEXTURE_LIT`, `NORMAL_METALNESS` を確認する。
    - 描画命令セクションで `ATTR_LOD` の範囲と各 LOD に割り当てられた `TRIS` ブロック（実際の頂点・三角形数と描画順）を確認する。
 
+#### 大型建築の分割
+
+OBJ8 は 1 OBJ につき 1 テクスチャセットを使う。屋根、外壁、木部、ガラスなどセットごとに Root Collection と OBJ を分け、建物基準のローカル原点 `(0,0,0)` を共有する。部位ごとの中心へ原点を移さない。各 OBJ に対応するテクスチャを割り当て、WED で全 OBJ の緯度・経度・高さ・真方位を一致させる。LOD 境界の前後で部位の隙間や二重描画がないか確認する。
+
 ### 3. WorldEditor（WED）での配置とパッケージ化
 
 1. Custom Scenery パッケージ（例：`ROMY_Miyako_PoC/`）を作成し、`objects/` に `.obj` とテクスチャを配置する。
@@ -46,7 +50,21 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 3. 座標キャリブレーション済みの緯度・経度・真方位で管制塔を配置する。
 4. WED の `Validate`（Target: X-Plane 12）を実行し、エラー 0 件を確認してから `Export Scenery Pack` を実行する。
 
+5. X-Plane 終了中に `Custom Scenery/scenery_packs.ini` の対象パックを `SCENERY_PACK *GLOBAL_AIRPORTS*` より上に置く。再起動後に `Log.txt` で読み込み順と参照切れを確認する。
+
+#### 既定搭乗橋をすべて置き換える場合
+
+1. DSF の搭乗橋の `.fac` と `.obj` を除外しても可動搭乗橋が残る。ローカルの Global Airports から対象空港だけを作業用に抽出し、その `apt.dat` からレコード種別 `1500` の対象行だけを除く（ROMY は 3 件）。インストール元は変更しない。
+2. 同じ空港 ID で上書きすると既定 DSF の空港別配置も無効になる。`targets/xplane12/bundle.py` を参照し、対象空港の FILTER に属する配置・ポリゴンから搭乗橋と置換対象を除き、灯火・標識などを引き継ぐ。`AreaFlood_*` 投光器は除外矩形内でも保持する。別空港を混入させない。
+3. 昼に自作搭乗橋だけが残り、標識も維持されること、夜に駐機域が照らされることを確認する（ROMY は投光器 12 基）。Global Airports 更新時は再生成する。抽出データを含むパックはローカル検証専用とする。
+
 ### 4. 実機検証と記録
+
+#### UDP で撮影条件を再現する
+
+1. 機種、気象、時刻、解像度、描画設定を固定する。UDP の `VEHX` で基準機体の緯度・経度・高度・姿勢を設定し、`CMND` でビューを選び、`DREF` で対応する書き込み可能な視点パラメーターを設定する。相対移動の累積を避け、各撮影前に基準状態へ戻す。
+2. 着陸灯、タキシー灯、航法灯、ビーコン、ストロボの 5 系統を OFF にし、機体側の表示または DataRef の読値と画面で消灯を確認する。機体灯が地面を照らしたまま投光器の明るさを判定しない。
+3. 視点ごとに送信値と実際の構図を保存し、読み込みが落ち着いてから昼夜を撮影する。変更前後で同じ時間幅のフレーム時間を採取し、中央値・95 パーセンタイルと VRAM を記録する。視点移動中のフレームは除く。
 
 実機（X-Plane 12）で以下を確認し、結果を検証記録（`airports/<ICAO>/scenery/<asset>/` または `work/`）に残す：
 

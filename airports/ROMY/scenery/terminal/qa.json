@@ -191,7 +191,46 @@
       "terminal_objects": 5,
       "jetways": 3,
       "area_flood_lights": 12,
-      "verified_in_sim": false
+      "verified_in_sim": false,
+      "in_sim": {
+        "date": "2026-12-14",
+        "version": "12.4.4-r2",
+        "visual": "fail",
+        "issues": [
+          "Wall obscures the lower entrance and bollards at the curb",
+          "Dark daytime seating and floor behind glass"
+        ],
+        "romy_errors": 0,
+        "w_obj": 0,
+        "baseline": "Phase 4 v2",
+        "metrics": [
+          "fps",
+          "mean_frame_ms",
+          "gpu_used_mib"
+        ],
+        "baseline_day": [
+          333.0,
+          3.003,
+          7375
+        ],
+        "baseline_night": [
+          336.8,
+          2.969,
+          7345
+        ],
+        "day": [
+          362.6,
+          2.758,
+          7415
+        ],
+        "night": [
+          350.8,
+          2.85,
+          7415
+        ],
+        "package_baseline_v2b_mib": 40.65,
+        "package_mib": 101.97
+      }
     },
     "msfs2024": {
       "files": 94,
@@ -202,7 +241,46 @@
       "warnings": 0,
       "identical_outputs": true,
       "placement_xml_identical_to_phase4c": true,
-      "verified_in_sim": false
+      "verified_in_sim": false,
+      "in_sim": {
+        "date": "2026-12-14",
+        "version": "1.9.36.0",
+        "visual": "fail",
+        "issues": [
+          "Daytime reflections obscure seating",
+          "Night entrance and interior too dark"
+        ],
+        "default_overlap_seen_at_terminal_or_tower": false,
+        "warm_cab_at_50m": true,
+        "baseline": "Phase 4C v2b",
+        "metrics": [
+          "fps",
+          "mean_event_interval_ms",
+          "gpu_used_mib"
+        ],
+        "baseline_day": [
+          101.52,
+          9.85,
+          10826.2
+        ],
+        "baseline_night": [
+          103.69,
+          9.65,
+          10647.0
+        ],
+        "day": [
+          100.9,
+          9.916,
+          11179.8
+        ],
+        "night": [
+          106.27,
+          9.412,
+          10560.0
+        ],
+        "package_baseline_v2b_mib": 164.08,
+        "package_mib": 220.12
+      }
     }
   },
   "previous_v2b": {

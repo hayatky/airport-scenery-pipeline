@@ -8,7 +8,24 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.sim_capture import environment as env
+
+
+def addon_version(folder, name):
+    path = folder / name / "__init__.py"
+    if path.is_file():
+        match = re.search(
+            r"""["']version["']\s*:\s*\((\d+),\s*(\d+),\s*(\d+)""",
+            path.read_text(encoding="utf-8", errors="replace"),
+        )
+        if match:
+            return ".".join(match.groups())
+    return None
 
 
 def run(*command):
@@ -51,24 +68,31 @@ def blender_path():
 def diagnose():
     windows = os.name == "nt"
     uv = shutil.which("uv")
-    uv_version = version(uv)
+    local_uv = Path.home() / ".local/bin/uv.exe"
     shim = (
         windows
         and bool(uv)
         and (
-            not uv_version
+            Path(uv).suffix.lower() in {".bat", ".cmd"}
             or any(
                 part.lower() in {"windowsapps", "shims", "links"}
                 for part in Path(uv).parts
             )
         )
     )
-    if windows and not uv_version:
-        local_uv = Path.home() / ".local/bin/uv.exe"
-        if local_uv.is_file():
-            uv_version = version(local_uv)
+    uv_version = version(
+        local_uv if windows and local_uv.is_file() else None if shim else uv
+    )
     blender = blender_path()
-    auth = run("gh", "auth", "status")
+    bv = version(blender)
+    program = Path(os.getenv("PROGRAMFILES", "C:/Program Files"))
+    gh = env.executable(
+        "GH_EXE",
+        "gh",
+        program / "GitHub CLI/gh.exe",
+        env.local() / "Programs/GitHub CLI/gh.exe",
+    )
+    auth = run(gh, "auth", "status") if gh else None
     fonts = (
         [Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"]
         if windows
@@ -82,7 +106,7 @@ def diagnose():
         python=platform.python_version(),
         uv=uv_version,
         blender_found=bool(blender),
-        blender_version=version(blender),
+        blender_version=bv,
         japanese_fonts=[
             label
             for label, pattern in (
@@ -93,31 +117,28 @@ def diagnose():
             )
             if any(any(folder.glob(pattern)) for folder in fonts)
         ],
-        gh_installed=bool(shutil.which("gh")),
+        gh_installed=bool(gh),
         gh_authenticated=auth is not None and auth.returncode == 0,
     )
     if windows:
-        xp = Path(os.environ.get("XPLANE_ROOT", r"C:\X-Plane 12"))
-        sdk = Path(os.environ.get("MSFS_SDK", r"C:\MSFS 2024 SDK"))
-        local = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
-        roaming = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming"))
+        xp = env.xplane()
+        community = env.community()
+        addons = (
+            Path(os.getenv("APPDATA", Path.home() / "AppData/Roaming"))
+            / "Blender Foundation/Blender"
+            / ".".join((bv or "unknown").split(".")[:2])
+            / "scripts/addons"
+        )
         report.update(
             uv_shim_warning=shim,
-            fspackagetool=bool(shutil.which("fspackagetool.exe"))
-            or (sdk / "Tools/bin/fspackagetool.exe").is_file(),
-            dsftool=bool(shutil.which("DSFTool.exe"))
-            or (xp / "Tools/DSFTool.exe").is_file(),
-            community=Path(os.environ["MSFS_COMMUNITY"]).is_dir()
-            if "MSFS_COMMUNITY" in os.environ
-            else (
-                roaming / "Microsoft Flight Simulator 2024/Packages/Community"
-            ).is_dir()
-            or any(
-                local.glob(
-                    "Packages/Microsoft.Limitless_*/LocalCache/Packages/Community"
-                )
-            ),
-            custom_scenery=(xp / "Custom Scenery").is_dir(),
+            asobo_exporter=addon_version(addons, "io_scene_gltf2_msfs_2024"),
+            xplane2blender=addon_version(addons, "io_xplane2blender"),
+            fspackagetool=bool(env.sdk_file()),
+            simconnect=bool(env.sdk_file(True)),
+            dsftool=bool(env.dsftool()),
+            community=bool(community and community.is_dir()),
+            custom_scenery=bool(xp and (xp / "Custom Scenery").is_dir()),
+            gui_session=env.gui_status(),
         )
     return report
 

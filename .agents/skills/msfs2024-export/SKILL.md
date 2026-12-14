@@ -99,3 +99,7 @@ Windows PC の MSFS 2024 実機で以下を確認し、結果を `airports/<ICAO
 | 既定建物の重複残存 | Scenery Editor で有効な除外種別と反時計回り頂点を確認 → `manifest.json` の `msfs_building_exclusion` 更新 → `bundle.py` + `fspackagetool.exe` のみ再実行 |
 | 夜間の暗さ・白飛び・ガラス反射 | `manifest.json` の `msfs_night_emissive_scale` / `msfs_glass_factors` または `Emissive` / `Glass` 画像のみ更新 → `pack_textures.py` → `export_gltf.py` → `bundle.py` + SDK 再ビルド |
 | 配置ずれ・方位ずれ | `manifest.json` の `placement` のみ更新 → `bundle.py` + `fspackagetool.exe`（glTF 再出力不要） |
+
+### 共通ツールで確認する
+
+[Windows の検証手順](../../../docs/WORKFLOW.md)に従い、`tools/doctor.py --json` で Asobo Exporter、SDK、SimConnect と Community を確認する。`python -m tools.sim_capture.msfs2024 PROJECT_DIR` で統合プロジェクトを 2 回ビルドし、`python -m tools.sim_capture OUT --deploy SOURCE DEST` で配置を照合する。撮影は `python -m tools.sim_capture.capture viewpoints.json SHOTS` で予行し、試験飛行でのみ `--send` を追加する。

@@ -504,16 +504,30 @@ def inspect(collections, prefixes, profile, strict):
     return report
 
 
+def lod_collection(name, collections):
+    # The XPlane2Blender migration may rename roots while opening a file.
+    if name not in collections and name + ".000" in collections:
+        return name + ".000"
+    return name
+
+
 def main() -> int:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     args = parse_args(argv)
     if args.all_lods:
+        import bpy
+
         family = args.profile_family or args.profile.split("_lod")[0]
         lods = {}
         for i in range(4):
             name = f"{i + 1}0_LOD{i}"
             profile = family if i == 0 else f"{family}_lod{i}"
-            lods[name] = inspect([name], [], profile, args.strict_warnings)
+            lods[name] = inspect(
+                [lod_collection(name, bpy.data.collections)],
+                [],
+                profile,
+                args.strict_warnings,
+            )
         report = dict(
             passed=all(r["passed"] for r in lods.values()),
             profile_family=family,

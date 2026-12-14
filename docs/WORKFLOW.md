@@ -137,3 +137,21 @@ zsh check-regeneration.sh first-pass
 ```
 
 ※ シミュレーター未確認の工程は、成果物および記録ファイルに必ず「未検証」と明記します。
+
+## Windows でビルドと撮影を検証する
+
+PowerShell でリポジトリルートから実行します。以下の変数には対象空港の作業先を指定します。出力先は毎回新しく用意します。
+
+```powershell
+$uv = "$env:USERPROFILE\.local\bin\uv.exe"
+& $uv run --no-project python tools/doctor.py --json
+& $uv run python -m tools.sim_capture.msfs2024 $projectDir
+& $uv run python -m tools.sim_capture $auditDir --deploy $source $installed --pack $packName --airport $icao $lat $lon
+& $uv run python -m tools.sim_capture.capture $viewpoints $shotDir
+```
+
+1. `doctor` はパスやアカウント名を表示しません。アドオンの数値はインストールされたモジュールの宣言です。有効化と動作は書き出しで確認します。`uv_shim_warning` が真なら上記の実行ファイルを使います。自動検出できない場合は `MSFS_SDK`、`SIMCONNECT_DLL`、`FSPACKAGETOOL`、`MSFS_COMMUNITY`、`XPLANE_ROOT`、`DSFTOOL` を指定します。
+2. MSFS の実行には統合済みの専用作業フォルダー（`Project.xml` の親）を渡します。シムを終了してから実行し、2 回のリビルドで標準出力・標準エラー、BuilderLogError.txt の差分（必要なら `--log` で指定）、更新されたレポート、layout のサイズとファイル一覧、KTX2 の名前・ヘッダー、パッケージ全体の SHA-256 を検査します。
+3. 読み取り専用検査では `--deploy`（両シム共通）、`--pack`（Log.txt 内の対象名を含む行と DSF 読み込み）、`--airport`（Global Airports の対象タイルと apt.dat）を個別に使えます。ログの対象名がない行は自動判定の対象外です。既存ログの日時も確認してください。
+4. [撮影条件](MANIFEST_SCHEMA.md)を指定した撮影コマンドは既定で送信しません。実撮影は保存不要のローカル試験飛行でのみ `--send` を追加し、5 秒以内に対象シムを前面にします。画面ロック中や GUI を確認できない場合は中止します。機種・画角・日付・天候・解像度を固定し、MSFS は機体の固定を解除した状態から始めます。撮影後は位置・時刻・天候・視点が変わるため、フライトを再読み込みします。
+5. 各検査の `verification.json` は作業用です。X-Plane はフレーム時間、MSFS は Frame イベントの受信間隔と通知 FPS を記録します。時間は ms、p95 は昇順の 95% 位置を切り上げた値です。VRAM は計測直後の GPU ごとの使用量（MiB、取得不可は null）です。黒画面は失敗とし、輝度中央値と輝度 250 以上の画素数を記録します。外周のうち 3 辺以上がほぼ単色なら枠の疑いがあります。構図・夜間露出・オーバーレイは目視でも確認してください。撮影やビルドだけで `verified_in_sim` を変更しません。

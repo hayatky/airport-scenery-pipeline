@@ -76,3 +76,25 @@ uv run --no-project python -m targets.xplane12.bundle --icao RORS --package-name
 # MSFS 2024 統合（空港ごとにパラメータ指定）
 uv run --no-project python -m targets.msfs2024.bundle --package rors-shimojishima --title "RORS Shimojishima" --creator RORS ...
 ```
+
+## 6. 空港ごとの撮影条件
+
+`airports/<ICAO>/scenery/<sim>/viewpoints.json` にシミュレーターごとに保存します。下記は架空の撮影条件です。
+
+```json
+{
+  "icao": "RORS",
+  "sim": "xplane12",
+  "views": {
+    "apron_day": {"pose": [24.827, 125.145, 48, 180, -10], "utc_minutes": 180, "settle": 4, "duration": 10},
+    "apron_night": {"pose": [24.827, 125.145, 48, 180, -10], "utc_minutes": 780, "settle": 4, "duration": 10, "roi": [100, 200, 800, 600]}
+  }
+}
+```
+
+- `sim` は `xplane12` または `msfs2024`。視点名には英数字・ハイフン・下線を使います。
+- `pose` は機体基準点の緯度・経度・海抜高度（m）・真方位（度）・俯仰角（度、上向きが正）の順です。ロールは 0 度です。機種ごとの視点の高さと向きは事前に補正します。
+- `utc_minutes` は UTC 0 時からの分数（整数 0～1439）、`settle` は移動後の待機秒数（0 超～120）、`duration` は計測秒数（0 超～300）です。日付はシム側でそろえます。
+- 任意の `roi` はクライアント領域の左上を原点とした画素座標 [左, 上, 右, 下] です。右端・下端を含みません。省略時は画像全体を測ります。MSFS のみ任意の `weather_theme` で SDK のテーマ名を指定できます。適用結果は画面で確認してください。
+
+反復配置は `placement.instances` に記載します。従来のトップレベルの `instances` も読み込めます。両方を同時に指定するとエラーになります。

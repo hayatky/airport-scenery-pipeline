@@ -108,6 +108,11 @@ def test_instances(tmp_path, airport):
         (42, 0.25),
         (90, 0.25),
     ]
+    cfg["placement"]["instances"] = cfg["instances"]
+    with pytest.raises(ValueError, match="only once"):
+        list(placements(cfg, "xplane12"))
+    del cfg["instances"]
+    assert [item["heading"] for item in placements(cfg, "xplane12")] == [42, 90]
     project_xml(tmp_path, cfg)
     scene = ET.parse(tmp_path / "PackageSources/scene/placement.xml")
     assert len(scene.findall("SceneryObject")) == 2

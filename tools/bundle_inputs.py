@@ -63,7 +63,9 @@ def inputs(pairs):
 def placements(cfg, target):
     """Instances replace the single placement. Exclusions remain asset-wide."""
     base = cfg.get("placement", {})
-    instances = cfg.get("instances", [{}])
+    if "instances" in cfg and "instances" in base:
+        raise ValueError("Specify instances only once")
+    instances = cfg.get("instances", base.get("instances", [{}]))
     if not instances:
         raise ValueError("Empty instances")
     key = target + "_placement"

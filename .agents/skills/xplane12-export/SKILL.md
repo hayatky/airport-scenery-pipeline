@@ -89,3 +89,7 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 | 接地ずれ・傾斜による床埋没 | `manifest.json` の `xplane12_placement`（`ground_offset_m`, `grade_x`）→ `export_obj.py` + `bundle.py` のみ再実行 |
 | 既定フェンス・壁の残存 | 展開済み Global Airports DSF で始点ノード特定 → `manifest.json` の `xplane12_exclusions` 追加 → `bundle.py` のみ再実行 |
 | 夜間発光の強弱・ガラス透過 | `Emissive` / `Glass` ソース画像のみ更新 → `pack_textures.py` → 配置先テクスチャ更新 |
+
+### 共通ツールで確認する
+
+[Windows の検証手順](../../../docs/WORKFLOW.md)に従い、`tools/doctor.py --json` で DSFTool と Custom Scenery を確認する。`python -m tools.sim_capture OUT --deploy SOURCE DEST --pack NAME --airport ICAO LAT LON` で配置、ログ、既定施設を照合する。`python -m tools.sim_capture.capture viewpoints.json SHOTS` で条件を確認し、試験飛行でのみ `--send` を追加する。

@@ -68,3 +68,7 @@ README やリリースページ用の比較画像・実機スクリーンショ�
    - GitHub Releases へアセットをアップロードしたら、添付ファイルのバイト数一致、リリース本文に埋め込んだ画像 URL（`raw.githubusercontent.com/<repo>/<tag>/...`）の HTTP 200 応答を確認する。
    - `tools/pipeline.py fetch --all` は手元に欠損しているファイルだけを取得し既存ファイルはハッシュ照合のみ行うため、公開 URL からの新規取得検証は**空の作業コピーまたは一時先への新規ダウンロード**で実施し、全成果物の SHA-256 一致と `tools/pipeline.py verify --all`（過去の映像・楽曲を含む全登録ファイルが必要）の合格を確認する。
    - 最後に `git status` が `working tree clean` であり、検証に使ったシミュレーターの残存プロセスが 0 件であることを確認する。
+
+### Windows で検証記録を点検する
+
+`tools/doctor.py --json` でツールと GUI の状態を確認する。[共通ツールの手順](../../../docs/WORKFLOW.md)に従い、`python -m tools.sim_capture OUT --deploy SOURCE DEST` の結果、SDK ビルドと撮影の `verification.json` を確認する。ログ、画像、Global Airports の抽出結果は作業領域に留め、ドライランと実撮影の結果を区別する。

@@ -2,6 +2,7 @@
 
 import json
 import shutil
+import struct
 import sys
 from math import dist, radians
 from pathlib import Path
@@ -210,11 +211,18 @@ def animate(rig):
         action.use_fake_user = True
         anim.action = action
         for frame in (0, 25, 50, 75, 100):
+            # Explicit Euler channels prevent the exporter filling X with 1 radian.
+            if name == "Wheel_Orientation":
+                b.rotation_euler = (0, 0, 0)
             value = lo + (hi - lo) * frame / 100
             getattr(b, prop)[axis] = (
                 radians(value) if prop == "rotation_euler" else value
             )
-            b.keyframe_insert(data_path=prop, index=axis, frame=frame)
+            b.keyframe_insert(
+                data_path=prop,
+                index=-1 if name == "Wheel_Orientation" else axis,
+                frame=frame,
+            )
         for layer in action.layers:
             for strip in layer.strips:
                 for bag in strip.channelbags:
@@ -264,7 +272,38 @@ def asobo(work, collections):
     return finish
 
 
-def check_rig_export(doc):
+def check_wheel_orientation(doc, folder):
+    animation = next(a for a in doc["animations"] if a["name"] == "Wheel_Orientation")
+    (channel,) = animation["channels"]
+    target = channel["target"]
+    if (
+        target["path"] != "rotation"
+        or doc["nodes"][target["node"]]["name"] != "Orientation"
+    ):
+        raise ValueError("Unexpected Wheel_Orientation target")
+    sampler = animation["samplers"][channel["sampler"]]
+    acc = doc["accessors"][sampler["output"]]
+    if (acc["componentType"], acc["type"], acc["count"]) != (5126, "VEC4", 5):
+        raise ValueError("Expected five Wheel_Orientation float quaternions")
+    view = doc["bufferViews"][acc["bufferView"]]
+    start = view.get("byteOffset", 0)
+    offset = acc.get("byteOffset", 0)
+    stride = view.get("byteStride", 16)
+    if offset + 4 * stride + 16 > view["byteLength"]:
+        raise ValueError("Truncated Wheel_Orientation bufferView")
+    binary = folder / doc["buffers"][view["buffer"]]["uri"]
+    with binary.open("rb") as stream:
+        stream.seek(start)
+        data = stream.read(view["byteLength"])
+    keys = [struct.unpack_from("<4f", data, offset + i * stride) for i in range(5)]
+    if not all(abs(x) < 1e-4 and abs(z) < 1e-4 for x, _, z, _ in keys):
+        raise ValueError(f"Wheel_Orientation has pitch or roll: {keys}")
+    if not dist(keys[2], (0, 0, 0, 1)) < 1e-4:
+        raise ValueError(f"Wheel_Orientation is not neutral at 50%: {keys[2]}")
+    return keys
+
+
+def check_rig_export(doc, folder):
     nodes = doc["nodes"]
     by_name = {n["name"]: n for n in nodes}
     for name, height in (("Wheels_Elevation", -3), ("Wheels_Ground", -1)):
@@ -290,6 +329,7 @@ def check_rig_export(doc):
                 raise ValueError(f"Missing vertex attributes on {node['name']}")
     if set(ACTIONS) != {a["name"] for a in doc.get("animations", [])}:
         raise ValueError("Incomplete jetway animations")
+    return check_wheel_orientation(doc, folder)
 
 
 def finalize_official(path, packed):
@@ -407,7 +447,8 @@ def main(work, official):
             raise RuntimeError(result)
         paths.append(str(path))
         doc = json.loads(path.read_text(encoding="utf-8"))
-        check_rig_export(doc)
+        keys = check_rig_export(doc, path.parent)
+        print(f"{path.name} Wheel_Orientation: {keys}")
         col.hide_viewport = i != 0
     if official:
         finish(paths)

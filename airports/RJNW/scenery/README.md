@@ -35,3 +35,7 @@ MSFS 2024 では滑走路本体を残し、搭乗橋を含む統合時に[誘導
 各施設の `qa.json` の `msfs_iteration_3` は macOS での検査です。夜景は Cycles で MSFS 用の発光画像、発光倍率、ガラスのアルファ係数を適用した近似です。768×432、8サンプル、同じカメラで撮影した変更前後の画像全体を Pillow の L に変換しました。実機の測定値と直接比較できません。Windows では管制室の画面と赤色障害灯、入口の風除室と時計背後の窓、各棟の軒下を再撮影してください。
 
 [SDK の IK 例](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/models/model-xml-examples/)は Bone07 から Bone09 までを使い、中間節を X 方向に移動します。RJNW の glTF では上が Y です。[親に対する位置の制約](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/models/model-xml-properties/)を Y の −5〜−1 m として、昇降節を支持部から 3 m 下に置きました。上下各 2 m の可動幅と[車輪間の接地点](https://docs.flightsimulator.com/msfs2024/flighting/models-and-textures/modeling/landscape/jetways/)は維持しています。旧モデルでも LOD0 のタイヤ最下点は基準面上にありました。親と昇降節が同位置だったことが隙間の原因かは未確定です。GATE 1・2 で待機時と接続時のタイヤと地面を横から確認し、両方で Status 7 への到達を再確認してください。
+
+## MSFS 2024 の再生成（第4回）
+
+第3回の出力がある場合、Windows で新しい作業先に再生成するのは `jetway` と `tower` のみです。搭乗橋は可動モデルを再出力し、操舵中央での車輪の傾きと接地を確認してください。管制塔は操作盤と座席にも専用の UV 領域を追加したため、第4回の画像とモデルを必ず組み合わせてください。夜間に操作卓の前面と天板、操作盤、座席、赤色障害灯を確認します。実機での確認は未完了です。

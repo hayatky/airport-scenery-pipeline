@@ -5,8 +5,10 @@
 # Source trim, square size, offset from top left of red, sRGB indirect light.
 CAB = {
     "paint": (352, (0, 0), (105, 84, 61)),
-    "metal": (96, (384, 0), (82, 62, 43)),
-    "dark": (96, (384, 128), (42, 32, 23)),
+    "metal": (96, (384, 0), (115, 91, 67)),
+    "dark": (96, (384, 128), (90, 70, 51)),
+    "seal": (96, (384, 256), (72, 56, 41)),
+    "band": (96, (384, 384), (82, 64, 47)),
 }
 
 
@@ -18,12 +20,19 @@ def patches(atlas):
 
 
 def cab_uv(objects):
-    """Translate the two interior charts without resizing or touching the blend."""
+    """Translate the interior charts without resizing or touching the blend."""
     from airports.RJNW.scenery.tower.build import ATLAS
 
     atlas = ATLAS["Opaque"]
     for obj in objects:
-        if not obj.name.startswith(("RJNW_Tower_Ceiling_", "RJNW_Tower_Console_")):
+        if not obj.name.startswith(
+            (
+                "RJNW_Tower_Ceiling_",
+                "RJNW_Tower_Console_",
+                "RJNW_Tower_Controls_",
+                "RJNW_Tower_Seats_",
+            )
+        ):
             continue
         for loop in obj.data.uv_layers.active.data:
             u, v = loop.uv

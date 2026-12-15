@@ -88,14 +88,14 @@
     "simobject_dir": "simobject",
     "gates": [
       {
-        "gateName": "GATE_SMALL",
+        "gateName": "GATE",
         "parkingNumber": 1,
         "lat": 37.2948525,
         "lon": 136.9573758,
         "heading": 110.7
       },
       {
-        "gateName": "GATE_SMALL",
+        "gateName": "GATE",
         "parkingNumber": 2,
         "lat": 37.2950234,
         "lon": 136.9579207,

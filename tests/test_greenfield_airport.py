@@ -763,8 +763,8 @@ def test_rjnw_eight_facilities(tmp_path, monkeypatch):
 
     jets = scene.findall("Airport/Jetway")
     assert sorted((j.get("gateName"), j.get("parkingNumber")) for j in jets) == [
-        ("GATE_SMALL", "1"),
-        ("GATE_SMALL", "2"),
+        ("GATE", "1"),
+        ("GATE", "2"),
     ]
     instances = jetway["placement"]["instances"]
     gates = jetway["msfs_movable_jetway"]["gates"]
@@ -772,7 +772,7 @@ def test_rjnw_eight_facilities(tmp_path, monkeypatch):
     by_parking = {p["msfs_parking"]: p for p in instances}
     for gate in gates:
         pier = by_parking[gate["parkingNumber"]]
-        assert gate["gateName"] == pier["msfs_parking_type"]
+        assert pier["msfs_parking_type"] == "GATE_SMALL"
         north = math.radians(gate["lat"] - pier["lat"])
         east = math.radians(gate["lon"] - pier["lon"]) * math.cos(
             math.radians(pier["lat"])

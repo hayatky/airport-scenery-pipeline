@@ -158,6 +158,18 @@ def test_runway_only_attributes(tmp_path, network, field):
         scene_xml([(tmp_path, cfg)])
 
 
+@pytest.mark.parametrize(("name", "expected"), [(0, None), ("", None), (1, "1")])
+def test_runway_path_name(tmp_path, network, name, expected):
+    cfg = manifest("jetway")
+    cfg.pop("msfs_taxiway_network_path", None)
+    cfg["taxiway_network"] = network
+    network["taxiway_paths"][0].update(
+        type="RUNWAY", number="07", designator="NONE", name=name
+    )
+    path = scene_xml([(tmp_path, cfg)]).find("Airport/TaxiwayPath")
+    assert path.get("name") == expected
+
+
 def test_rjnw_ground_network():
     from airports.RJNW.scenery.jetway.taxiways import network
 
@@ -187,10 +199,13 @@ def test_rjnw_ground_network():
     linked = []
     for path in apt.findall("TaxiwayPath"):
         start, end = path.get("start"), path.get("end")
-        assert path.get("name") in names
+        assert float(path.attrib["weightLimit"]) > 0
         if path.get("type") == "RUNWAY":
+            assert "name" not in path.attrib
+            assert path.get("drawSurface") == path.get("drawDetail") == "FALSE"
             assert (path.get("number"), path.get("designator")) == ("07", "NONE")
         else:
+            assert path.get("name") in names
             assert not {"number", "designator"}.intersection(path.attrib)
         if path.get("type") == "PARKING":
             assert start in points

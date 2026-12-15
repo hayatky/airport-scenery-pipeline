@@ -192,7 +192,7 @@ def check_ms(work):
         assert int(a.get("parkingNumber")) == pier["msfs_parking"]
         for key in ("lat", "lon"):
             assert float(a[0].get(key)) == pier[key]
-        assert a.attrib == b.attrib and a.get("gateName") == "GATE_SMALL"
+        assert a.attrib == b.attrib and a.get("gateName") == "GATE"
         assert a[0].attrib == b[0].attrib and a[0].get("heading") == heading
     assert [g.get("parkingNumber") for g in airport.findall("Jetway")] == ["1", "2"]
     assert [

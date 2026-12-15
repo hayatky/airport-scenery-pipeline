@@ -150,6 +150,7 @@ def add_exclusions(scene, config):
             ET.SubElement(polygon, "Vertex", lat=str(lat), lon=str(lon))
 
 
+PATH_ATTRIBUTES = {"draw_surface": "drawSurface", "draw_detail": "drawDetail"}
 TAXIWAY_ELEMENTS = {
     "taxiway_points": ("TaxiwayPoint", "index type orientation lat lon"),
     "taxiway_parking": (
@@ -160,7 +161,8 @@ TAXIWAY_ELEMENTS = {
     "taxiway_paths": (
         "TaxiwayPath",
         "type start end width weightLimit surface centerLine centerLineLighted "
-        "leftEdge rightEdge leftEdgeLighted rightEdgeLighted number designator name",
+        "leftEdge rightEdge leftEdgeLighted rightEdgeLighted number designator name "
+        "drawSurface drawDetail draw_surface draw_detail",
     ),
 }
 NETWORK_FIELDS = {*TAXIWAY_ELEMENTS, "delete_all_taxiways"}
@@ -233,6 +235,16 @@ def add_taxiways(airport, network):
             for name, value in row.items():
                 if not isinstance(value, (str, int, float)):
                     raise ValueError(f"Invalid {tag} attribute: {name}")
+                if key == "taxiway_paths":
+                    if (
+                        row.get("type") == "RUNWAY"
+                        and name == "name"
+                        and value in ("", 0, "0")
+                    ):
+                        continue
+                    name = PATH_ATTRIBUTES.get(name, name)
+                    if name in attrs:
+                        raise ValueError(f"Duplicate TaxiwayPath attribute: {name}")
                 attrs[name] = (
                     str(value).upper() if isinstance(value, bool) else str(value)
                 )

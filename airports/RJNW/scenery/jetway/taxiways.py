@@ -37,7 +37,7 @@ def network():
                 start=start,
                 end=end,
                 width=width,
-                weightLimit=0,
+                weightLimit=500000,
                 surface="ASPHALT",
                 centerLine=kind != "RUNWAY",
                 centerLineLighted=False,
@@ -45,8 +45,16 @@ def network():
                 rightEdge="NONE",
                 leftEdgeLighted=False,
                 rightEdgeLighted=False,
-                name=name,
-                **({"number": "07", "designator": "NONE"} if kind == "RUNWAY" else {}),
+                **(
+                    dict(
+                        number="07",
+                        designator="NONE",
+                        draw_surface=False,
+                        draw_detail=False,
+                    )
+                    if kind == "RUNWAY"
+                    else dict(name=name)
+                ),
             )
         )
 

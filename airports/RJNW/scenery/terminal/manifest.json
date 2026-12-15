@@ -55,7 +55,7 @@
       }
     ]
   },
-  "verified_in_sim": false,
+  "verified_in_sim": true,
   "materials": {
     "Roof": "T_RJNW_Terminal_Roof",
     "Wall": "T_RJNW_Terminal_Wall",

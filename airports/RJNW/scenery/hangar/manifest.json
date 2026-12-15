@@ -56,7 +56,7 @@
       }
     ]
   },
-  "verified_in_sim": false,
+  "verified_in_sim": true,
   "lod_materials": [
     [
       "Opaque",

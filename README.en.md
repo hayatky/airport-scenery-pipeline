@@ -2,11 +2,13 @@
 
 [日本語](README.md) | **English**
 
+[Noto Satoyama Airport (RJNW / NTQ)](airports/RJNW/README.en.md) adds eight facilities built from public references. The airport guide covers installation, tests of both moving jetways at stands 3 and 4 in X-Plane 12 and MSFS 2024, and known limitations.
+
 An open-source airport scenery production pipeline built around Miyako Airport (`ROMY / MMY`, Okinawa, Japan). Starting from an AI-assisted high-detail reference model (`v0.1.0`, ~20.85M faces), all 7 primary airport buildings were cleanly rebuilt into **human-editable, production-grade 3D scenery assets** and verified live in both **X-Plane 12** and **Microsoft Flight Simulator 2024**.
 
 ![Miyako Airport Passenger Terminal: Original v0.1.0 vs Clean Rebuilt v3](airports/ROMY/scenery/images/compare_01_terminal.jpg)
 
-[Latest Release v0.2.0 (Dual-Sim Scenery & Blender Sources)](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) · [Dual-Sim Verification Log (JA)](airports/ROMY/scenery/README.md) · [Reference Airport & Interior v0.1.0 (JA)](airports/ROMY/README.md) · [Walkthrough Video & Music v0.1.1 (JA)](airports/ROMY/movie/README.md)
+[Miyako Airport v0.2.0 (Dual-Sim Scenery & Blender Sources)](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) · [Dual-Sim Verification Log (JA)](airports/ROMY/scenery/README.md) · [Reference Airport & Interior v0.1.0 (JA)](airports/ROMY/README.md) · [Walkthrough Video & Music v0.1.1 (JA)](airports/ROMY/movie/README.md)
 
 ---
 

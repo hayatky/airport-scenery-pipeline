@@ -47,7 +47,7 @@
       }
     ]
   },
-  "verified_in_sim": false,
+  "verified_in_sim": true,
   "materials": {
     "Opaque": "T_RJNW_Jetway_Opaque",
     "Glass": "T_RJNW_Jetway_Glass"

@@ -2,11 +2,13 @@
 
 **日本語** | [English](README.en.md)
 
+[のと里山空港（RJNW / NTQ）](airports/RJNW/README.md) では、公開資料から8施設を制作し、X-Plane 12 と MSFS 2024 の両方でスポット3・4の可動搭乗橋を検証しました。導入方法と実機での制約は空港別の README に記載しています。
+
 宮古空港（ROMY / MMY）を題材に、AI 支援で制作した高精細リファレンスモデル（v0.1.0・約 2,085 万面）を出発点として、**人間のシーナリー制作者がそのまま編集・保守できる品質の 3D アセット** へ全 7 施設をクリーンに再構築し、**X-Plane 12** と **Microsoft Flight Simulator 2024** の両シミュレーターで実機検証まで完了した制作パイプラインです。
 
 ![宮古空港の旅客ターミナル：オリジナル v0.1.0 とクリーン再構築 v3 の比較](airports/ROMY/scenery/images/compare_01_terminal.jpg)
 
-[最新リリース v0.2.0（両シム用シーナリー＆Blender ソース）](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) · [両シム統合検証記録](airports/ROMY/scenery/README.md) · [リファレンス空港全体と内装（v0.1.0）](airports/ROMY/README.md) · [音楽付き映像と楽曲（v0.1.1）](airports/ROMY/movie/README.md)
+[宮古空港 v0.2.0（両シム用シーナリー＆Blender ソース）](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) · [両シム統合検証記録](airports/ROMY/scenery/README.md) · [リファレンス空港全体と内装（v0.1.0）](airports/ROMY/README.md) · [音楽付き映像と楽曲（v0.1.1）](airports/ROMY/movie/README.md)
 
 ---
 

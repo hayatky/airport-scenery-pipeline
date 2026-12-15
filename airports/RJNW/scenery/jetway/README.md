@@ -1,6 +1,6 @@
 # 能登空港の搭乗橋 / RJNW Jetway
 
-スポット3・4で共用する可動部です。固定廊下は旅客棟に含まれます。Blender の編集用モデルと、シミュレーター別の可動モデルを分けて生成します。実機での接続試験は未実施です。
+スポット3・4で共用する可動部です。固定廊下は旅客棟に含まれます。Blender の編集用モデルと、シミュレーター別の可動モデルを分けて生成します。[両シミュレーターでの接続結果と制約](../../README.md)を参照してください。
 
 The editable source covers both bridges from the rotunda to the aircraft. The terminal owns the fixed piers. The commands below generate static previews, the XP12 animated object, and the MSFS SimObject source. Runtime docking and SDK compilation remain unverified.
 
@@ -16,7 +16,7 @@ The editable source covers both bridges from the rotunda to the aircraft. The te
 |3|37.2948525|136.9573758|110.7°|11.63 m|107.0°|1|
 |4|37.2950234|136.9579207|157.5°|10.64 m|156.2°|2|
 
-スポット4では公称11 mを下回る待機位置を表すため、各段に追加で0.18 mの縮みを許しました。実機での制限・干渉は未確認です。共通の静止配置は支点と方位を反映し、長さは11 mのままです。駐機長とキャブ角まで反映した個別ファイルは parked.py が出力します。
+スポット4では公称11 mを下回る待機位置を表すため、各段に追加で0.18 mの縮みを許しました。全可動域での干渉は未測定です。共通の静止配置は支点と方位を反映し、長さは11 mのままです。駐機長とキャブ角まで反映した個別ファイルは parked.py が出力します。
 
 ## 固定廊下との接続
 
@@ -26,13 +26,13 @@ terminal-v5 の両ピアの端に回転中心を合わせ、各駐機方位か�
 
 駐機時の曲面壁とトンネル開口は全LODで1°ごとに計4,240本の光線で確認しました。左側の中間壁（Curtain）は駐機時の−85°〜−55°を覆い、トンネルの半分の角度で動きます。X-Plane では剛体のまま回転し、MSFS では固定部と旋回部のボーンの重みを各50%にしたため、旋回角の半分の余弦に比例して半径が縮みます。両方式について、旋回角−60°〜+60°で高さ5 mからトンネル側の±23°を1°刻みで検査し、回転室の壁による遮蔽がないことを確認しました。旋回中は壁同士の継ぎ目に隙間が生じます。
 
-MSFS の GATE_SMALL 1・2 の支点は上表のピア端と一致します。生成した配置XMLの緯度・経度と方位を検査し、空港標高を218.9 mに設定しました。実機での接続は未確認です。
+MSFS の GATE_SMALL 1・2 の支点は上表のピア端と一致します。生成した配置XMLの緯度・経度と方位を検査し、空港標高を218.9 mに設定しました。両方で A320neo v2 の L1 に接続しました。
 
 ## MSFS 2024 の誘導路と駐機位置
 
 リポジトリ直下で `uv run python -m airports.RJNW.scenery.jetway.taxiways` を実行すると、[座標表](../coords.json)の AIP と地理院写真の測定値から [taxiway_network.json](taxiway_network.json) を再生成します。滑走路両端を結ぶ線に、公共エプロン南側の辺の中点と日本航空学園の格納庫2からそれぞれ垂線を下ろし、交点で滑走路の経路を分割します。公共側の幅は23 m、滑走路の側辺からエプロンまでの距離は210 mです。経路名 A・J、停止位置、学園側の幅と駐機位置はシミュレーター用の仮定です。
 
-スポット1・2は公示の INS 座標を使います。スポット3・4は真方位66.77°を +X、336.77°を +Y として、各 INS 座標からそれぞれ (−4, −18) m、(0, −20) m 移した点を GATE 1・2 の中心にしました。前輪用の T 字標示は中心から前方12 mです。機体の基準点が駐機中心に一致すると仮定し、L1 ドアを前方8.5〜13 m、左1.7 m、キャブ旋回軸をドアからさらに左2.05 mとして、既存モデルのピア端からの水平距離と待機方位からの旋回角を計算しました。両ゲートで距離は16.26〜20.45 m、旋回角の絶対値は最大27.45°です。機種ごとの停止位置と実際の接続は未検証です。
+スポット1・2は公示の INS 座標を使います。スポット3・4は真方位66.77°を +X、336.77°を +Y として、各 INS 座標からそれぞれ (−4, −18) m、(0, −20) m 移した点を GATE 1・2 の中心にしました。前輪用の T 字標示は中心から前方12 mです。機体の基準点が駐機中心に一致すると仮定し、L1 ドアを前方8.5〜13 m、左1.7 m、キャブ旋回軸をドアからさらに左2.05 mとして、既存モデルのピア端からの水平距離と待機方位からの旋回角を計算しました。両ゲートで距離は16.26〜20.45 m、旋回角の絶対値は最大27.45°です。他機種での停止位置と接続は未検証です。
 
 ## 再生成 / Rebuild
 
@@ -57,7 +57,7 @@ uv run python "$J/test_jetway_defs.py" "$D"
 
 ## X-Plane 12
 
-共通の bundle.py は xplane12_movable_jetway の指定に従って xp12 の OBJ と3枚のPNGを objects に取り込みます。ローカルの apt.dat の1500行を保持し、その直後に1501行を追加します。既定の搭乗橋のファサードを除外し、静止モデルの二重配置を避けます。標準空港データは再配布しません。DSF由来の重複、標準回転部との干渉、Log.txt の W/OBJ、接地・接続・切離しを実機で確認してください。
+共通の bundle.py は xplane12_movable_jetway の指定に従って xp12 の OBJ と3枚のPNGを objects に取り込みます。ローカルの apt.dat の種別 1500 のレコードを保持し、その直後に種別 1501 のレコードを追加します。既定の搭乗橋のファサードを除外し、静止モデルの二重配置を避けます。[Gateway 由来の空港データ](../../../../LICENSING.md)には GNU GPL 2.0 を適用します。第2回の X-Plane 12 では W/OBJ は0件でした。標準737-800で Gate 3 は起動直後に接続できず、西へ4 m 移して戻した後の再操作で接続しました。Gate 4 は同一セッションで移動せずに接続し、格納後の再接続も確認しました。両基の車輪は撮影時に接地していました。
 
 OBJ8 は不透明部、透過部の順で描画し、通常のアルファを使用します。0、500、2000、8000、16000 mでLODを区切ります。11種類のDataRefとコマンドの入れ子、全三角形の向き、インデックス、テクスチャを検査します。階段と足元のキャスターはそれぞれ独立して回転します。静止モデルの出力だけが必要な場合は次のコマンドを使います。
 
@@ -82,4 +82,4 @@ if ($LASTEXITCODE) { throw "Jetway build failed" }
 & $B -b --python-exit-code 1 -P "$J/export_msfs_movable.py" -- "$D" --official
 ```
 
-PackageSources/SimObjects/Landmarks/RJNW_Jetway を SimObject グループに含めます。sim.cfg、model/model.cfg、model/RJNW_Jetway.xml、4段階のglTFとtextureを出力します。公式出力時はDirectX法線とCOMPを用い、TextureLibを呼びます。jetway-airport.xml の DeleteAirport 属性と2つの Jetway を既存のRJNW Airport要素に統合します。共通の bundle.py は simobject ディレクトリから可動モデルを取り込みます。配置には GATE_SMALL の1番と2番を使います。scaffold.py の scenery_object が真方位に180°を一度加え、配置XMLの方位は290.7°と337.5°になります。固定モデルを別途配置しないでください。SDKビルド、既定モデルの除去、駐機場との対応、実機の地形・機体追従と夜間表示は未検証です。
+PackageSources/SimObjects/Landmarks/RJNW_Jetway を SimObject グループに含めます。sim.cfg、model/model.cfg、model/RJNW_Jetway.xml、4段階のglTFとtextureを出力します。公式出力時はDirectX法線とCOMPを用い、TextureLibを呼びます。jetway-airport.xml の DeleteAirport 属性と2つの Jetway を既存のRJNW Airport要素に統合します。共通の bundle.py は simobject ディレクトリから可動モデルを取り込みます。配置には GATE_SMALL の1番と2番を使います。scaffold.py の scenery_object が真方位に180°を一度加え、配置XMLの方位は290.7°と337.5°になります。固定モデルを別途配置しないでください。第4回の SDK ビルドは2回ともエラー・警告0件でした。両ゲートで待機、伸長、接続（Status 7）を確認しました。低い視点では全3状態で車輪と影の間に路面が見えます。夜間の回転部の円盤に自発光は見られませんでした。

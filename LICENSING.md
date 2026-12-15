@@ -29,3 +29,19 @@ X-Plane 12 用配布パック（例：`ROMY_Miyako_XPlane12_v0.2.0.zip`）に含
 「Coral Air」は ACE Music v1 Flash でローカル生成しました。楽曲単体と映像の音声部分についても、hayatky が許諾できる権利がある範囲で CC BY-SA 4.0 を適用します。生成物に著作権が成立することを保証するものではありません。
 
 [ACE Music v1 Flash の利用規約](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE)第6節では提供元が生成物に権利を主張しないとしています。一方、第5節には生成物を他の AI モデルの学習などに用いることへの制限と例外があります。規約の適用を受ける場合は利用目的をご確認ください。
+
+## のと里山空港（RJNW）の X-Plane 12 用空港データ
+
+`RJNW_Noto_XPlane12_v0.3.0.zip` の `RJNW_Noto/Earth nav data/apt.dat` と `RJNW_Noto/Earth nav data/+30+130/+37+136.dsf` は、X-Plane 12 Global Airports に収録された [X-Plane Scenery Gateway](https://gateway.x-plane.com/) の空港データを基にしています。改変後の両ファイル全体と対応する空港データのソースには [GNU GPL バージョン 2](LICENSES/GPL-2.0.txt) を適用します。無保証です。
+
+```text
+1302 gw_credits konoesubaru1995, Nihal  Perera
+```
+
+hayatky は RJNW の空港定義を抽出し、2基の搭乗橋に自作モデルへの参照を追加しました。DSF では既定の搭乗橋と重複する建物などを除き、既存の空港設備と自作施設の配置を統合しました。変更日、上流の表示、空港定義、コンパイル前の配置データと再変換結果は同梱の `Gateway-source/` にあります。生成処理は `targets/xplane12/bundle.py` です。
+
+独立した自作の OBJ8 モデルとテクスチャには CC BY-SA 4.0、独立した生成ツールには GPL-3.0-or-later を適用します。X-Plane 本体、ライブラリの参照先の素材、DSFTool は同梱しません。
+
+## のと里山空港（RJNW）の映像用音楽
+
+hayatky が Python で波形を合成し、信号処理を施した楽曲（単体の音源と映像中の音楽）は CC BY-SA 4.0、合成に用いた自作プログラム（`theme.py`）は GPL-3.0-or-later です。楽曲はシーナリーの動作には不要です。

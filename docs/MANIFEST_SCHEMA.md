@@ -1,6 +1,6 @@
-# マニフェスト契約と新規空港クイックスタート（Manifest Schema）
+# マニフェスト仕様と新規空港クイックスタート（Manifest Schema）
 
-新しい空港（例：`RORS`、`ROIG`）を追加する際、`airport.json` と施設別 `manifest.json` をこの契約に沿って配置すれば、`tools/` と `targets/` の共通処理をそのまま利用できます。
+新しい空港（例：`RORS`、`ROIG`）を追加する際、`airport.json` と施設別 `manifest.json` をこの仕様に沿って配置すれば、`tools/` と `targets/` の共通処理をそのまま利用できます。
 
 ## 1. 新規空港の最短立ち上げコマンド
 
@@ -29,10 +29,35 @@ uv run --no-project python tools/pipeline.py plan --airport RORS
 | `release` | 必須 | `str` | 既定の配布タグ（`vX.Y.Z` 形式） |
 | `assets` | 必須 | `dict[str, str]` | 配布成果物パス（`model/*.blend`, `movie/*.mp4\|wav`, `scenery/*.blend\|zip`）→ SHA-256（64 桁 hex） |
 | `asset_releases` | 任意 | `dict[str, str]` | アセット別の個別配布タグ（`vX.Y.Z`） |
+| `sim_verification` | 任意 | `dict` | シミュレーターごとの当該空港の実機検証結果（下記参照） |
 | `default_assets` | 任意 | `list[str]` | `--all` なしの `pipeline.py verify` / `fetch` で検証対象にする `assets` キー一覧 |
 | `name`, `lat`, `lon`, `elevation`, `heading` | 推奨 | `str` / `float` | 空港名と基準点座標（WGS84・標高 m・真方位度） |
 
 ※ `airports/<ICAO>/references/images.json` が存在するレガシー参照付き空港（ROMY）は従来の参照画像 80 枚検査も自動実行され、存在しないグリーンフィールド空港では `scenery/*/manifest.json` の必須キーと GUID 重複が検査されます。
+
+### 変換ツールの実績と空港ごとの実機検証
+
+`targets/<id>/target.json` は変換ツールの共通設定です。変換系の成熟度を `toolchain_status`、検証実績の有無を `toolchain_verified` に記録します。従来の `status` と `verified_in_sim` は共通設定から削除しました。共通設定を直接読む場合は、用途に応じて参照先を変更してください。
+
+`airport.json` の `sim_verification` には、確認した空港の結果を `xplane12`、`msfs2024` ごとに記録します。たとえば、以下は X-Plane 12 だけで検証を終えた場合の記入例です。
+
+```json
+{
+  "sim_verification": {
+    "xplane12": {
+      "status": "verified",
+      "verified_in_sim": true,
+      "verified_release": "v0.2.0",
+      "scope": "全施設を統合したパッケージの昼夜表示を確認"
+    }
+  }
+}
+```
+
+- 各記録には `status` と真偽値 `verified_in_sim` が必須です。`planned`（未着手）と `in_progress`（進行中）は `false`、`verified`（検証済み）は `true` のみ許可します。共通設定の `toolchain_status` と `toolchain_verified` にも同じ組み合わせを適用します。
+- 任意の `verified_release` は検証済みの場合のみ指定できる配布タグ（`vX.Y.Z`）です。任意の `scope` には検証範囲を空でない文字列で記録します。施設単位の結果は別途、各施設の記録で管理します。
+- `plan` の `targets` 配列には共通設定と指定空港の記録を併記します。`sim_verification` 全体または個別の ID を省略すると、未記載の変換先は `status: "planned"`、`verified_in_sim: false` になります。上の例では MSFS 2024 が該当します。
+- `check` と `plan` はどちらも状態の矛盾、未知の ID、各記録の未定義キーや型の誤りを拒否します。
 
 ## 3. `airports/<ICAO>/scenery/<facility>/manifest.json`
 

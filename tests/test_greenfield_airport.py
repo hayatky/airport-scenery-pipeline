@@ -70,6 +70,12 @@ def test_airport(tmp_path, airport):
     assert plan["airport"] == "RORS"
     assert {f["name"] for f in plan["facilities"]} == airport.keys()
     assert {t["id"] for t in plan["targets"]} == {"msfs2024", "xplane12"}
+    for target in plan["targets"]:
+        assert target["toolchain_status"] == "verified"
+        assert target["toolchain_verified"] is True
+        assert target["status"] == "planned"
+        assert target["verified_in_sim"] is False
+        assert {"verified_release", "scope"}.isdisjoint(target)
     guids = {UUID(f["guid"]) for f in plan["facilities"]}
     assert len(guids) == 3 and all(g.version == 4 for g in guids)
     path = airport["warehouse"]

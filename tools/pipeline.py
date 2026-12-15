@@ -116,6 +116,62 @@ def facilities(folder):
     return result
 
 
+def check_status(status, verified, source):
+    check(status in ("planned", "in_progress", "verified"), f"{source}: invalid status")
+    check(
+        verified is (status == "verified"), f"{source}: inconsistent verification flag"
+    )
+
+
+def target_plan(cfg):
+    records = cfg.get("sim_verification", {})
+    check(isinstance(records, dict), "Invalid sim_verification")
+    paths = sorted((ROOT / "targets").glob("*/target.json"))
+    ids = {path.parent.name for path in paths}
+    check(ids == {"xplane12", "msfs2024"}, "Missing target")
+    check(
+        records.keys() <= ids,
+        f"Unknown sim_verification targets: {sorted(records.keys() - ids)}",
+    )
+
+    result = []
+    for path in paths:
+        target = read(path)
+        name = path.parent.name
+        check(
+            isinstance(target, dict) and target.get("id") == name,
+            f"Invalid target: {path}",
+        )
+        source = f"sim_verification.{name}"
+        fields = {"status", "verified_in_sim", "verified_release", "scope"}
+        check(
+            fields.isdisjoint(target),
+            f"Move airport verification from {path} to {source}",
+        )
+        check_status(
+            target.get("toolchain_status"), target.get("toolchain_verified"), path
+        )
+
+        record = records.get(name, {"status": "planned", "verified_in_sim": False})
+        check(isinstance(record, dict) and record.keys() <= fields, f"Invalid {source}")
+        check_status(record.get("status"), record.get("verified_in_sim"), source)
+        if "verified_release" in record:
+            tag = record["verified_release"]
+            check(
+                record["verified_in_sim"]
+                and isinstance(tag, str)
+                and re.fullmatch(r"v\d+\.\d+\.\d+", tag),
+                f"Invalid {source}.verified_release",
+            )
+        if "scope" in record:
+            check(
+                isinstance(record["scope"], str) and record["scope"].strip(),
+                f"Invalid {source}.scope",
+            )
+        result.append(target | record)
+    return result
+
+
 def check_inputs(folder, cfg):
     facilities(folder)
     if not (folder / "references/images.json").is_file():
@@ -171,9 +227,9 @@ def main():
         cfg["icao"] == args.airport and re.fullmatch(r"v\d+\.\d+\.\d+", cfg["release"]),
         "Invalid manifest",
     )
+    if args.command in ("check", "plan"):
+        targets = target_plan(cfg)
     if args.command == "plan":
-        targets = [read(f) for f in sorted((ROOT / "targets").glob("*/target.json"))]
-        check({t["id"] for t in targets} == {"xplane12", "msfs2024"}, "Missing target")
         if (folder / "references/inventory.json").is_file():
             inventory = read(folder / "references/inventory.json")
             pilot = cfg["pilot"]

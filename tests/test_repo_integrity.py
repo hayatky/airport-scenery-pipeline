@@ -89,12 +89,11 @@ def test_target_manifests_schema_and_skill_links() -> None:
     for path in targets:
         data = json.loads(path.read_text(encoding="utf-8"))
         assert data["id"] == path.parent.name
-        assert data["status"] in {"planned", "in_progress", "verified"}
-        assert isinstance(data["verified_in_sim"], bool)
-        if data["status"] == "planned":
-            assert data["verified_in_sim"] is False
-        if data["status"] == "verified":
-            assert data["verified_in_sim"] is True
+        assert {"status", "verified_in_sim", "verified_release", "scope"}.isdisjoint(
+            data
+        )
+        assert data["toolchain_status"] in {"planned", "in_progress", "verified"}
+        assert data["toolchain_verified"] is (data["toolchain_status"] == "verified")
         for key in ("model", "editor", "runtime", "output", "skill"):
             assert data.get(key), f"Missing '{key}' in {path}"
         skill_path = SKILLS_DIR / data["skill"] / "SKILL.md"

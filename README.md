@@ -160,7 +160,7 @@ uv run pre-commit install
 ```
 
 - `check` は v0.1.0 画像 80 枚の SHA-256、ギャラリーのリンク、記録済みの検査結果を照合します。
-- `plan` は対象セクションのメッシュ集計と両変換先の検証状態を表示します。設定は [airport.json](airports/ROMY/airport.json) と [targets/](targets/) にあります。
+- `plan` は対象セクションのメッシュ集計と[変換ツールの実績](targets/)、[指定空港の実機検証結果](airports/ROMY/airport.json) を表示します。空港別の記録がない変換先は未検証として表示します。
 - クリーンアセットの自動品質検査は [tools/inspect_asset.py](tools/inspect_asset.py) を使います（手順は [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) を参照）。
 - ローカルで v0.1.0 の [80 枚ギャラリー](airports/ROMY/images/index.html) と [4K 比較](airports/ROMY/images/social/Compare.html) もブラウザーで開けます。
 
@@ -170,7 +170,7 @@ uv run pre-commit install
 - [airports/ROMY/scenery/terminal/README.md](airports/ROMY/scenery/terminal/README.md) — 旅客ターミナル v3（Showcase-Practical）の設計・ベイク・QA・実機検証詳細
 - [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) — シーナリー向け 3D アセット制作規約（トポロジ・対称性・UV・PBR・LOD・命名規則・実編集テスト）
 - [docs/WORKFLOW.md](docs/WORKFLOW.md) — 新規空港グリーンフィールド直結ルートおよび既存リファレンス再構築ルートの工程
-- [docs/MANIFEST_SCHEMA.md](docs/MANIFEST_SCHEMA.md) — `airport.json` / `manifest.json` 契約と新規空港クイックスタート（`init_airport.py` / `doctor.py`）
+- [docs/MANIFEST_SCHEMA.md](docs/MANIFEST_SCHEMA.md) — `airport.json` / `manifest.json` の仕様と新規空港クイックスタート（`init_airport.py` / `doctor.py`）
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — 開発環境構築、チェック手順、公開禁止ファイルルール
 - [AGENTS.md](AGENTS.md) — AI エージェントおよび開発者向けの必須手順
 - [LICENSING.md](LICENSING.md) — ライセンスと再配布条件

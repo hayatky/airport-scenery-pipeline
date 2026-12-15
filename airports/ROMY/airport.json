@@ -1,6 +1,20 @@
 {
   "icao": "ROMY",
   "release": "v0.1.0",
+  "sim_verification": {
+    "xplane12": {
+      "status": "verified",
+      "verified_in_sim": true,
+      "verified_release": "v0.2.0",
+      "scope": "X-Plane 12.4.4-r2 で全7施設を統合した ROMY_Miyako の昼夜表示を確認"
+    },
+    "msfs2024": {
+      "status": "verified",
+      "verified_in_sim": true,
+      "verified_release": "v0.2.0",
+      "scope": "MSFS 2024 1.9.36.0 で全7施設を統合した romy-miyako の昼夜表示を確認"
+    }
+  },
   "assets": {
     "model/ROMY-Airside-Cycles.blend": "f36b2b3e562a8a7bcf6442aaaa7e9e74daea0d0d39f1c80dfebc28ab3589905a",
     "model/ROMY.blend": "6047327674e6e94cbad57b6de4035c4982aa186a610b5f42422c105b9a3667b8",

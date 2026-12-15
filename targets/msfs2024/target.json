@@ -1,7 +1,7 @@
 {
   "id": "msfs2024",
-  "status": "verified",
-  "verified_in_sim": true,
+  "toolchain_status": "verified",
+  "toolchain_verified": true,
   "model": "MSFS 2024 glTF + XML",
   "editor": "MSFS 2024 SDK / Scenery Editor",
   "runtime": "Windows PC",

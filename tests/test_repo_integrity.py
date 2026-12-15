@@ -114,6 +114,7 @@ def test_airport_manifest_hashes_are_sha256() -> None:
 def test_markdown_local_links_resolve() -> None:
     md_files = [
         ROOT / "README.md",
+        ROOT / "README.en.md",
         ROOT / "AGENTS.md",
         ROOT / "LICENSING.md",
         *sorted((ROOT / "docs").glob("*.md")),

@@ -1,5 +1,7 @@
 # Airport Scenery Pipeline
 
+**日本語** | [English](README.en.md)
+
 宮古空港（ROMY / MMY）を題材に、AI 支援で制作した高精細リファレンスモデル（v0.1.0・約 2,085 万面）を出発点として、**人間のシーナリー制作者がそのまま編集・保守できる品質の 3D アセット** へ全 7 施設をクリーンに再構築し、**X-Plane 12** と **Microsoft Flight Simulator 2024** の両シミュレーターで実機検証まで完了した制作パイプラインです。
 
 ![宮古空港の旅客ターミナル：オリジナル v0.1.0 とクリーン再構築 v3 の比較](airports/ROMY/scenery/images/compare_01_terminal.jpg)

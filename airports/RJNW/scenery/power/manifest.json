@@ -1,0 +1,49 @@
+{
+  "asset": "RJNW_Power",
+  "prefix": "T_RJNW_Power_Opaque",
+  "package": "rjnw-power",
+  "guid": "AEC7C3E8-0D8C-4767-A099-4DB448F2AA66",
+  "profile": "building",
+  "has_glass": false,
+  "min_size": [
+    35,
+    18,
+    6,
+    0
+  ],
+  "placement": {
+    "lat": 37.294625,
+    "lon": 136.955693,
+    "heading": 336.77,
+    "approximate": false,
+    "msfs_building_exclusion": [
+      [
+        37.29474,
+        136.95548
+      ],
+      [
+        37.29446,
+        136.95563
+      ],
+      [
+        37.29458,
+        136.95595
+      ],
+      [
+        37.29486,
+        136.9558
+      ]
+    ],
+    "msfs_exclusions": [
+      {
+        "latitudeMaximum": 37.29486,
+        "latitudeMinimum": 37.29446,
+        "longitudeMaximum": 136.95595,
+        "longitudeMinimum": 136.95548,
+        "excludeGenericBuildingObjects": true,
+        "excludeSimPropContainer": true
+      }
+    ]
+  },
+  "verified_in_sim": false
+}

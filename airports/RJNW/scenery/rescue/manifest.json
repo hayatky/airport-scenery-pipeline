@@ -1,0 +1,62 @@
+{
+  "asset": "RJNW_Rescue",
+  "package": "rjnw-rescue",
+  "guid": "4CC20198-1AD4-4641-B685-E29FB8C6A39B",
+  "profile": "building",
+  "has_glass": true,
+  "min_size": [
+    35,
+    18,
+    6,
+    0
+  ],
+  "placement": {
+    "lat": 37.294775,
+    "lon": 136.955998,
+    "heading": 336.77,
+    "approximate": false,
+    "msfs_building_exclusion": [
+      [
+        37.29486,
+        136.9558
+      ],
+      [
+        37.29462,
+        136.95592
+      ],
+      [
+        37.29474,
+        136.95622
+      ],
+      [
+        37.29498,
+        136.9561
+      ]
+    ],
+    "msfs_exclusions": [
+      {
+        "latitudeMaximum": 37.29498,
+        "latitudeMinimum": 37.29462,
+        "longitudeMaximum": 136.95622,
+        "longitudeMinimum": 136.9558,
+        "excludeGenericBuildingObjects": true,
+        "excludeSimPropContainer": true
+      }
+    ],
+    "xplane12_exclusions": [
+      {
+        "latitudeMaximum": 37.2949,
+        "latitudeMinimum": 37.29445,
+        "longitudeMaximum": 136.9562,
+        "longitudeMinimum": 136.95575,
+        "exclude_obj": true,
+        "exclude_fac": true
+      }
+    ]
+  },
+  "verified_in_sim": false,
+  "materials": {
+    "Opaque": "T_RJNW_Rescue_Opaque",
+    "Glass": "T_RJNW_Rescue_Glass"
+  }
+}

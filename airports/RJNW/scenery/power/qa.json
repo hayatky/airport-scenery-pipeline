@@ -1,0 +1,474 @@
+{
+  "passed": true,
+  "profile_family": "building",
+  "lods": {
+    "10_LOD0": {
+      "passed": true,
+      "profile": {
+        "name": "building",
+        "max_triangles": 30000,
+        "max_materials": 4,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": null,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Power.blend",
+        "collections": [
+          "10_LOD0"
+        ],
+        "collection_prefixes": [],
+        "object_count": 22,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 8,
+        "unique_mesh_count": 22,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 3616,
+        "evaluated_vertices": 2136,
+        "materials": [
+          "M_RJNW_Power_Opaque"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 5,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -13.8,
+            -14.532,
+            -0.8
+          ],
+          "max": [
+            13.8,
+            14.45,
+            4.74
+          ],
+          "size": [
+            27.6,
+            28.982,
+            5.54
+          ]
+        }
+      },
+      "gltf": {
+        "primitives": 22,
+        "vertices": 6535,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ]
+      }
+    },
+    "20_LOD1": {
+      "passed": true,
+      "profile": {
+        "name": "building_lod1",
+        "max_triangles": 10000,
+        "max_materials": 4,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": null,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Power.blend",
+        "collections": [
+          "20_LOD1"
+        ],
+        "collection_prefixes": [],
+        "object_count": 20,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 8,
+        "unique_mesh_count": 20,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 2644,
+        "evaluated_vertices": 1488,
+        "materials": [
+          "M_RJNW_Power_Opaque"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 5,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -13.8,
+            -14.532,
+            -0.8
+          ],
+          "max": [
+            13.8,
+            14.45,
+            4.74
+          ],
+          "size": [
+            27.6,
+            28.982,
+            5.54
+          ]
+        }
+      },
+      "gltf": {
+        "primitives": 20,
+        "vertices": 4591,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ]
+      }
+    },
+    "30_LOD2": {
+      "passed": true,
+      "profile": {
+        "name": "building_lod2",
+        "max_triangles": 3000,
+        "max_materials": 3,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": null,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Power.blend",
+        "collections": [
+          "30_LOD2"
+        ],
+        "collection_prefixes": [],
+        "object_count": 14,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 0,
+        "unique_mesh_count": 14,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 588,
+        "evaluated_vertices": 392,
+        "materials": [
+          "M_RJNW_Power_Opaque"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 5,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -13.8,
+            -14.45,
+            -0.8
+          ],
+          "max": [
+            13.8,
+            14.45,
+            4.74
+          ],
+          "size": [
+            27.6,
+            28.9,
+            5.54
+          ]
+        }
+      },
+      "gltf": {
+        "primitives": 14,
+        "vertices": 1176,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ]
+      }
+    },
+    "40_LOD3": {
+      "passed": true,
+      "profile": {
+        "name": "building_lod3",
+        "max_triangles": 300,
+        "max_materials": 1,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": null,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Power.blend",
+        "collections": [
+          "40_LOD3"
+        ],
+        "collection_prefixes": [],
+        "object_count": 9,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 0,
+        "unique_mesh_count": 9,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 204,
+        "evaluated_vertices": 136,
+        "materials": [
+          "M_RJNW_Power_Opaque"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 5,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -13.8,
+            -14.45,
+            -0.8
+          ],
+          "max": [
+            13.8,
+            14.45,
+            4.74
+          ],
+          "size": [
+            27.6,
+            28.9,
+            5.54
+          ]
+        }
+      },
+      "gltf": {
+        "primitives": 9,
+        "vertices": 408,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ]
+      }
+    }
+  },
+  "asset": "RJNW_Power",
+  "run": "power-04",
+  "verified_in_sim": false,
+  "personal_paths": 0,
+  "texture_dimensions": {
+    "T_RJNW_Power_Opaque": [
+      2048,
+      2048
+    ]
+  },
+  "edit_test": {
+    "passed": true,
+    "resized": "Fascia",
+    "moved": "ServiceDoors",
+    "repainted": "band",
+    "lods": {
+      "10_LOD0": {
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "triangles": 3616,
+        "boundary_edges": 0,
+        "gltf": {
+          "primitives": 22,
+          "vertices": 6535,
+          "tangents": true,
+          "samplers": [
+            {
+              "magFilter": 9729,
+              "minFilter": 9987
+            }
+          ]
+        }
+      },
+      "20_LOD1": {
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "triangles": 2644,
+        "boundary_edges": 0,
+        "gltf": {
+          "primitives": 20,
+          "vertices": 4591,
+          "tangents": true,
+          "samplers": [
+            {
+              "magFilter": 9729,
+              "minFilter": 9987
+            }
+          ]
+        }
+      },
+      "30_LOD2": {
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "triangles": 588,
+        "boundary_edges": 0,
+        "gltf": {
+          "primitives": 14,
+          "vertices": 1176,
+          "tangents": true,
+          "samplers": [
+            {
+              "magFilter": 9729,
+              "minFilter": 9987
+            }
+          ]
+        }
+      },
+      "40_LOD3": {
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "triangles": 204,
+        "boundary_edges": 0,
+        "gltf": {
+          "primitives": 9,
+          "vertices": 408,
+          "tangents": true,
+          "samplers": [
+            {
+              "magFilter": 9729,
+              "minFilter": 9987
+            }
+          ]
+        }
+      }
+    }
+  },
+  "visual_review": {
+    "views": [
+      "day",
+      "landside",
+      "night",
+      "dusk",
+      "checker",
+      "orientation",
+      "lods",
+      "review",
+      "apron",
+      "detail"
+    ],
+    "notes": "平屋の庇と切り文字、縦窓4枚と中央窓の位置、昼夜の見え方、遠景での窓の残り方を確認しました。",
+    "renderer": "Blender 5.3.1 Cycles",
+    "simulator_checked": false
+  },
+  "export_note": "BlenderのglTF出力時に複数画像のサンプラーについて警告が出ました。全LODで補間設定が同一であることを確認しました。",
+  "lod0_texels_per_metre": {
+    "Deck": 40,
+    "SwitchHall": 40
+  }
+}

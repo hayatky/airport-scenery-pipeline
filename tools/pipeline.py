@@ -12,6 +12,11 @@ import urllib.request
 from pathlib import Path
 from uuid import UUID
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools.bundle_inputs import validate_manifest
+
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "hayatky/airport-scenery-pipeline"
 
@@ -82,7 +87,7 @@ def assets(folder, config, mode, include_extras):
             print("OK", name)
 
 
-def facilities(folder):
+def facilities(folder, icao=None):
     names, guids = set(), set()
     result = []
     for path in sorted(folder.glob("scenery/*/manifest.json")):
@@ -102,6 +107,7 @@ def facilities(folder):
         check(guid not in guids, f"Duplicate guid: {guid}")
         guids.add(guid)
         check(isinstance(data.get("placement"), dict), f"Missing placement for {asset}")
+        validate_manifest(data, icao)
         result.append(
             dict(
                 name=path.parent.name,
@@ -173,7 +179,7 @@ def target_plan(cfg):
 
 
 def check_inputs(folder, cfg):
-    facilities(folder)
+    facilities(folder, cfg["icao"])
     if not (folder / "references/images.json").is_file():
         print(f"{cfg['icao']}: facility manifests OK")
         return
@@ -243,7 +249,9 @@ def main():
             )
         else:
             plan = dict(
-                airport=cfg["icao"], facilities=facilities(folder), targets=targets
+                airport=cfg["icao"],
+                facilities=facilities(folder, cfg["icao"]),
+                targets=targets,
             )
         print(json.dumps(plan, indent=2, ensure_ascii=False))
         return

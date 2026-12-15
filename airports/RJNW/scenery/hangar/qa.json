@@ -1,0 +1,554 @@
+{
+  "passed": true,
+  "profile_family": "building",
+  "lods": {
+    "10_LOD0": {
+      "passed": true,
+      "profile": {
+        "name": "building",
+        "max_triangles": 30000,
+        "max_materials": 4,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": null,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Hangar.blend",
+        "collections": [
+          "10_LOD0"
+        ],
+        "collection_prefixes": [],
+        "object_count": 164,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 88,
+        "unique_mesh_count": 164,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 26448,
+        "evaluated_vertices": 17054,
+        "materials": [
+          "M_RJNW_Hangar_Glass",
+          "M_RJNW_Hangar_Opaque"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 5,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -75.271,
+            -26.0161,
+            -0.8
+          ],
+          "max": [
+            144.393,
+            56.2817,
+            14.23
+          ],
+          "size": [
+            219.664,
+            82.2978,
+            15.03
+          ]
+        }
+      }
+    },
+    "20_LOD1": {
+      "passed": true,
+      "profile": {
+        "name": "building_lod1",
+        "max_triangles": 10000,
+        "max_materials": 4,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": null,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Hangar.blend",
+        "collections": [
+          "20_LOD1"
+        ],
+        "collection_prefixes": [],
+        "object_count": 137,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 40,
+        "unique_mesh_count": 137,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 8212,
+        "evaluated_vertices": 5428,
+        "materials": [
+          "M_RJNW_Hangar_Glass",
+          "M_RJNW_Hangar_Opaque"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 5,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -75.271,
+            -26.0161,
+            -0.8
+          ],
+          "max": [
+            144.393,
+            56.2817,
+            14.23
+          ],
+          "size": [
+            219.664,
+            82.2978,
+            15.03
+          ]
+        }
+      }
+    },
+    "30_LOD2": {
+      "passed": true,
+      "profile": {
+        "name": "building_lod2",
+        "max_triangles": 3000,
+        "max_materials": 3,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": null,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Hangar.blend",
+        "collections": [
+          "30_LOD2"
+        ],
+        "collection_prefixes": [],
+        "object_count": 62,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 0,
+        "unique_mesh_count": 62,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 1076,
+        "evaluated_vertices": 724,
+        "materials": [
+          "M_RJNW_Hangar_Opaque"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 5,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -75.271,
+            -25.3336,
+            -0.8
+          ],
+          "max": [
+            144.393,
+            55.4067,
+            13.65
+          ],
+          "size": [
+            219.664,
+            80.7403,
+            14.45
+          ]
+        }
+      }
+    },
+    "40_LOD3": {
+      "passed": true,
+      "profile": {
+        "name": "building_lod3",
+        "max_triangles": 300,
+        "max_materials": 1,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": null,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Hangar.blend",
+        "collections": [
+          "40_LOD3"
+        ],
+        "collection_prefixes": [],
+        "object_count": 15,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 0,
+        "unique_mesh_count": 15,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 180,
+        "evaluated_vertices": 120,
+        "materials": [
+          "M_RJNW_Hangar_Opaque"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 5,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -75.271,
+            -25.1336,
+            -0.8
+          ],
+          "max": [
+            144.393,
+            55.2067,
+            12.9
+          ],
+          "size": [
+            219.664,
+            80.3403,
+            13.7
+          ]
+        }
+      }
+    }
+  },
+  "verified_in_sim": false,
+  "build": "hangar-04",
+  "placement": {
+    "lat": 37.29607,
+    "lon": 136.961213,
+    "heading": 336.77,
+    "approximate": false,
+    "xplane12_exclusions": [
+      {
+        "north": 37.29685,
+        "south": 37.29575,
+        "east": 136.96285,
+        "west": 136.96035,
+        "exclude_obj": true,
+        "exclude_fac": true
+      }
+    ],
+    "msfs_building_exclusion": [
+      [
+        37.2965,
+        136.9603
+      ],
+      [
+        37.2956,
+        136.96045
+      ],
+      [
+        37.29635,
+        136.9629
+      ],
+      [
+        37.29685,
+        136.9627
+      ]
+    ],
+    "msfs_exclusions": [
+      {
+        "latitudeMinimum": 37.2956,
+        "latitudeMaximum": 37.29685,
+        "longitudeMinimum": 136.9603,
+        "longitudeMaximum": 136.9629,
+        "excludeGenericBuildingObjects": true,
+        "excludeSimPropContainer": true
+      }
+    ]
+  },
+  "export": [
+    {
+      "primitives": 164,
+      "vertices": 51242,
+      "tangents": true,
+      "samplers": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ]
+    },
+    {
+      "primitives": 137,
+      "vertices": 16284,
+      "tangents": true,
+      "samplers": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ]
+    },
+    {
+      "primitives": 62,
+      "vertices": 2172,
+      "tangents": true,
+      "samplers": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ]
+    },
+    {
+      "primitives": 15,
+      "vertices": 360,
+      "tangents": true,
+      "samplers": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ]
+    }
+  ],
+  "edit_test": {
+    "passed": true,
+    "color_cell": "Opaque/band",
+    "parts": {
+      "ShopMullions": {
+        "before": [
+          [
+            21.96900177001953,
+            32.40999984741211,
+            1.71999990940094
+          ],
+          [
+            37.9212646484375,
+            -0.1273040771484375,
+            1.9399999976158142
+          ]
+        ],
+        "after": [
+          [
+            21.96900177001953,
+            32.40999984741211,
+            1.7595598697662354
+          ],
+          [
+            37.9212646484375,
+            -0.1273040771484375,
+            1.9846199750900269
+          ]
+        ]
+      },
+      "HeadVent": {
+        "before": [
+          [
+            6.0,
+            0.14999961853027344,
+            1.1799993515014648
+          ],
+          [
+            101.73297119140625,
+            -10.453567504882812,
+            12.440000057220459
+          ]
+        ],
+        "after": [
+          [
+            6.0,
+            0.14999961853027344,
+            1.1799993515014648
+          ],
+          [
+            102.23297119140625,
+            -10.453567504882812,
+            12.440000057220459
+          ]
+        ]
+      }
+    },
+    "export": [
+      {
+        "primitives": 164,
+        "vertices": 51242,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ]
+      },
+      {
+        "primitives": 137,
+        "vertices": 16284,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ]
+      },
+      {
+        "primitives": 62,
+        "vertices": 2172,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ]
+      },
+      {
+        "primitives": 15,
+        "vertices": 360,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ]
+      }
+    ],
+    "personal_paths": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "local_centers_m": {
+    "RJNW_JAA_Hangar_1": [
+      -49.011,
+      4.7321
+    ],
+    "RJNW_JAA_Hangar_2": [
+      0.0,
+      0.0
+    ],
+    "RJNW_JAA_Hangar_3": [
+      39.4088,
+      -0.1273
+    ],
+    "RJNW_JAA_Hangar_4": [
+      101.733,
+      -4.4136
+    ],
+    "RJNW_JAA_North": [
+      17.99,
+      43.4867
+    ]
+  },
+  "personal_paths": 0,
+  "lod0_density_px_per_m": {
+    "RJNW_Hangar_East_LOD0": 7.83,
+    "RJNW_Hangar_EastRoof_LOD0": 7.82,
+    "RJNW_Hangar_Main_LOD0": 11.1,
+    "RJNW_Hangar_MainRoof_LOD0": 11.11,
+    "RJNW_Hangar_School_LOD0": 8.1,
+    "RJNW_Hangar_SchoolRoof_LOD0": 8.1,
+    "RJNW_Hangar_Shop_LOD0": 11.1,
+    "RJNW_Hangar_ShopRoof_LOD0": 11.11,
+    "RJNW_Hangar_West_LOD0": 11.1,
+    "RJNW_Hangar_WestRoof_LOD0": 11.1
+  }
+}

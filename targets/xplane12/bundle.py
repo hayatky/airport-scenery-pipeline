@@ -7,22 +7,31 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from tools.bundle_inputs import inputs, parser, placements, texture_sets
+from tools.bundle_inputs import (
+    airport_icao,
+    inputs,
+    movable_source,
+    parser,
+    placements,
+    texture_sets,
+)
 
 
 def overlay(models):
     definitions, objects, exclusions = [], [], []
+    tiles = set()
     for _, cfg in models:
+        points = list(placements(cfg, "xplane12"))
+        tiles.update((math.floor(p["lat"]), math.floor(p["lon"])) for p in points)
+        if "xplane12_movable_jetway" in cfg:
+            continue
         for stem, _, _role in texture_sets(cfg):
             index = len(definitions)
             definitions.append(f"OBJECT_DEF objects/{stem}.obj")
-            objects.extend(
-                (index, p["lon"], p["lat"], p["heading"])
-                for p in placements(cfg, "xplane12")
-            )
-    lat, lon = math.floor(objects[0][2]), math.floor(objects[0][1])
-    if any(math.floor(x) != lon or math.floor(y) != lat for _, x, y, _ in objects):
+            objects.extend((index, p["lon"], p["lat"], p["heading"]) for p in points)
+    if len(tiles) != 1:
         raise ValueError("All placements must share a DSF tile")
+    lat, lon = tiles.pop()
     for _, cfg in models:
         p = cfg.get("placement", {})
         default = p.get("xplane12_exclusion", p.get("exclusion"))
@@ -103,9 +112,13 @@ def check_jetways(count, expected, icao):
 
 
 def airport_without_jetways(source, icao="ROMY", expected_jetways=None):
+    return airport_override(source, icao, expected_jetways)
+
+
+def airport_override(source, icao, expected_jetways, obj=None):
     """Keep the installed airport definition, including all ground and ATC data."""
     rows = []
-    removed = 0
+    count = 0
     with source.open(encoding="utf-8-sig") as stream:
         header = [next(stream).strip(), next(stream).strip()]
         if header[1].split()[0] != "1200":
@@ -123,20 +136,24 @@ def airport_without_jetways(source, icao="ROMY", expected_jetways=None):
             if not rows and code != "1":
                 continue
             if code == "1500":
-                removed += 1
+                count += 1
+                if obj:
+                    rows.extend([line.rstrip(), f"1501 objects/{obj}"])
             elif code == "1501":
                 raise ValueError(f"Unexpected custom jetway at {icao}")
             else:
                 rows.append(line.rstrip())
         else:
             raise ValueError(f"Missing or incomplete {icao} airport")
-    check_jetways(removed, expected_jetways, icao)
+    check_jetways(count, expected_jetways, icao)
     if not any(row.startswith("100 ") for row in rows):
         raise ValueError(f"Unexpected {icao} runway or jetway data")
     return "\n".join([*header, "", *rows, "", "99", ""])
 
 
-def retain_airport_detail(lines, global_lines, icao="ROMY", expected_jetways=None):
+def retain_airport_detail(
+    lines, global_lines, icao="ROMY", expected_jetways=None, *, movable=False
+):
     """An apt.dat override also disables all filtered scenery in Global Airports."""
     ids = [
         s.split()[-1]
@@ -179,7 +196,9 @@ def retain_airport_detail(lines, global_lines, icao="ROMY", expected_jetways=Non
             while block[-1] != "END_POLYGON":
                 block.append(next(stream))
             resource = polygons[int(line.split()[1])]
-            if "/Jetways/" in resource:
+            if "/Jetways/" in resource or (
+                movable and resource.endswith("/Jetway_1_glass.fac")
+            ):
                 jetways += 1
                 continue
             first = next(s for s in block if s.startswith("POLYGON_POINT "))
@@ -190,7 +209,9 @@ def retain_airport_detail(lines, global_lines, icao="ROMY", expected_jetways=Non
     check_jetways(jetways, expected_jetways, icao)
     if not detail:
         raise ValueError(f"Unexpected Global Airports {icao} DSF")
-    start = next(i for i, s in enumerate(lines) if s.startswith("OBJECT "))
+    start = next(
+        (i for i, s in enumerate(lines) if s.startswith("OBJECT ")), len(lines)
+    )
     return lines[:start] + definitions + lines[start:] + detail
 
 
@@ -202,6 +223,37 @@ def dsf_tile(lat, lon):
     )
 
 
+def stage_jetway(work, settings, objects):
+    source = movable_source(work, settings.get("source_dir", "xp12"))
+    obj = source / settings["obj"]
+    textures = {}
+    with obj.open(encoding="utf-8") as stream:
+        for line in stream:
+            fields = line.partition("#")[0].split()
+            if not fields or fields[0] not in {
+                "TEXTURE",
+                "TEXTURE_LIT",
+                "TEXTURE_NORMAL",
+            }:
+                continue
+            if (
+                len(fields) < 2
+                or fields[0] in textures
+                or not re.fullmatch(r"[A-Za-z0-9_.-]+[.](png|dds)", fields[-1], re.I)
+            ):
+                raise ValueError(f"Invalid jetway texture: {line.strip()}")
+            textures[fields[0]] = fields[-1]
+    if "TEXTURE" not in textures:
+        raise ValueError("Missing jetway TEXTURE")
+    names = {obj.name, *textures.values()}
+    existing = {p.name.casefold() for p in objects.iterdir()}
+    for name in sorted(names):
+        if name.casefold() in existing:
+            raise ValueError(f"Duplicate jetway file: {name}")
+        existing.add(name.casefold())
+        shutil.copyfile(source / name, objects / name)
+
+
 def bundle(
     root,
     pairs,
@@ -209,14 +261,28 @@ def bundle(
     global_data=None,
     *,
     icao="ROMY",
-    package_name="ROMY_Miyako",
+    package_name=None,
     expected_jetways=None,
 ):
+    if package_name is None:
+        package_name = "ROMY_Miyako" if icao == "ROMY" else icao
     if not re.fullmatch("[A-Z]{4}", icao) or not re.fullmatch(
         "[A-Za-z0-9_-][A-Za-z0-9 _-]*", package_name
     ):
         raise ValueError("Invalid ICAO or package name")
-    models = inputs(pairs)
+    models = inputs(pairs, icao=icao)
+    movable = [
+        (work, cfg["xplane12_movable_jetway"])
+        for work, cfg in models
+        if "xplane12_movable_jetway" in cfg
+    ]
+    if len(movable) > 1:
+        raise ValueError("Only one movable jetway OBJ per airport")
+    obj = None
+    if movable:
+        obj = movable[0][1].get("obj")
+        if not isinstance(obj, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+[.]obj", obj):
+            raise ValueError("Invalid movable jetway OBJ name")
     lat, lon, lines = overlay(models)
     root.mkdir(parents=True, exist_ok=False)
     package = root / "Custom Scenery" / package_name
@@ -225,9 +291,7 @@ def bundle(
             raise ValueError(
                 "Jetway replacement needs --global-data (Global Airports/Earth nav data)"
             )
-        airport = airport_without_jetways(
-            global_data / "apt.dat", icao, expected_jetways
-        )
+        airport = airport_override(global_data / "apt.dat", icao, expected_jetways, obj)
         decoded = root / "global-airports.txt"
         subprocess.run(
             [tool, "--dsf2text", global_data / dsf_tile(lat, lon), decoded],
@@ -238,6 +302,7 @@ def bundle(
             decoded.read_text(encoding="utf-8").splitlines(),
             icao,
             expected_jetways,
+            movable=bool(movable),
         )
         nav = package / "Earth nav data"
         nav.mkdir(parents=True)
@@ -245,6 +310,8 @@ def bundle(
     objects = package / "objects"
     objects.mkdir(parents=True)
     for work, cfg in models:
+        if "xplane12_movable_jetway" in cfg:
+            continue
         asset = cfg["asset"]
         src = work / "xplane12/Custom Scenery" / asset / "objects"
         for stem, prefix, _ in texture_sets(cfg):
@@ -252,6 +319,8 @@ def bundle(
             for suffix in ("", "_LIT", "_NML"):
                 name = prefix + suffix + ".png"
                 shutil.copyfile(src / name, objects / name)
+    for work, settings in movable:
+        stage_jetway(work, settings, objects)
     compile_overlay(root, package, tool, lat, lon, lines)
 
 
@@ -265,20 +334,23 @@ def compile_overlay(root, package, tool, lat, lon, lines):
     verify(lines, decoded.read_text(encoding="utf-8").splitlines())
 
 
-if __name__ == "__main__":
+def main(argv=None):
     cli = parser(__doc__)
     cli.add_argument("--dsftool", type=Path, required=True)
     cli.add_argument("--global-data", type=Path)
-    cli.add_argument("--icao", default="ROMY")
-    cli.add_argument("--package-name", default="ROMY_Miyako")
+    cli.add_argument("--package-name")
     cli.add_argument("--expected-jetways", type=int)
-    args = cli.parse_args()
+    args = cli.parse_args(argv)
     bundle(
         args.output,
         args.asset,
         args.dsftool,
         args.global_data,
-        icao=args.icao,
+        icao=airport_icao(args) or "ROMY",
         package_name=args.package_name,
         expected_jetways=args.expected_jetways,
     )
+
+
+if __name__ == "__main__":
+    main()

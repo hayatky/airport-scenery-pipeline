@@ -1,0 +1,415 @@
+{
+  "passed": true,
+  "profile_family": "tower",
+  "lods": {
+    "10_LOD0": {
+      "passed": true,
+      "profile": {
+        "name": "tower",
+        "max_triangles": 15000,
+        "max_materials": 3,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": null,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Tower.blend",
+        "collections": [
+          "10_LOD0"
+        ],
+        "collection_prefixes": [],
+        "object_count": 53,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 114,
+        "unique_mesh_count": 53,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 12456,
+        "evaluated_vertices": 7768,
+        "materials": [
+          "M_RJNW_Tower_Glass",
+          "M_RJNW_Tower_Opaque"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 10,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -25.48,
+            -11.475,
+            -0.8
+          ],
+          "max": [
+            25.48,
+            8.58,
+            22.51
+          ],
+          "size": [
+            50.96,
+            20.055,
+            23.31
+          ]
+        }
+      }
+    },
+    "20_LOD1": {
+      "passed": true,
+      "profile": {
+        "name": "tower_lod1",
+        "max_triangles": 5000,
+        "max_materials": 3,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": null,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Tower.blend",
+        "collections": [
+          "20_LOD1"
+        ],
+        "collection_prefixes": [],
+        "object_count": 36,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 64,
+        "unique_mesh_count": 36,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 4572,
+        "evaluated_vertices": 2860,
+        "materials": [
+          "M_RJNW_Tower_Glass",
+          "M_RJNW_Tower_Opaque"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 10,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -25.48,
+            -11.475,
+            -0.8
+          ],
+          "max": [
+            25.48,
+            8.58,
+            22.51
+          ],
+          "size": [
+            50.96,
+            20.055,
+            23.31
+          ]
+        }
+      }
+    },
+    "30_LOD2": {
+      "passed": true,
+      "profile": {
+        "name": "tower_lod2",
+        "max_triangles": 1500,
+        "max_materials": 3,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": null,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Tower.blend",
+        "collections": [
+          "30_LOD2"
+        ],
+        "collection_prefixes": [],
+        "object_count": 21,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 16,
+        "unique_mesh_count": 21,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 1488,
+        "evaluated_vertices": 960,
+        "materials": [
+          "M_RJNW_Tower_Glass",
+          "M_RJNW_Tower_Opaque"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 10,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -25.45,
+            -11.475,
+            -0.8
+          ],
+          "max": [
+            25.45,
+            8.55,
+            22.51
+          ],
+          "size": [
+            50.9,
+            20.025,
+            23.31
+          ]
+        }
+      }
+    },
+    "40_LOD3": {
+      "passed": true,
+      "profile": {
+        "name": "tower_lod3",
+        "max_triangles": 200,
+        "max_materials": 1,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": null,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Tower.blend",
+        "collections": [
+          "40_LOD3"
+        ],
+        "collection_prefixes": [],
+        "object_count": 1,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 4,
+        "unique_mesh_count": 1,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 196,
+        "evaluated_vertices": 108,
+        "materials": [
+          "M_RJNW_Tower_Lod3"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 5,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -25.45,
+            -9.75,
+            -0.8
+          ],
+          "max": [
+            25.45,
+            8.55,
+            19.45
+          ],
+          "size": [
+            50.9,
+            18.3,
+            20.25
+          ]
+        }
+      }
+    }
+  },
+  "asset": "RJNW_Tower",
+  "verified_in_sim": false,
+  "blender_version": "5.3.1",
+  "edit_test": {
+    "passed": true,
+    "all_lods_passed": true,
+    "cab_post_section_scale": 1.25,
+    "band_rgb": [
+      87,
+      115,
+      139
+    ],
+    "mast_and_beacon_dx_m": 0.42,
+    "relative_images_checked": true,
+    "export_bounds_and_color_checked": true
+  },
+  "export_note": "Blender reported multiple image nodes when packing glTF channels. Each LOD uses one shared sampler. All referenced images resolve.",
+  "visual_review": {
+    "run": "tower-04",
+    "views": [
+      "apron",
+      "day",
+      "landside",
+      "dusk",
+      "night",
+      "cab",
+      "cab-night",
+      "checker",
+      "orientation",
+      "lods"
+    ],
+    "observations": [
+      "キャブは外に広がる16面の窓と薄い平屋根で構成した。庁舎の右側に4本の素子を持つアンテナ、エプロン側に4か所の張り出しが見える。窓を横切る縦樋はない。",
+      "階段室と庁舎の点灯窓を夜景で確認した。夜間の拡大画像では管制卓の運航情報、気象グラフ、航跡と天井の小径灯を識別できる。",
+      "UVチェッカーで階段室、外壁、傾斜窓とレドームの格子を確認した。外側に露出した裏面は見当たらない。",
+      "LOD0〜3でキャブの暗色と庁舎の窓の区切り、点灯する区画を比較した。LOD3では架台とレドームの輪郭を簡略化している。"
+    ]
+  },
+  "gltf": [
+    {
+      "primitives": 53,
+      "vertices": 24107,
+      "tangents": true,
+      "samplers": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ]
+    },
+    {
+      "primitives": 36,
+      "vertices": 8760,
+      "tangents": true,
+      "samplers": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ]
+    },
+    {
+      "primitives": 21,
+      "vertices": 2940,
+      "tangents": true,
+      "samplers": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ]
+    },
+    {
+      "primitives": 1,
+      "vertices": 366,
+      "tangents": true,
+      "samplers": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ]
+    }
+  ],
+  "personal_path_matches": {
+    "original": 0,
+    "edit_test": 0
+  },
+  "lod0_texels_per_metre": {
+    "Roof": 28,
+    "Cladding": 28,
+    "Glass_sides": 48,
+    "Ribbon": 48
+  }
+}

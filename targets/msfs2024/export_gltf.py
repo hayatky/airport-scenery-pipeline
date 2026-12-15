@@ -7,11 +7,11 @@ from pathlib import Path
 
 import bmesh
 import bpy
-from io_scene_gltf2_msfs_2024.io.exp.msfs_export import Export
-from io_scene_gltf2_msfs_2024.io.exp.textureLib.msfs_texturelib import (
-    export_texturelib_with_gltf,
-)
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from targets.msfs2024.asobo import enable_asobo
+
+export_texturelib_with_gltf = enable_asobo()
 work = Path(bpy.data.filepath).parent
 config = json.loads(
     Path(sys.argv[sys.argv.index("--") + 1]).read_text(encoding="utf-8")
@@ -21,18 +21,14 @@ packed = work / "packed"
 sets = config.get("materials") or {"": config["prefix"]}
 images_by_role = {}
 for role, prefix in sets.items():
-    meta = json.loads((packed / f"{prefix}.json").read_text())
+    meta = json.loads((packed / f"{prefix}.json").read_text(encoding="utf-8"))
     if not meta["flip_normal_y"] or meta["msfs_normal_y"] != "-Y":
         raise ValueError("Pack DirectX normals before exporting")
     images_by_role[role] = {
         key: bpy.data.images.load(str(packed / f"msfs2024/{prefix}_{key}.png"))
         for key in ("ALBD", "COMP", "NORM", "EMIS")
     }
-settings = bpy.context.scene.msfs_multi_exporter_settings_presets[0]
-settings.enable_msfs_extension = True
-Export.msfs_export_settings = settings
 if asset == "ROMY_Tower":
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from airports.ROMY.scenery.tower.maps import (
         light_console_surfaces,
         separate_unlit_red,

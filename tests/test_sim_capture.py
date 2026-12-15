@@ -313,3 +313,35 @@ def test_build(tmp_path, monkeypatch, fault):
     else:
         with pytest.raises(ValueError):
             ms.build_twice(tmp_path, "tool", log)
+
+
+def test_simobject_texture_paths(tmp_path):
+    sources = tmp_path / "PackageSources"
+    pkg = tmp_path / "package"
+    pkg.mkdir()
+    (pkg / "manifest.json").write_text("{}")
+    (pkg / "scene.bgl").touch()
+    for folder in ("modelLib/texture", "SimObjects/Landmarks/Bridge/texture"):
+        (sources / folder).mkdir(parents=True)
+        (sources / folder / "day.png").touch()
+        (pkg / folder).mkdir(parents=True)
+        (pkg / folder / "day.png.ktx2").write_bytes(
+            bytes.fromhex("ab4b5458203230bb0d0a1a0a") + bytes(92)
+        )
+
+    def layout():
+        entries = [
+            dict(path=p.relative_to(pkg).as_posix(), size=p.stat().st_size)
+            for p in pkg.rglob("*")
+            if p.is_file() and p.suffix != ".json"
+        ]
+        (pkg / "layout.json").write_text(json.dumps(dict(content=entries)))
+
+    layout()
+    assert ms.check_package(pkg, sources)[1] == 2
+    (pkg / "SimObjects/Landmarks/Bridge/texture/day.png.ktx2").rename(
+        pkg / "day.png.ktx2"
+    )
+    layout()
+    with pytest.raises(ValueError, match="KTX2"):
+        ms.check_package(pkg, sources)

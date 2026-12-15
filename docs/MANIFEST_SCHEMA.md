@@ -66,11 +66,12 @@ uv run --no-project python tools/pipeline.py plan --airport RORS
 | `asset` | 必須 | `str` | アセット識別子（例：`"RORS_Terminal"`）。オブジェクト名 `<asset>_<Part>_LOD<i>` の接頭辞 |
 | `guid` | 必須 | `str` | MSFS 2024 用固定 UUID v4（初回採番後は絶対に変更しない） |
 | `package` | 推奨 | `str` | 単体 MSFS 試験時のパッケージ名（小文字ハイフン） |
+| `creator` | 任意 | `str` | MSFS 単体出力の作成者。CLI の `--creator` を優先し、両方を省略すると `asset` の ICAO 接頭辞を使用（接頭辞がなければ ROMY） |
 | `profile` | 推奨 | `str` | QA プロファイル系列（`tower` / `building` / `hero_terminal` / `showcase_terminal`） |
 | `prefix` または `materials` | 必須 | `str` / `dict[str, str]` | 単一アトラスは `prefix`（例：`"T_RORS_Warehouse_Opaque"`）、複数材質は `materials`（例：`{"Roof": "...", "Wall": "...", "Trim": "...", "Glass": "...", "Lod3": "..."}`） |
 | `has_glass` | 任意 | `bool` | ガラスを持たない不透明施設（倉庫・格納庫等）は `false` を指定 |
 | `lod_materials` | 任意 | `list[list[str]]` / `dict` | LOD0〜3 ごとに使用する材質名（またはロール名）を明示する場合に指定（例：LOD2 でガラス省略） |
-| `min_size` | 必須 | `list[int]` | MSFS 2024 の LOD0〜3 `minSize` 配列（4 要素、末尾 `0`） |
+| `min_size` | 必須 | `list[int]` | MSFS 2024 の LOD0〜3 `minSize` 配列（厳密な降順の整数4要素、末尾 `0`） |
 | `msfs_night_emissive_scale` | 任意 | `float` | MSFS 不透明材質の夜間発光倍率（初期目安 `10〜12`、設定時は `msfs_day_night_cycle=True`） |
 | `msfs_glass_factors` | 任意 | `dict` | MSFS ガラス材質の係数上書き（`base_color`, `roughness`, `metallic`）。複数材質で `ALBD`/`COMP` へ焼き込み済みなら自動で `(1,1,1,1)` / `roughness=1` / `metallic=0` |
 | `replace_airport_jetways` | 任意 | `bool` | `true` の場合、MSFS 統合時に `deleteAllJetways="TRUE"` を付与。管制塔置換を含まない場合は `msfs_airport` を併記必須 |
@@ -101,6 +102,8 @@ uv run --no-project python -m targets.xplane12.bundle --icao RORS --package-name
 # MSFS 2024 統合（空港ごとにパラメータ指定）
 uv run --no-project python -m targets.msfs2024.bundle --package rors-shimojishima --title "RORS Shimojishima" --creator RORS ...
 ```
+
+両方の統合コマンドで `--airport-config airports/<ICAO>/airport.json` を指定すると、設定の `icao` と各施設の `asset` 接頭辞、MSFS の空港指定の `ident` を照合します。`--icao` を併用する場合も同じコードを指定してください。作成者名は空港識別に使いません。
 
 ## 6. 空港ごとの撮影条件
 

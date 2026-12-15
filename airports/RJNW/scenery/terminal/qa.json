@@ -1,0 +1,623 @@
+{
+  "passed": true,
+  "profile_family": "showcase_terminal",
+  "lods": {
+    "10_LOD0": {
+      "passed": true,
+      "profile": {
+        "name": "showcase_terminal",
+        "max_triangles": 150000,
+        "max_materials": 6,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": 0,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Terminal.blend",
+        "collections": [
+          "10_LOD0"
+        ],
+        "collection_prefixes": [],
+        "object_count": 52,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 1130,
+        "unique_mesh_count": 52,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 84528,
+        "evaluated_vertices": 51694,
+        "materials": [
+          "M_RJNW_Terminal_Glass",
+          "M_RJNW_Terminal_Roof",
+          "M_RJNW_Terminal_Trim",
+          "M_RJNW_Terminal_Wall"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 20,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -37.56,
+            -42.2994,
+            -0.8
+          ],
+          "max": [
+            73.4573,
+            66.0989,
+            20.58
+          ],
+          "size": [
+            111.0173,
+            108.3983,
+            21.38
+          ]
+        }
+      }
+    },
+    "20_LOD1": {
+      "passed": true,
+      "profile": {
+        "name": "showcase_terminal_lod1",
+        "max_triangles": 35000,
+        "max_materials": 6,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": 0,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Terminal.blend",
+        "collections": [
+          "20_LOD1"
+        ],
+        "collection_prefixes": [],
+        "object_count": 48,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 228,
+        "unique_mesh_count": 48,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 31348,
+        "evaluated_vertices": 19664,
+        "materials": [
+          "M_RJNW_Terminal_Glass",
+          "M_RJNW_Terminal_Roof",
+          "M_RJNW_Terminal_Trim",
+          "M_RJNW_Terminal_Wall"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 20,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -37.56,
+            -42.2994,
+            -0.8
+          ],
+          "max": [
+            73.4573,
+            66.0948,
+            20.58
+          ],
+          "size": [
+            111.0173,
+            108.3942,
+            21.38
+          ]
+        }
+      }
+    },
+    "30_LOD2": {
+      "passed": true,
+      "profile": {
+        "name": "showcase_terminal_lod2",
+        "max_triangles": 6000,
+        "max_materials": 4,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": 0,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Terminal.blend",
+        "collections": [
+          "30_LOD2"
+        ],
+        "collection_prefixes": [],
+        "object_count": 32,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 56,
+        "unique_mesh_count": 32,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 5584,
+        "evaluated_vertices": 3556,
+        "materials": [
+          "M_RJNW_Terminal_Glass",
+          "M_RJNW_Terminal_Roof",
+          "M_RJNW_Terminal_Trim",
+          "M_RJNW_Terminal_Wall"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 20,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -37.55,
+            -42.2994,
+            -0.8
+          ],
+          "max": [
+            73.4195,
+            66.0583,
+            20.58
+          ],
+          "size": [
+            110.9695,
+            108.3577,
+            21.38
+          ]
+        }
+      }
+    },
+    "40_LOD3": {
+      "passed": true,
+      "profile": {
+        "name": "showcase_terminal_lod3",
+        "max_triangles": 600,
+        "max_materials": 1,
+        "require_materials": true,
+        "require_image_textures": true,
+        "require_uv": true,
+        "allow_procedural_nodes": false,
+        "require_applied_transform": true,
+        "max_wire_edges": 0,
+        "max_over_manifold_edges": 0,
+        "max_inconsistent_normal_edges": 0,
+        "max_zero_area_faces": 0,
+        "max_boundary_edges": 0,
+        "max_missing_images": 0,
+        "warn_z_min_above_m": 0.05
+      },
+      "errors": [],
+      "warnings": [],
+      "metrics": {
+        "blend_file": "RJNW_Terminal.blend",
+        "collections": [
+          "40_LOD3"
+        ],
+        "collection_prefixes": [],
+        "object_count": 1,
+        "nested_collection_objects": [],
+        "unapplied_modifier_objects": [],
+        "absolute_image_paths": [],
+        "unused_font_count": 0,
+        "ngon_faces": 0,
+        "unique_mesh_count": 1,
+        "empty_mesh_objects": [],
+        "evaluated_triangles": 568,
+        "evaluated_vertices": 344,
+        "materials": [
+          "M_RJNW_Terminal_Lod3"
+        ],
+        "objects_without_material": [],
+        "meshes_without_uv": [],
+        "degenerate_uv_meshes": [],
+        "uv_out_of_bounds_meshes": [],
+        "unapplied_scale_objects": [],
+        "unapplied_rotation_objects": [],
+        "procedural_material_nodes": {},
+        "unused_procedural_nodes": {},
+        "valid_image_count": 5,
+        "opaque_materials_without_images": [],
+        "non_uv_image_nodes": [],
+        "unassigned_image_nodes": [],
+        "unsaved_images": [],
+        "missing_images": [],
+        "wire_edges": 0,
+        "boundary_edges": 0,
+        "over_manifold_edges": 0,
+        "inconsistent_normal_edges": 0,
+        "zero_area_faces": 0,
+        "world_bounds": {
+          "min": [
+            -37.55,
+            -42.2994,
+            -0.8
+          ],
+          "max": [
+            73.3795,
+            66.0583,
+            20.58
+          ],
+          "size": [
+            110.9295,
+            108.3577,
+            21.38
+          ]
+        }
+      }
+    }
+  },
+  "asset": "RJNW_Terminal",
+  "verified_in_sim": false,
+  "run": "terminal-v5",
+  "profile": "showcase_terminal",
+  "build": {
+    "passed": true,
+    "personal_paths": 0,
+    "lods": {
+      "10_LOD0": {
+        "passed": true,
+        "triangles": 84528,
+        "boundary_edges": 0,
+        "errors": [],
+        "warnings": [],
+        "primitives": 52,
+        "vertices": 160987,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ],
+        "lighting_and_uv": {
+          "Satoyama_lit_front_triangles": 520,
+          "Noto_lit_front_triangles": 395,
+          "ParkingTruss_max_uv_ratio": 1.0000630617141724,
+          "ParkingTruss_lit_column_or_decal_triangles": 0,
+          "SlidingDoors_lit_column_or_decal_triangles": 0,
+          "ParkingRoof_max_uv_ratio": 1.0000064373016357
+        },
+        "end_xy_m": {
+          "3": [
+            -10.336599826812744,
+            -40.67259216308594
+          ],
+          "4": [
+            41.54201316833496,
+            -42.299400329589844
+          ]
+        },
+        "pier_floor_m": 4.0,
+        "pivot_error_m": {
+          "3": 1.070429443651531e-06,
+          "4": 6.053072941729436e-07
+        }
+      },
+      "20_LOD1": {
+        "passed": true,
+        "triangles": 31348,
+        "boundary_edges": 0,
+        "errors": [],
+        "warnings": [],
+        "primitives": 48,
+        "vertices": 59886,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ],
+        "lighting_and_uv": {
+          "Satoyama_lit_front_triangles": 252,
+          "Noto_lit_front_triangles": 171,
+          "ParkingTruss_max_uv_ratio": 1.000054955482483,
+          "ParkingTruss_lit_column_or_decal_triangles": 0,
+          "SlidingDoors_lit_column_or_decal_triangles": 0,
+          "ParkingRoof_max_uv_ratio": 1.0000064373016357
+        },
+        "end_xy_m": {
+          "3": [
+            -10.336599826812744,
+            -40.67259216308594
+          ],
+          "4": [
+            41.54201316833496,
+            -42.299400329589844
+          ]
+        },
+        "pier_floor_m": 4.0,
+        "pivot_error_m": {
+          "3": 1.070429443651531e-06,
+          "4": 6.053072941729436e-07
+        }
+      },
+      "30_LOD2": {
+        "passed": true,
+        "triangles": 5584,
+        "boundary_edges": 0,
+        "errors": [],
+        "warnings": [],
+        "primitives": 32,
+        "vertices": 10984,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ],
+        "end_xy_m": {
+          "3": [
+            -10.336599826812744,
+            -40.67259216308594
+          ],
+          "4": [
+            41.54201316833496,
+            -42.299400329589844
+          ]
+        },
+        "pier_floor_m": 4.0,
+        "pivot_error_m": {
+          "3": 1.070429443651531e-06,
+          "4": 6.053072941729436e-07
+        }
+      },
+      "40_LOD3": {
+        "passed": true,
+        "triangles": 568,
+        "boundary_edges": 0,
+        "errors": [],
+        "warnings": [],
+        "primitives": 1,
+        "vertices": 1136,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ],
+        "end_xy_m": {
+          "3": [
+            -10.336599826812744,
+            -40.67259216308594
+          ],
+          "4": [
+            41.54201316833496,
+            -42.299400329589844
+          ]
+        },
+        "pier_floor_m": 4.0,
+        "pivot_error_m": {
+          "3": 1.070429443651531e-06,
+          "4": 6.053072941729436e-07
+        }
+      }
+    }
+  },
+  "edit_test": {
+    "passed": true,
+    "personal_paths": 0,
+    "lods": {
+      "10_LOD0": {
+        "passed": true,
+        "triangles": 84528,
+        "boundary_edges": 0,
+        "errors": [],
+        "warnings": [],
+        "primitives": 52,
+        "vertices": 160987,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ],
+        "lighting_and_uv": {
+          "Satoyama_lit_front_triangles": 520,
+          "Noto_lit_front_triangles": 395,
+          "ParkingTruss_max_uv_ratio": 1.0000630617141724,
+          "ParkingTruss_lit_column_or_decal_triangles": 0,
+          "SlidingDoors_lit_column_or_decal_triangles": 0,
+          "ParkingRoof_max_uv_ratio": 1.0000064373016357
+        },
+        "end_xy_m": {
+          "3": [
+            -10.336599826812744,
+            -40.67259216308594
+          ],
+          "4": [
+            41.54201316833496,
+            -42.299400329589844
+          ]
+        },
+        "pier_floor_m": 4.0,
+        "pivot_error_m": {
+          "3": 1.070429443651531e-06,
+          "4": 6.053072941729436e-07
+        }
+      },
+      "20_LOD1": {
+        "passed": true,
+        "triangles": 31348,
+        "boundary_edges": 0,
+        "errors": [],
+        "warnings": [],
+        "primitives": 48,
+        "vertices": 59886,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ],
+        "lighting_and_uv": {
+          "Satoyama_lit_front_triangles": 252,
+          "Noto_lit_front_triangles": 171,
+          "ParkingTruss_max_uv_ratio": 1.000054955482483,
+          "ParkingTruss_lit_column_or_decal_triangles": 0,
+          "SlidingDoors_lit_column_or_decal_triangles": 0,
+          "ParkingRoof_max_uv_ratio": 1.0000064373016357
+        },
+        "end_xy_m": {
+          "3": [
+            -10.336599826812744,
+            -40.67259216308594
+          ],
+          "4": [
+            41.54201316833496,
+            -42.299400329589844
+          ]
+        },
+        "pier_floor_m": 4.0,
+        "pivot_error_m": {
+          "3": 1.070429443651531e-06,
+          "4": 6.053072941729436e-07
+        }
+      },
+      "30_LOD2": {
+        "passed": true,
+        "triangles": 5584,
+        "boundary_edges": 0,
+        "errors": [],
+        "warnings": [],
+        "primitives": 32,
+        "vertices": 10984,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ],
+        "end_xy_m": {
+          "3": [
+            -10.336599826812744,
+            -40.67259216308594
+          ],
+          "4": [
+            41.54201316833496,
+            -42.299400329589844
+          ]
+        },
+        "pier_floor_m": 4.0,
+        "pivot_error_m": {
+          "3": 1.070429443651531e-06,
+          "4": 6.053072941729436e-07
+        }
+      },
+      "40_LOD3": {
+        "passed": true,
+        "triangles": 568,
+        "boundary_edges": 0,
+        "errors": [],
+        "warnings": [],
+        "primitives": 1,
+        "vertices": 1136,
+        "tangents": true,
+        "samplers": [
+          {
+            "magFilter": 9729,
+            "minFilter": 9987
+          }
+        ],
+        "end_xy_m": {
+          "3": [
+            -10.336599826812744,
+            -40.67259216308594
+          ],
+          "4": [
+            41.54201316833496,
+            -42.299400329589844
+          ]
+        },
+        "pier_floor_m": 4.0,
+        "pivot_error_m": {
+          "3": 1.070429443651531e-06,
+          "4": 6.053072941729436e-07
+        }
+      }
+    }
+  }
+}

@@ -7,13 +7,22 @@ import xml.etree.ElementTree as ET
 from targets.msfs2024.scaffold import (
     add_airport,
     add_exclusions,
+    add_jetways,
     add_object,
     stage_model,
+    stage_simobject,
     write_model,
     write_project,
     write_xml,
 )
-from tools.bundle_inputs import inputs, parser, placements, texture_sets
+from tools.bundle_inputs import (
+    airport_icao,
+    inputs,
+    manifest_icao,
+    parser,
+    placements,
+    texture_sets,
+)
 
 
 def scene_xml(models):
@@ -23,6 +32,8 @@ def scene_xml(models):
         # itself, which would remove runways, pavement and navigation data.
         add_exclusions(scene, cfg)
     for _, cfg in models:
+        if "msfs_movable_jetway" in cfg:
+            continue
         for p in placements(cfg, "msfs2024"):
             if (
                 p.get("msfs_control_tower_airport")
@@ -49,6 +60,10 @@ def scene_xml(models):
                 )
             delete = ET.SubElement(add_airport(scene, airport), "DeleteAirport")
         delete.set("deleteAllJetways", "TRUE")
+        occupied = set()
+        for _, cfg in models:
+            if "msfs_movable_jetway" in cfg:
+                add_jetways(scene.find("Airport"), cfg["msfs_movable_jetway"], occupied)
     return scene
 
 
@@ -56,14 +71,24 @@ def bundle(
     root,
     pairs,
     *,
-    package="romy-miyako",
-    title="ROMY Miyako",
-    creator="ROMY",
+    icao=None,
+    package=None,
+    title=None,
+    creator=None,
     version="0.1.0",
 ):
-    models = inputs(pairs)
+    models = inputs(pairs, icao=icao)
+    if icao is None:
+        icao = manifest_icao(models[0][1]) or "ROMY"
+    if package is None:
+        package = "romy-miyako" if icao == "ROMY" else icao.lower()
+    if title is None:
+        title = "ROMY Miyako" if icao == "ROMY" else icao
+    if creator is None:
+        creator = icao
     scene = scene_xml(models)
     root.mkdir(parents=True, exist_ok=False)
+    simobjects = [cfg["asset"] for _, cfg in models if "msfs_movable_jetway" in cfg]
     write_project(
         root,
         package,
@@ -71,13 +96,16 @@ def bundle(
         creator=creator,
         version=version,
         order_hint="CUSTOM_AIRPORT",
+        simobjects=simobjects,
+        include_library=len(simobjects) < len(models),
     )
     sources = root / "PackageSources"
     library = sources / "modelLib"
     report = {}
     for work, cfg in models:
-        if len(cfg["min_size"]) != 4:
-            raise ValueError("Expected four LODs")
+        if "msfs_movable_jetway" in cfg:
+            report[cfg["asset"]] = stage_simobject(work, cfg, sources)
+            continue
         write_model(library, cfg)
         report[cfg["asset"]] = stage_model(work, cfg, library, official=True)
         for _, prefix, _role in texture_sets(cfg):
@@ -94,14 +122,15 @@ def bundle(
 
 if __name__ == "__main__":
     cli = parser(__doc__)
-    cli.add_argument("--package", default="romy-miyako")
-    cli.add_argument("--title", default="ROMY Miyako")
-    cli.add_argument("--creator", default="ROMY")
+    cli.add_argument("--package")
+    cli.add_argument("--title")
+    cli.add_argument("--creator")
     cli.add_argument("--version", default="0.1.0")
     args = cli.parse_args()
     bundle(
         args.output,
         args.asset,
+        icao=airport_icao(args),
         package=args.package,
         title=args.title,
         creator=args.creator,

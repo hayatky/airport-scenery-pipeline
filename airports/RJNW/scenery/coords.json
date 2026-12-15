@@ -1,0 +1,458 @@
+{
+  "icao": "RJNW",
+  "datum": "WGS84",
+  "angular_unit": "degrees",
+  "heading_reference": "clockwise from true north",
+  "aip": {
+    "arp": {
+      "lat": 37.293333333,
+      "lon": 136.962222222
+    },
+    "airport_elevation_ft": 718,
+    "runway": {
+      "length_m": 2000,
+      "width_m": 45,
+      "thresholds": {
+        "07": {
+          "lat": 37.2897,
+          "lon": 136.951772222,
+          "true_heading_deg": 66.77,
+          "elevation_ft": 710
+        },
+        "25": {
+          "lat": 37.296811111,
+          "lon": 136.9725,
+          "true_heading_deg": 246.77,
+          "elevation_ft": 702
+        }
+      }
+    },
+    "spot_ins": {
+      "1": {
+        "lat": 37.294475,
+        "lon": 136.956541667
+      },
+      "2": {
+        "lat": 37.294644444,
+        "lon": 136.957033333
+      },
+      "3": {
+        "lat": 37.294830556,
+        "lon": 136.957577778
+      },
+      "4": {
+        "lat": 37.295,
+        "lon": 136.958069444
+      }
+    }
+  },
+  "derived_from_thresholds": {
+    "from_threshold": "07",
+    "to_threshold": "25",
+    "distance_m": 2000.19,
+    "initial_true_heading_deg": 66.755
+  },
+  "xplane12": {
+    "source": "Global Airports apt.dat",
+    "record": 1500,
+    "jetway_base_pivots": [
+      {
+        "lat": 37.2948525,
+        "lon": 136.9573758
+      },
+      {
+        "lat": 37.2950234,
+        "lon": 136.9579207
+      }
+    ]
+  },
+  "gsi_photo_estimates": {
+    "layer": "seamlessphoto",
+    "zoom": 18,
+    "position": "roof center or feature center",
+    "apron_corners": {
+      "NW": {
+        "lat": 37.294418,
+        "lon": 136.956284
+      },
+      "NE": {
+        "lat": 37.295127,
+        "lon": 136.958359
+      },
+      "SE": {
+        "lat": 37.294382,
+        "lon": 136.958761
+      },
+      "SW": {
+        "lat": 37.293673,
+        "lon": 136.956686
+      }
+    },
+    "features": [
+      {
+        "id": "RJNW_Terminal",
+        "lat": 37.295226,
+        "lon": 136.957302,
+        "width_m": 75.1,
+        "depth_m": 41.2,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          17,
+          21
+        ],
+        "note": "主屋根、4階"
+      },
+      {
+        "id": "RJNW_Porte",
+        "lat": 37.295518,
+        "lon": 136.957395,
+        "width_m": 105.5,
+        "depth_m": 8.1,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          4,
+          6
+        ],
+        "note": "車寄せの連続庇"
+      },
+      {
+        "id": "RJNW_Vault",
+        "lat": 37.295222,
+        "lon": 136.957292,
+        "width_m": 39.9,
+        "depth_m": 12.3,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          20,
+          24
+        ],
+        "note": "中央採光部"
+      },
+      {
+        "id": "RJNW_Pier3",
+        "lat": 37.29491,
+        "lon": 136.957274,
+        "width_m": 3.8,
+        "depth_m": 21.8,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          6,
+          8
+        ],
+        "note": "固定廊下"
+      },
+      {
+        "id": "RJNW_Root3",
+        "lat": 37.295,
+        "lon": 136.957225,
+        "width_m": 2.4,
+        "depth_m": 2.4,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          6,
+          8
+        ],
+        "note": "外壁接点"
+      },
+      {
+        "id": "RJNW_Rot3",
+        "lat": 37.294821,
+        "lon": 136.957327,
+        "width_m": 3.8,
+        "depth_m": 3.8,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          6,
+          8
+        ],
+        "note": "回転中心推定"
+      },
+      {
+        "id": "RJNW_Arm3",
+        "lat": 37.294793,
+        "lon": 136.957415,
+        "width_m": 16.8,
+        "depth_m": 2.8,
+        "width_true_deg": 111.7,
+        "assumed_height_agl_m": [
+          5,
+          7
+        ],
+        "note": "伸縮部、写真時点"
+      },
+      {
+        "id": "RJNW_Head3",
+        "lat": 37.294765,
+        "lon": 136.957504,
+        "width_m": 3.8,
+        "depth_m": 3.8,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          5,
+          7
+        ],
+        "note": "ヘッド推定"
+      },
+      {
+        "id": "RJNW_Pier4",
+        "lat": 37.295098,
+        "lon": 136.957826,
+        "width_m": 3.8,
+        "depth_m": 21.8,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          6,
+          8
+        ],
+        "note": "固定廊下"
+      },
+      {
+        "id": "RJNW_Root4",
+        "lat": 37.295188,
+        "lon": 136.957777,
+        "width_m": 2.4,
+        "depth_m": 2.4,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          6,
+          8
+        ],
+        "note": "外壁接点"
+      },
+      {
+        "id": "RJNW_Rot4",
+        "lat": 37.295008,
+        "lon": 136.957875,
+        "width_m": 3.8,
+        "depth_m": 3.8,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          6,
+          8
+        ],
+        "note": "回転中心推定"
+      },
+      {
+        "id": "RJNW_Arm4",
+        "lat": 37.294937,
+        "lon": 136.957913,
+        "width_m": 17.1,
+        "depth_m": 2.9,
+        "width_true_deg": 156.7,
+        "assumed_height_agl_m": [
+          5,
+          7
+        ],
+        "note": "伸縮部、写真時点"
+      },
+      {
+        "id": "RJNW_Head4",
+        "lat": 37.294867,
+        "lon": 136.957951,
+        "width_m": 3.8,
+        "depth_m": 3.8,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          5,
+          7
+        ],
+        "note": "ヘッド推定"
+      },
+      {
+        "id": "RJNW_Annex",
+        "lat": 37.294876,
+        "lon": 136.956562,
+        "width_m": 50.9,
+        "depth_m": 17.1,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          7,
+          10
+        ],
+        "note": "航空局庁舎"
+      },
+      {
+        "id": "RJNW_Tower",
+        "lat": 37.294817,
+        "lon": 136.9565,
+        "width_m": 11.9,
+        "depth_m": 11.8,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          16,
+          23
+        ],
+        "note": "円形上部。庁舎と重なる"
+      },
+      {
+        "id": "RJNW_Rescue",
+        "lat": 37.294775,
+        "lon": 136.955998,
+        "width_m": 24.7,
+        "depth_m": 23.2,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          7,
+          9
+        ],
+        "note": "ADCの矢印、1階"
+      },
+      {
+        "id": "RJNW_Power",
+        "lat": 37.294625,
+        "lon": 136.955693,
+        "width_m": 27.6,
+        "depth_m": 28.9,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          7,
+          10
+        ],
+        "note": "西端、2階"
+      },
+      {
+        "id": "RJNW_Garage_Snow",
+        "lat": 37.295316,
+        "lon": 136.955391,
+        "width_m": 18.1,
+        "depth_m": 62.1,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          8,
+          11
+        ],
+        "note": "用途・区分は暫定。除雪車列に隣接"
+      },
+      {
+        "id": "RJNW_Garage_GSE",
+        "lat": 37.294967,
+        "lon": 136.954505,
+        "width_m": 14.3,
+        "depth_m": 67.3,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          5,
+          8
+        ],
+        "note": "用途・区分は暫定。西側長棟"
+      },
+      {
+        "id": "RJNW_Warehouse",
+        "lat": 37.295094,
+        "lon": 136.954769,
+        "width_m": 13.8,
+        "depth_m": 56.4,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          5,
+          8
+        ],
+        "note": "用途・区分は暫定。屋根の段差あり"
+      },
+      {
+        "id": "RJNW_Fuel",
+        "lat": 37.295443,
+        "lon": 136.955748,
+        "width_m": 12.4,
+        "depth_m": 18.5,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          4,
+          6
+        ],
+        "note": "用途・区分は暫定。タンク南側"
+      },
+      {
+        "id": "RJNW_Cargo",
+        "lat": 37.295569,
+        "lon": 136.958483,
+        "width_m": 28.5,
+        "depth_m": 18.0,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          5,
+          7
+        ],
+        "note": "貨物ビル候補、庇込み"
+      },
+      {
+        "id": "RJNW_Parking_Canopy",
+        "lat": 37.295632,
+        "lon": 136.957199,
+        "width_m": 7.6,
+        "depth_m": 35.5,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          3,
+          5
+        ],
+        "note": "駐車場への屋根付き通路"
+      },
+      {
+        "id": "RJNW_JAA_Hangar_1",
+        "lat": 37.295935,
+        "lon": 136.960684,
+        "width_m": 52.3,
+        "depth_m": 22.7,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          8,
+          15
+        ],
+        "note": "用途・区分は暫定。格納庫側の屋根区画。棟数未確定"
+      },
+      {
+        "id": "RJNW_JAA_Hangar_2",
+        "lat": 37.29607,
+        "lon": 136.961213,
+        "width_m": 45.6,
+        "depth_m": 31.8,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          8,
+          15
+        ],
+        "note": "用途・区分は暫定。格納庫側の屋根区画。棟数未確定"
+      },
+      {
+        "id": "RJNW_JAA_Hangar_3",
+        "lat": 37.296209,
+        "lon": 136.961622,
+        "width_m": 27.6,
+        "depth_m": 31.8,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          8,
+          15
+        ],
+        "note": "用途・区分は暫定。格納庫側の屋根区画。棟数未確定"
+      },
+      {
+        "id": "RJNW_JAA_Hangar_4",
+        "lat": 37.296395,
+        "lon": 136.962287,
+        "width_m": 85.1,
+        "depth_m": 41.2,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          8,
+          15
+        ],
+        "note": "用途・区分は暫定。格納庫側の屋根区画。棟数未確定"
+      },
+      {
+        "id": "RJNW_JAA_North",
+        "lat": 37.296494,
+        "lon": 136.961206,
+        "width_m": 82.2,
+        "depth_m": 23.2,
+        "width_true_deg": 66.8,
+        "assumed_height_agl_m": [
+          7,
+          13
+        ],
+        "note": "用途・区分は暫定。北側校舎または実習棟"
+      }
+    ]
+  }
+}

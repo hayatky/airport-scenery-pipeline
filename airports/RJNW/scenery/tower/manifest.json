@@ -1,0 +1,70 @@
+{
+  "asset": "RJNW_Tower",
+  "package": "rjnw-tower",
+  "guid": "F3CEE532-4C94-4953-B5E7-AD1AD8D700A8",
+  "profile": "tower",
+  "has_glass": true,
+  "min_size": [
+    35,
+    18,
+    6,
+    0
+  ],
+  "placement": {
+    "lat": 37.294876,
+    "lon": 136.956562,
+    "heading": 336.77,
+    "approximate": false,
+    "msfs_control_tower_airport": {
+      "ident": "RJNW",
+      "name": "Noto Satoyama",
+      "lat": 37.2933333,
+      "lon": 136.9622222,
+      "alt": "218.9M"
+    },
+    "xplane12_exclusions": [
+      {
+        "latitudeMaximum": 37.2951,
+        "latitudeMinimum": 37.29475,
+        "longitudeMaximum": 136.95685,
+        "longitudeMinimum": 136.9563,
+        "exclude_obj": true,
+        "exclude_fac": true
+      }
+    ],
+    "msfs_building_exclusion": [
+      [
+        37.2949,
+        136.95625
+      ],
+      [
+        37.2947,
+        136.95638
+      ],
+      [
+        37.29492,
+        136.95695
+      ],
+      [
+        37.29512,
+        136.95682
+      ]
+    ],
+    "msfs_exclusions": [
+      {
+        "latitudeMaximum": 37.29512,
+        "latitudeMinimum": 37.2947,
+        "longitudeMaximum": 136.95695,
+        "longitudeMinimum": 136.95625,
+        "excludeGenericBuildingObjects": true,
+        "excludeSimPropContainer": true
+      }
+    ]
+  },
+  "verified_in_sim": false,
+  "materials": {
+    "Opaque": "T_RJNW_Tower_Opaque",
+    "Glass": "T_RJNW_Tower_Glass",
+    "Lod3": "T_RJNW_Tower_Lod3"
+  }
+}

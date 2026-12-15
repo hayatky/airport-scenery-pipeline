@@ -36,8 +36,21 @@ def scaffold(work, config):
     )
     if "has_glass" in config:
         placement["has_glass"] = config["has_glass"]
+    if "lod_materials" in config and "materials" not in config:
+        roles = config["lod_materials"]
+        if not isinstance(roles, list):
+            roles = [roles.get(str(i), roles.get(f"LOD{i}")) for i in range(4)]
+        if len(roles) != 4 or any(
+            not isinstance(row, list) or not row for row in roles
+        ):
+            raise ValueError("Expected four LOD material lists")
+        placement["glass_lods"] = [
+            i
+            for i, row in enumerate(roles)
+            if any(role in ("Glass", f"M_{config['asset']}_Glass") for role in row)
+        ]
     for stem, prefix, role in texture_sets(config):
-        meta = json.loads((work / f"packed/{prefix}.json").read_text())
+        meta = json.loads((work / f"packed/{prefix}.json").read_text(encoding="utf-8"))
         for suffix in ("", "_NML", "_LIT"):
             shutil.copy(work / f"packed/xplane12/{prefix}{suffix}.png", objects)
         part = dict(obj=f"objects/{stem}.obj", f0=meta["f0"])

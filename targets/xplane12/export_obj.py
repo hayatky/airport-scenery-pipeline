@@ -14,7 +14,7 @@ from check_obj import BOUNDS, validate, validate_atlas
 work = Path(bpy.data.filepath).parent
 asset = Path(bpy.data.filepath).stem
 package = work / "xplane12/Custom Scenery" / asset
-placement = json.loads((work / "xplane12/placement.json").read_text())
+placement = json.loads((work / "xplane12/placement.json").read_text(encoding="utf-8"))
 
 
 def export_parts():
@@ -165,7 +165,13 @@ def export_single():
         counts = validate(data, obj.parent, base)
     else:
         counts = validate_atlas(
-            data, obj.parent, base, expected, glass_uv, placement.get("has_glass")
+            data,
+            obj.parent,
+            base,
+            expected,
+            glass_uv,
+            placement.get("has_glass"),
+            placement.get("glass_lods", (0, 1, 2)),
         )
     print("Validated triangles:", counts)
     obj.write_text(data, encoding="utf-8")

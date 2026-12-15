@@ -1,0 +1,59 @@
+{
+  "asset": "RJNW_Garage",
+  "prefix": "T_RJNW_Garage_Opaque",
+  "package": "rjnw-garage",
+  "guid": "1A9274DE-BE0B-411A-AE81-8986D552EEC2",
+  "profile": "building",
+  "has_glass": false,
+  "min_size": [
+    35,
+    18,
+    6,
+    0
+  ],
+  "placement": {
+    "lat": 37.295316,
+    "lon": 136.955391,
+    "heading": 336.77,
+    "approximate": false,
+    "xplane12_exclusions": [
+      {
+        "latitudeMaximum": 37.29576,
+        "latitudeMinimum": 37.29482,
+        "longitudeMaximum": 136.95588,
+        "longitudeMinimum": 136.95435,
+        "exclude_obj": true,
+        "exclude_fac": true
+      }
+    ],
+    "msfs_building_exclusion": [
+      [
+        37.29555,
+        136.9543
+      ],
+      [
+        37.29475,
+        136.95445
+      ],
+      [
+        37.29495,
+        136.95588
+      ],
+      [
+        37.29575,
+        136.95575
+      ]
+    ],
+    "msfs_exclusions": [
+      {
+        "latitudeMinimum": 37.29475,
+        "latitudeMaximum": 37.29575,
+        "longitudeMinimum": 136.9543,
+        "longitudeMaximum": 136.95588,
+        "excludeGenericBuildingObjects": true,
+        "excludeSimPropContainer": true
+      }
+    ]
+  },
+  "verified_in_sim": false
+}

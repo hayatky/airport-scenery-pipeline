@@ -15,6 +15,7 @@ def validate(
     expected=((120, 12), (96, 12), (84, 12), (36, 0)),
     part=None,
     has_glass=True,
+    glass_lods=(0, 1, 2),
     glass_region=(0.78, 0.78, 1, 1),
 ):
     """Expected pairs are total and glass triangles for each LOD."""
@@ -95,7 +96,7 @@ def validate(
         if (
             count <= 0
             or not 0 <= glass_count <= count
-            or (glass_count > 0) != (has_glass and i < 3)
+            or (glass_count > 0) != (has_glass and i in glass_lods)
         ):
             raise ValueError("Unexpected glass allocation")
         glass = 3 * glass_count
@@ -104,7 +105,9 @@ def validate(
     return [len(d) // 3 for d in draws]
 
 
-def validate_atlas(data, folder, base, expected, glass_uv, has_glass=None):
+def validate_atlas(
+    data, folder, base, expected, glass_uv, has_glass=None, glass_lods=(0, 1, 2)
+):
     """Use the actual panel UV bounds, leaving the whole atlas opaque without glass."""
     if has_glass is None:
         has_glass = bool(glass_uv)
@@ -115,4 +118,11 @@ def validate_atlas(data, folder, base, expected, glass_uv, has_glass=None):
     u, v = zip(*glass_uv, strict=True)
     epsilon = 0.00001
     region = (min(u) - epsilon, min(v) - epsilon, max(u) + epsilon, max(v) + epsilon)
-    return validate(data, folder, base, expected=expected, glass_region=region)
+    return validate(
+        data,
+        folder,
+        base,
+        expected=expected,
+        glass_region=region,
+        glass_lods=glass_lods,
+    )

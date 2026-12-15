@@ -2,6 +2,7 @@
 """Stage an SDK project draft using Blender glTF intermediates."""
 
 import argparse
+import configparser
 import json
 import re
 import shutil
@@ -13,7 +14,7 @@ from uuid import UUID, uuid5
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from tools.bundle_inputs import placements
+from tools.bundle_inputs import movable_source, placements, validate_manifest
 
 # SDK Scenery XML Properties, Polygon/Attribute. No flattening or road exclusions.
 BUILDING_EXCLUSIONS = {
@@ -37,6 +38,8 @@ def write_project(
     order_hint="CUSTOM_LOCAL_SCENERY",
     creator="ROMY",
     version="0.1.0",
+    simobjects=(),
+    include_library=True,
 ):
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", package):
         raise ValueError("Invalid package name")
@@ -68,11 +71,20 @@ def write_project(
         ("modelLib", "ModelLib", "1"),
         ("scene", "BGL", "0"),
     ]:
+        if kind == "ModelLib" and not include_library:
+            continue
         group = ET.SubElement(groups, "AssetGroup", Name=name)
         ET.SubElement(group, "Type", Version=type_version).text = kind
         ET.SubElement(ET.SubElement(group, "Flags"), "FSXCompatibility").text = "false"
         ET.SubElement(group, "AssetDir").text = f"PackageSources\\{name}\\"
         ET.SubElement(group, "OutputDir").text = f"scenery\\{package}\\{name}\\"
+    for name in simobjects:
+        folder = f"SimObjects\\Landmarks\\{name}\\"
+        group = ET.SubElement(groups, "AssetGroup", Name=name)
+        ET.SubElement(group, "Type").text = "SimObject"
+        ET.SubElement(ET.SubElement(group, "Flags"), "FSXCompatibility").text = "false"
+        ET.SubElement(group, "AssetDir").text = "PackageSources\\" + folder
+        ET.SubElement(group, "OutputDir").text = folder
     write_xml(root / "PackageDefinitions" / f"{package}.xml", definition)
 
 
@@ -144,6 +156,56 @@ def add_airport(scene, airport):
     return ET.SubElement(scene, "Airport", **{k: str(v) for k, v in airport.items()})
 
 
+def scenery_object(parent, p, *, alt="0"):
+    # Blender +Y becomes -Z in Y-up glTF. Match the jetway exporter and
+    # LibraryObject placement by applying the scenery heading offset once.
+    return ET.SubElement(
+        parent,
+        "SceneryObject",
+        lat=str(p["lat"]),
+        lon=str(p["lon"]),
+        alt=alt,
+        pitch="0",
+        bank="0",
+        heading=str(round((p["heading"] + 180) % 360, 8) % 360),
+        altitudeIsAgl="TRUE",
+        imageComplexity="VERY_SPARSE",
+    )
+
+
+def add_jetways(airport, settings, occupied):
+    title = settings.get("container_title")
+    gates = settings.get("gates")
+    if (
+        not isinstance(title, str)
+        or not title.strip()
+        or not isinstance(gates, list)
+        or not gates
+    ):
+        raise ValueError("Expected container_title and nonempty gates")
+    for gate in gates:
+        name, number = gate.get("gateName"), gate.get("parkingNumber")
+        if (
+            not isinstance(name, str)
+            or not name.strip()
+            or type(number) is not int
+            or number < 0
+            or not -90 <= gate["lat"] < 90
+            or not -180 <= gate["lon"] < 180
+            or not 0 <= gate["heading"] < 360
+        ):
+            raise ValueError(f"Invalid jetway gate: {gate}")
+        key = name.casefold(), number
+        if key in occupied:
+            raise ValueError(f"Duplicate jetway gate: {key}")
+        occupied.add(key)
+        jetway = ET.SubElement(
+            airport, "Jetway", gateName=name, parkingNumber=str(number)
+        )
+        obj = scenery_object(jetway, gate, alt="0M")
+        ET.SubElement(obj, "SimObject", containerTitle=title, scale="1")
+
+
 def add_object(scene, config, p):
     guid = "{" + str(UUID(config["guid"])).upper() + "}"
     parent = scene
@@ -155,25 +217,15 @@ def add_object(scene, config, p):
         parent = ET.SubElement(
             apt, "Tower", lat=str(p["lat"]), lon=str(p["lon"]), alt=airport["alt"]
         )
-    obj = ET.SubElement(
-        parent,
-        "SceneryObject",
-        lat=str(p["lat"]),
-        lon=str(p["lon"]),
-        alt="0",
-        pitch="0",
-        bank="0",
-        # Manifest bearings follow Blender +Y. Y-up glTF maps it to -Z,
-        # opposite the +Z axis used by the scenery placement heading.
-        heading=str(round((p["heading"] + 180) % 360, 8) % 360),
-        altitudeIsAgl="TRUE",
-        imageComplexity="VERY_SPARSE",
-    )
+    obj = scenery_object(parent, p)
     ET.SubElement(obj, "LibraryObject", name=guid, scale="1.0")
 
 
-def project_xml(root, config):
-    write_project(root, config["package"], config["asset"])
+def project_xml(root, config, *, creator=None):
+    icao = validate_manifest(config)
+    if creator is None:
+        creator = config.get("creator", icao or "ROMY")
+    write_project(root, config["package"], config["asset"], creator=creator)
     sources = root / "PackageSources"
     write_model(sources / "modelLib", config)
     scene = ET.Element("FSData", version="9.0")
@@ -298,6 +350,70 @@ def stage_lod(
     )
 
 
+BITMAP_SLOTS = {
+    "ALBD": "DECAL0",
+    "COMP": "METAL_ROUGH_AO",
+    "NORM": "NORMAL",
+    "EMIS": "EMISSIVE",
+}
+
+
+def write_bitmap(path, suffix):
+    bitmap = ET.Element("BitmapConfiguration")
+    ET.SubElement(bitmap, "BitmapSlot").text = f"MTL_BITMAP_{BITMAP_SLOTS[suffix]}"
+    if suffix == "COMP":
+        ET.SubElement(bitmap, "ForceNoAlpha").text = "true"
+    write_xml(path, bitmap)
+
+
+def stage_simobject(work, config, sources):
+    asset = config["asset"]
+    settings = config["msfs_movable_jetway"]
+    relative = Path("SimObjects/Landmarks") / asset
+    source = movable_source(
+        work, settings.get("simobject_dir", f"PackageSources/{relative.as_posix()}")
+    )
+    sim = configparser.ConfigParser(interpolation=None)
+    sim.read(source / "sim.cfg", encoding="utf-8-sig")
+    if (
+        sim.get("fltsim.0", "title", fallback="").strip('"')
+        != settings["container_title"]
+    ):
+        raise ValueError("Jetway container_title must match sim.cfg")
+    model = source / "model"
+    required = [model / "model.cfg", model / f"{asset}.xml"]
+    for i in range(len(config["min_size"])):
+        required.extend(model / f"{asset}_LOD{i}.{ext}" for ext in ("gltf", "bin"))
+    for path in required:
+        if not path.is_file():
+            raise FileNotFoundError(path)
+    destination = sources / relative
+    shutil.copytree(source, destination)
+    textures = sorted((destination / "texture").glob("*.png"))
+    if not textures:
+        raise ValueError(f"No jetway textures for {asset}")
+    for png in textures:
+        bitmap = png.with_suffix(".png.xml")
+        if bitmap.is_file() and bitmap.stat().st_size:
+            continue
+        role = png.stem.rsplit("_", 1)[-1].upper()
+        suffix = {
+            "BASECOLOR": "ALBD",
+            "ROUGHNESS": "COMP",
+            "NORMAL": "NORM",
+            "EMISSIVE": "EMIS",
+        }.get(role, role)
+        if suffix not in BITMAP_SLOTS:
+            raise ValueError(f"Unknown TextureLib slot for {png.name}")
+        write_bitmap(bitmap, suffix)
+    return dict(
+        simobject=settings["container_title"],
+        textures=len(textures),
+        verified_in_sim=False,
+        sdk_built=False,
+    )
+
+
 def stage_model(work, config, library, *, official=False):
     sets = config.get("materials") or config["prefix"]
     for prefix in sets.values() if isinstance(sets, dict) else [sets]:
@@ -307,19 +423,10 @@ def stage_model(work, config, library, *, official=False):
         textures = library / "texture"
         textures.mkdir(exist_ok=True)
         # ModelLib v1 omits textures without a sibling bitmap configuration.
-        for suffix, slot in {
-            "ALBD": "DECAL0",
-            "COMP": "METAL_ROUGH_AO",
-            "NORM": "NORMAL",
-            "EMIS": "EMISSIVE",
-        }.items():
+        for suffix in BITMAP_SLOTS:
             shutil.copy(work / f"packed/msfs2024/{prefix}_{suffix}.png", textures)
             if not official:
-                bitmap = ET.Element("BitmapConfiguration")
-                ET.SubElement(bitmap, "BitmapSlot").text = f"MTL_BITMAP_{slot}"
-                if suffix == "COMP":
-                    ET.SubElement(bitmap, "ForceNoAlpha").text = "true"
-                write_xml(textures / f"{prefix}_{suffix}.png.xml", bitmap)
+                write_bitmap(textures / f"{prefix}_{suffix}.png.xml", suffix)
     vertices = [
         stage_lod(
             work / "official" / config["asset"] if official else work / "gltf",
@@ -344,9 +451,9 @@ def stage_model(work, config, library, *, official=False):
     return report
 
 
-def scaffold(work, config, *, official=False):
+def scaffold(work, config, *, official=False, creator=None):
     root = work / "msfs2024"
-    project_xml(root, config)
+    project_xml(root, config, creator=creator)
     report = stage_model(
         work, config, root / "PackageSources/modelLib", official=official
     )
@@ -360,9 +467,11 @@ if __name__ == "__main__":
     parser.add_argument("work", type=Path)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--official", action="store_true")
+    parser.add_argument("--creator")
     args = parser.parse_args()
     scaffold(
         args.work,
         json.loads(args.manifest.read_text(encoding="utf-8")),
         official=args.official,
+        creator=args.creator,
     )

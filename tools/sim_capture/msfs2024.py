@@ -36,16 +36,21 @@ def check_package(package, sources):
     ):
         raise ValueError("Incomplete package or layout mismatch")
     textures = [package / k for k in files if k.lower().endswith(".ktx2")]
-    expected = {
-        p.name.casefold() + ".ktx2"
-        for p in sources.glob("*")
+
+    def texture_key(path):
+        # ModelLib textures may be relocated by the SDK. SimObjects retain
+        # separate texture directories, even when filenames coincide.
+        key = path.as_posix().casefold()
+        return key if key.startswith("simobjects/") else path.name.casefold()
+
+    expected = [
+        texture_key(p.relative_to(sources)) + ".ktx2"
+        for pattern in ("modelLib/texture/*", "SimObjects/Landmarks/*/texture/*")
+        for p in sources.glob(pattern)
         if p.suffix.lower() == ".png"
-    }
-    if (
-        not expected
-        or len(textures) != len(expected)
-        or expected != {p.name.casefold() for p in textures}
-    ):
+    ]
+    found = [texture_key(p.relative_to(package)) for p in textures]
+    if not expected or sorted(expected) != sorted(found):
         raise ValueError("KTX2 set mismatch")
     for path in textures:
         with path.open("rb") as stream:
@@ -109,7 +114,7 @@ def build_twice(root, tool=None, log=None):
         ):
             raise ValueError("SDK emitted diagnostics")
         files, count = check_package(
-            root / "Packages" / package, root / "PackageSources/modelLib/texture"
+            root / "Packages" / package, root / "PackageSources"
         )
         builds.append(files)
     if builds[0] != builds[1]:

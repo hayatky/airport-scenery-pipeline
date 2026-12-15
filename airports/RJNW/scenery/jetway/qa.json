@@ -1,0 +1,234 @@
+{
+  "asset": "RJNW_Jetway",
+  "run": "jetway-m2",
+  "profile": "building",
+  "blender": "5.3.1",
+  "verified_in_sim": false,
+  "build": {
+    "10_LOD0": {
+      "triangles": 16212,
+      "boundary_edges": 0,
+      "objects": 29,
+      "errors": [],
+      "warnings": [],
+      "vertices": 30096,
+      "primitives": 29,
+      "tangents": true
+    },
+    "20_LOD1": {
+      "triangles": 8128,
+      "boundary_edges": 0,
+      "objects": 29,
+      "errors": [],
+      "warnings": [],
+      "vertices": 15159,
+      "primitives": 29,
+      "tangents": true
+    },
+    "30_LOD2": {
+      "triangles": 2836,
+      "boundary_edges": 0,
+      "objects": 23,
+      "errors": [],
+      "warnings": [],
+      "vertices": 5416,
+      "primitives": 23,
+      "tangents": true
+    },
+    "40_LOD3": {
+      "triangles": 300,
+      "boundary_edges": 0,
+      "objects": 14,
+      "errors": [],
+      "warnings": [],
+      "vertices": 572,
+      "primitives": 14,
+      "tangents": true
+    }
+  },
+  "edit_test": {
+    "10_LOD0": {
+      "triangles": 16212,
+      "boundary_edges": 0,
+      "objects": 29,
+      "errors": [],
+      "warnings": [],
+      "vertices": 30096,
+      "primitives": 29,
+      "tangents": true
+    },
+    "20_LOD1": {
+      "triangles": 8128,
+      "boundary_edges": 0,
+      "objects": 29,
+      "errors": [],
+      "warnings": [],
+      "vertices": 15159,
+      "primitives": 29,
+      "tangents": true
+    },
+    "30_LOD2": {
+      "triangles": 2836,
+      "boundary_edges": 0,
+      "objects": 23,
+      "errors": [],
+      "warnings": [],
+      "vertices": 5416,
+      "primitives": 23,
+      "tangents": true
+    },
+    "40_LOD3": {
+      "triangles": 300,
+      "boundary_edges": 0,
+      "objects": 14,
+      "errors": [],
+      "warnings": [],
+      "vertices": 572,
+      "primitives": 14,
+      "tangents": true
+    }
+  },
+  "review": [
+    "day",
+    "landside",
+    "dusk",
+    "night",
+    "checker",
+    "orientation",
+    "lod0",
+    "lod1",
+    "lod2",
+    "lod3",
+    "extended"
+  ],
+  "xp12": {
+    "animated_obj": "RJNW_jetway_11-23.obj",
+    "datarefs": 11,
+    "glass_triangles": [
+      96,
+      96,
+      96,
+      0
+    ],
+    "obj_validation": true,
+    "log_checked": false,
+    "staged": true
+  },
+  "msfs2024": {
+    "standard_gltf": true,
+    "chains": 3,
+    "actions": 8,
+    "rig_motion_checked": true,
+    "extension_samples_m": [
+      10.64,
+      11,
+      11.63,
+      23
+    ],
+    "windows_asobo_export": false,
+    "sdk_build": false,
+    "stairs_ground_lock": false,
+    "staged": true,
+    "xml_heading_deg": [
+      290.7,
+      337.5
+    ],
+    "pier_alignment_verified": true,
+    "distance_from_pier_m": [
+      0,
+      0
+    ],
+    "pier_alignment_method": "XML coordinates compared to coords.json pivots, offline only",
+    "airport_alt_m": 218.9
+  },
+  "clearance": {
+    "terminal": "terminal-v5",
+    "placement": "pier ends in coords.json",
+    "floor_m": 4,
+    "width_m": 3.8,
+    "yaw_deg": [
+      -60,
+      60
+    ],
+    "step_deg": 1,
+    "ray_x_m": [
+      -0.6,
+      0,
+      0.6
+    ],
+    "ray_z_m": [
+      4.1,
+      4.9,
+      5.6,
+      6.1
+    ],
+    "lods": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "gates": {
+      "3": {
+        "rays": 5808,
+        "blocked": 0,
+        "inner_frame_intersections": 0
+      },
+      "4": {
+        "rays": 5808,
+        "blocked": 0,
+        "inner_frame_intersections": 0
+      }
+    },
+    "parked_wall_test": {
+      "enclosed_deg": [
+        [
+          -110,
+          -23
+        ],
+        [
+          23,
+          155
+        ]
+      ],
+      "open_deg": [
+        -23,
+        23
+      ],
+      "rays": 4240,
+      "mismatches": 0
+    },
+    "tunnel_exit_test": {
+      "sector_deg": [
+        -23,
+        23
+      ],
+      "height_m": 5,
+      "angle_step_deg": 1,
+      "yaw_samples": 121,
+      "directions_per_gate": 22264,
+      "blocked": 0,
+      "curtain_models": [
+        "XP rigid half yaw",
+        "MSFS linear skin blend"
+      ]
+    }
+  },
+  "personal_paths": {
+    "files_checked": 5,
+    "matches": 0
+  },
+  "glass": {
+    "alpha": 52,
+    "flat_normal_rgb": [
+      128,
+      128,
+      255
+    ]
+  },
+  "non_emissive_cells": [
+    "metal",
+    "tile",
+    "paint"
+  ]
+}

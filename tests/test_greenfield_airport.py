@@ -2,6 +2,7 @@
 """Dry-run a new airport without changing the checkout or installing SDKs."""
 
 import json
+import math
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -11,13 +12,14 @@ from uuid import UUID
 import pytest
 from PIL import Image
 
+from targets.msfs2024.bundle import bundle as msfs_bundle
 from targets.msfs2024.bundle import scene_xml
 from targets.msfs2024.scaffold import project_xml
 from targets.xplane12 import bundle as xp
 from targets.xplane12.check_obj import BOUNDS, validate, validate_atlas
 from targets.xplane12.scaffold import scaffold
 from tools import inspect_asset, pipeline
-from tools.bundle_inputs import placements
+from tools.bundle_inputs import inputs, placements, texture_sets
 from tools.doctor import blender_path
 from tools.pack_textures import pack
 
@@ -156,13 +158,12 @@ def official_fixture(work, cfg):
             materials=[],
             meshes=[],
         )
-        roles = (
-            [["Wall", "Glass"], ["Wall", "Glass"], ["Wall"], ["Lod3"]][i]
-            if "materials" in cfg
-            else ["Opaque"]
-        )
+        lods = cfg.get("lod_materials", {})
+        roles = lods[i] if isinstance(lods, list) else lods.get(str(i))
+        if roles is None:
+            roles = [r for r in sets if "Lod3" not in sets or (r == "Lod3") == (i == 3)]
         for role in roles:
-            prefix = sets[role]
+            prefix = cfg["materials"][role] if "materials" in cfg else cfg["prefix"]
             (packed.parent / f"{prefix}.json").write_text('{"msfs_normal_y":"-Y"}')
             slots = {}
             for suffix in ("ALBD", "COMP", "NORM", "EMIS"):
@@ -438,3 +439,378 @@ for i in range(4):
         list(map(float, row.split()[1:])) for row in rows if row.startswith("VT ")
     ]
     assert all(v[1] == -0.5 and v[3:6] == [0, -1, 0] for v in vertices[:4])
+
+
+RJNW = Path("airports/RJNW")
+POWER = RJNW / "scenery/power/manifest.json"
+
+
+def test_rjnw_creator(tmp_path):
+    cfg = read(POWER)
+    definition = Path("PackageDefinitions") / (cfg["package"] + ".xml")
+    for config, expected in [(cfg, "RJNW"), (dict(cfg, creator="Studio"), "Studio")]:
+        project_xml(tmp_path, config)
+        assert (
+            ET.parse(tmp_path / definition).findtext("ItemSettings/Creator") == expected
+        )
+
+    official_fixture(tmp_path, cfg)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps(dict(cfg, creator="Studio")))
+    cli(
+        "targets/msfs2024/scaffold.py",
+        tmp_path,
+        manifest,
+        "--official",
+        "--creator",
+        "RJNW",
+    )
+    xml = ET.parse(tmp_path / "msfs2024" / definition)
+    assert xml.findtext("ItemSettings/Creator") == "RJNW"
+    root = tmp_path / "bundle"
+    cli(
+        "-m",
+        "targets.msfs2024.bundle",
+        root,
+        "--asset",
+        tmp_path,
+        POWER,
+        "--airport-config",
+        RJNW / "airport.json",
+        "--package",
+        "rjnw-noto",
+        "--title",
+        "RJNW Noto Satoyama",
+        "--creator",
+        "RJNW",
+    )
+    xml = ET.parse(root / "PackageDefinitions/rjnw-noto.xml")
+    assert xml.findtext("ItemSettings/Title") == "RJNW Noto Satoyama"
+    assert xml.findtext("ItemSettings/Creator") == "RJNW"
+
+
+@pytest.mark.parametrize(
+    "sizes",
+    [[35, 18, 6], [35, 18, 6, 1], [35, 6, 18, 0], [35, 18, True, 0], "3210", None],
+)
+def test_rjnw_invalid_lods(tmp_path, sizes):
+    cfg = dict(read(POWER), min_size=sizes)
+    with pytest.raises(ValueError, match="min_size"):
+        project_xml(tmp_path, cfg)
+    assert not (tmp_path / "Project.xml").exists()
+
+
+def test_rjnw_cross_airport(tmp_path):
+    pairs = [(tmp_path, POWER)]
+    with pytest.raises(ValueError, match="ICAO"):
+        xp.bundle(tmp_path / "out", pairs, "DSFTool", icao="ROMY")
+    with pytest.raises(ValueError, match="ICAO"):
+        inputs([*pairs, (tmp_path, Path("airports/ROMY/scenery/tower/manifest.json"))])
+    cfg = read(POWER)
+    cfg["placement"]["msfs2024_placement"] = {
+        "msfs_control_tower_airport": {"ident": "ROMY"}
+    }
+    with pytest.raises(ValueError, match="ident"):
+        project_xml(tmp_path, cfg)
+    assert not (tmp_path / "out").exists()
+
+
+def xplane_fixture(work, cfg):
+    if settings := cfg.get("xplane12_movable_jetway"):
+        src = work / settings.get("source_dir", "xp12")
+        src.mkdir(parents=True)
+        (src / settings["obj"]).write_text(
+            "I\n800\nOBJ\nTEXTURE day.png\nTEXTURE_NORMAL 1 normal.png\nTEXTURE_LIT night.png\n"
+        )
+        for name in ("day.png", "normal.png", "night.png"):
+            (src / name).write_text(name)
+    else:
+        src = work / "xplane12/Custom Scenery" / cfg["asset"] / "objects"
+        src.mkdir(parents=True)
+        for stem, prefix, _ in texture_sets(cfg):
+            (src / f"{stem}.obj").touch()
+            for suffix in ("", "_NML", "_LIT"):
+                (src / f"{prefix}{suffix}.png").touch()
+    return src
+
+
+def global_airports_fixture(tmp_path, monkeypatch):
+    apt = tmp_path / "apt.dat"
+    apt.write_text(
+        "A\n1200 test\n1 0 0 0 RJNW Noto\n100 runway\n1500 first\n1500 second\n99\n"
+    )
+    dsf = tmp_path / "+30+130/+37+136.dsf"
+    dsf.parent.mkdir()
+    dsf.write_text(
+        "PROPERTY sim/filter/aptid RJNW\nOBJECT_DEF light.obj\n"
+        "POLYGON_DEF lib/Jetways/Jetway_1_glass.fac\nFILTER 0\nOBJECT 0 136.95 37.29 0\n"
+        + "BEGIN_POLYGON 0 1 2\nEND_POLYGON\n"
+        * 2
+    )
+
+    def copy(args, *, check):
+        args[3].write_bytes(args[2].read_bytes())
+
+    monkeypatch.setattr(xp.subprocess, "run", copy)
+    return apt, dsf
+
+
+def simobject_fixture(work, cfg):
+    asset = cfg["asset"]
+    settings = cfg["msfs_movable_jetway"]
+    src = work / settings["simobject_dir"]
+    model = src / "model"
+    model.mkdir(parents=True)
+    (src / "sim.cfg").write_text(f"[fltsim.0]\ntitle={settings['container_title']}\n")
+    (model / "model.cfg").write_text(f"[models]\nnormal={asset}.xml")
+    (model / f"{asset}.xml").write_text("<ModelInfo><IKChain/></ModelInfo>")
+    for lod in range(4):
+        for ext in ("bin", "gltf"):
+            (model / f"{asset}_LOD{lod}.{ext}").touch()
+    texture = src / "texture"
+    texture.mkdir()
+    (texture / "color_ALBD.png").touch()
+    (texture / "color_ALBD.png.xml").write_text("<BitmapConfiguration custom='1'/>")
+    (texture / "bridge_Normal.png").touch()
+    return src
+
+
+@pytest.mark.parametrize("movable", [False, True])
+def test_rjnw_two_jetways(tmp_path, monkeypatch, movable):
+    cfg = read(RJNW / "scenery/jetway/manifest.json")
+    cfg.pop("xplane12_movable_jetway", None)
+    cfg["replace_airport_jetways"] = True
+    if movable:
+        cfg["xplane12_movable_jetway"] = {"obj": "bridge.obj"}
+    src = xplane_fixture(tmp_path, cfg)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps(cfg))
+    apt, dsf = global_airports_fixture(tmp_path, monkeypatch)
+    root = tmp_path / "out"
+    xp.main(
+        [
+            str(root),
+            "--asset",
+            str(tmp_path),
+            str(manifest),
+            "--dsftool",
+            "DSFTool",
+            "--global-data",
+            str(tmp_path),
+            "--icao",
+            "RJNW",
+            "--package-name",
+            "RJNW_Noto",
+            "--expected-jetways",
+            "2",
+        ]
+    )
+    nav = root / "Custom Scenery/RJNW_Noto/Earth nav data"
+    overlay = (nav / "+30+130/+37+136.dsf").read_text()
+    assert "BEGIN_POLYGON" not in overlay
+    rows = (nav / "apt.dat").read_text().splitlines()
+    if movable:
+        assert [r for r in rows if r.startswith("150")] == [
+            "1500 first",
+            "1501 objects/bridge.obj",
+            "1500 second",
+            "1501 objects/bridge.obj",
+        ]
+        assert "OBJECT_DEF objects/" not in overlay
+        assert "OBJECT 0 136.95 37.29 0" in overlay
+        for path in src.iterdir():
+            assert (
+                nav.parent / "objects" / path.name
+            ).read_bytes() == path.read_bytes()
+        with pytest.raises(ValueError, match="custom jetway"):
+            xp.airport_override(nav / "apt.dat", "RJNW", 2, "bridge.obj")
+    else:
+        assert not any(r.startswith("150") for r in rows)
+        assert overlay.count("OBJECT_DEF objects/") == len(list(texture_sets(cfg)))
+    with pytest.raises(ValueError, match="jetway"):
+        xp.airport_without_jetways(apt, "RJNW", 3)
+    with pytest.raises(ValueError, match="jetway"):
+        xp.retain_airport_detail([], dsf.read_text().splitlines(), "RJNW", 3)
+
+
+def test_movable_simobject(tmp_path):
+    cfg = read(RJNW / "scenery/jetway/manifest.json")
+    asset = cfg["asset"]
+    gates = [
+        dict(gateName="GATE", parkingNumber=i, lat=37.29, lon=136.95, heading=h)
+        for i, h in enumerate((110.7, 200), 1)
+    ]
+    cfg.update(
+        replace_airport_jetways=True,
+        msfs_movable_jetway=dict(
+            container_title="Test Jetway", simobject_dir="simobject", gates=gates
+        ),
+    )
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps(cfg))
+    src = simobject_fixture(tmp_path, cfg)
+    root = tmp_path / "bundle"
+    msfs_bundle(root, [(tmp_path, manifest)])
+    definition = ET.parse(root / "PackageDefinitions/rjnw.xml")
+    group = definition.find(f"AssetGroups/AssetGroup[@Name='{asset}']")
+    assert group.findtext("Type") == "SimObject"
+    assert group.findtext("Flags/FSXCompatibility") == "false"
+    folder = f"SimObjects\\Landmarks\\{asset}\\"
+    assert group.findtext("OutputDir") == folder
+    assert group.findtext("AssetDir") == "PackageSources\\" + folder
+    sources = root / "PackageSources"
+    dest = sources / "SimObjects/Landmarks" / asset
+    for path in src.rglob("*"):
+        if path.is_file():
+            assert (dest / path.relative_to(src)).read_bytes() == path.read_bytes()
+    assert (
+        ET.parse(dest / "texture/bridge_Normal.png.xml").findtext("BitmapSlot")
+        == "MTL_BITMAP_NORMAL"
+    )
+    scene = ET.parse(sources / "scene/placement.xml")
+    assert scene.find(".//LibraryObject") is None
+    assert scene.find("Airport/DeleteAirport").get("deleteAllJetways") == "TRUE"
+    jets = scene.findall("Airport/Jetway")
+    assert [j.attrib for j in jets] == [
+        {"gateName": "GATE", "parkingNumber": str(i)} for i in (1, 2)
+    ]
+    for jet, heading in zip(jets, ("290.7", "20"), strict=True):
+        obj = jet.find("SceneryObject")
+        assert obj.get("heading") == heading and obj.get("alt") == "0M"
+        assert obj.find("SimObject").attrib == {
+            "containerTitle": "Test Jetway",
+            "scale": "1",
+        }
+    gates.append(gates[0])
+    with pytest.raises(ValueError, match="Duplicate jetway gate"):
+        scene_xml([(tmp_path, cfg)])
+
+
+def test_rjnw_eight_facilities(tmp_path, monkeypatch):
+    manifests = {p.parent.name: p for p in (RJNW / "scenery").glob("*/manifest.json")}
+    assert set(manifests) == {
+        "cargo",
+        "garage",
+        "hangar",
+        "jetway",
+        "power",
+        "rescue",
+        "terminal",
+        "tower",
+    }
+    pairs = []
+    exclusions = set()
+    for name, manifest in sorted(manifests.items()):
+        cfg = read(manifest)
+        work = tmp_path / name
+        pairs.append((work, manifest))
+        xplane_fixture(work, cfg)
+        if name == "jetway":
+            jetway = cfg
+            simobject_fixture(work, cfg)
+        else:
+            official_fixture(work, cfg)
+        for box in cfg["placement"].get("xplane12_exclusions", []):
+            bounds = f"{box['longitudeMinimum']}/{box['latitudeMinimum']}/{box['longitudeMaximum']}/{box['latitudeMaximum']}"
+            for kind in ("exclude_obj", "exclude_fac"):
+                if box.get(kind, True):
+                    exclusions.add(f"PROPERTY sim/{kind} {bounds}")
+
+    global_airports_fixture(tmp_path, monkeypatch)
+    xp.bundle(
+        tmp_path / "xp", pairs, "DSFTool", tmp_path, icao="RJNW", expected_jetways=2
+    )
+    nav = tmp_path / "xp/Custom Scenery/RJNW/Earth nav data"
+    lines = (nav / "+30+130/+37+136.dsf").read_text().splitlines()
+    assert {
+        line for line in lines if line.startswith("PROPERTY sim/exclude_")
+    } == exclusions
+    rows = (nav / "apt.dat").read_text().splitlines()
+    indices = [i for i, row in enumerate(rows) if row.startswith("1500 ")]
+    assert [rows[i] for i in indices] == ["1500 first", "1500 second"]
+    assert all(rows[i + 1] == "1501 objects/RJNW_jetway_11-23.obj" for i in indices)
+
+    root = tmp_path / "msfs"
+    msfs_bundle(root, pairs, icao="RJNW")
+    scene = ET.parse(root / "PackageSources/scene/placement.xml")
+    assert len(scene.findall(".//LibraryObject")) == 7
+    assert len(scene.findall("Airport/Tower/SceneryObject/LibraryObject")) == 1
+    assert scene.find("Airport/DeleteAirport").attrib == {
+        "deleteAllControlTowers": "TRUE",
+        "deleteAllJetways": "TRUE",
+    }
+    polygons = scene.findall("Polygon")
+    assert len(polygons) == 7
+    for polygon in polygons:
+        points = [
+            (float(v.get("lon")), float(v.get("lat")))
+            for v in polygon.findall("Vertex")
+        ]
+        assert (
+            sum(
+                x * y2 - x2 * y
+                for (x, y), (x2, y2) in zip(
+                    points, points[1:] + points[:1], strict=True
+                )
+            )
+            > 0
+        )
+
+    jets = scene.findall("Airport/Jetway")
+    assert sorted((j.get("gateName"), j.get("parkingNumber")) for j in jets) == [
+        ("GATE_SMALL", "1"),
+        ("GATE_SMALL", "2"),
+    ]
+    instances = jetway["placement"]["instances"]
+    gates = jetway["msfs_movable_jetway"]["gates"]
+    assert len(instances) == len(gates) == 2
+    by_parking = {p["msfs_parking"]: p for p in instances}
+    for gate in gates:
+        pier = by_parking[gate["parkingNumber"]]
+        assert gate["gateName"] == pier["msfs_parking_type"]
+        north = math.radians(gate["lat"] - pier["lat"])
+        east = math.radians(gate["lon"] - pier["lon"]) * math.cos(
+            math.radians(pier["lat"])
+        )
+        assert math.hypot(north, east) * 6_371_000 < 0.1, pier["gate"]
+
+
+def test_jetway_official_textures_and_ids(tmp_path):
+    from airports.RJNW.scenery.jetway.export_msfs_movable import (
+        CONFIG,
+        NAME,
+        finalize_official,
+    )
+
+    official_fixture(tmp_path, CONFIG)
+    src = tmp_path / "official" / NAME
+    model = src / "model"
+    model.mkdir()
+    texture = src / "texture"
+    texture.mkdir()
+    path = model / f"{NAME}_LOD0.gltf"
+    doc = read(src / path.name)
+    doc["nodes"] = [{"name": "Pivot"}, {"name": "Rotation_Base"}]
+    for image in doc["images"]:
+        png = src / image["uri"]
+        for file in (png, png.with_suffix(".png.xml")):
+            file.rename(texture / file.name)
+        image["uri"] = "../texture/" + png.name
+    path.write_text(json.dumps(doc))
+    packed = tmp_path / "packed/msfs2024"
+    finalize_official(path, packed)
+    result = read(path)
+    assert "ASOBO_unique_id" in result["extensionsUsed"]
+    assert result["nodes"][0]["extensions"]["ASOBO_unique_id"]["id"] == "Pivot"
+    normal = next(texture.glob("*_NORM.png"))
+    normal.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="packed texture"):
+        finalize_official(path, packed)
+    normal.write_bytes((packed / normal.name).read_bytes())
+    normal.with_suffix(".png.xml").unlink()
+    with pytest.raises(FileNotFoundError):
+        finalize_official(path, packed)
+    doc["asset"]["extensions"].clear()
+    path.write_text(json.dumps(doc))
+    with pytest.raises(ValueError, match="DirectX"):
+        finalize_official(path, packed)

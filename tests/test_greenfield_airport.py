@@ -635,6 +635,7 @@ def test_rjnw_two_jetways(tmp_path, monkeypatch, movable):
 
 def test_movable_simobject(tmp_path):
     cfg = read(RJNW / "scenery/jetway/manifest.json")
+    cfg.pop("msfs_taxiway_network_path")
     asset = cfg["asset"]
     gates = [
         dict(gateName="GATE", parkingNumber=i, lat=37.29, lon=136.95, heading=h)
@@ -654,6 +655,7 @@ def test_movable_simobject(tmp_path):
     definition = ET.parse(root / "PackageDefinitions/rjnw.xml")
     group = definition.find(f"AssetGroups/AssetGroup[@Name='{asset}']")
     assert group.findtext("Type") == "SimObject"
+    assert group.find("Type").attrib == {"Version": "1"}
     assert group.findtext("Flags/FSXCompatibility") == "false"
     folder = f"SimObjects\\Landmarks\\{asset}\\"
     assert group.findtext("OutputDir") == folder
@@ -715,6 +717,8 @@ def test_rjnw_eight_facilities(tmp_path, monkeypatch):
             for kind in ("exclude_obj", "exclude_fac"):
                 if box.get(kind, True):
                     exclusions.add(f"PROPERTY sim/{kind} {bounds}")
+            if box.get("exclude_for"):
+                exclusions.add(f"PROPERTY sim/exclude_for {bounds}")
 
     global_airports_fixture(tmp_path, monkeypatch)
     xp.bundle(
@@ -738,6 +742,7 @@ def test_rjnw_eight_facilities(tmp_path, monkeypatch):
     assert scene.find("Airport/DeleteAirport").attrib == {
         "deleteAllControlTowers": "TRUE",
         "deleteAllJetways": "TRUE",
+        "deleteAllTaxiways": "TRUE",
     }
     polygons = scene.findall("Polygon")
     assert len(polygons) == 7

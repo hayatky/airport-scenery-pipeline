@@ -26,4 +26,4 @@
 - X-Plane 12 では `--icao RJNW --package-name RJNW_Noto` を指定します。既定搭乗橋を置換する場合は、使用環境の apt.dat と DSF の両方で2基と確認したうえで `--global-data` と `--expected-jetways 2` を使います。
 - MSFS 2024 では `--package rjnw-noto --title "RJNW Noto Satoyama" --creator RJNW` を指定します。
 
-滑走路・誘導路・灯火は既定のものを残します。既定建物の除外範囲、搭乗橋の置換、接地、昼夜の見え方、LOD の切り替え、描画負荷は両シミュレーターで未検証です。
+MSFS 2024 では滑走路本体を残し、搭乗橋を含む統合時に[誘導路と駐機位置](jetway/README.md#msfs-2024-の誘導路と駐機位置)を置き換えます。誘導路の灯火と路面の見え方は未検証です。既定建物の除外範囲、搭乗橋の置換、接地、昼夜の見え方、LOD の切り替え、描画負荷は両シミュレーターで未検証です。

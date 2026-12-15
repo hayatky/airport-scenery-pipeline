@@ -4,6 +4,22 @@
   "guid": "33AF336F-3895-46E0-9B94-1886A467C52D",
   "profile": "building",
   "has_glass": true,
+  "lod_materials": [
+    [
+      "Opaque",
+      "Glass"
+    ],
+    [
+      "Opaque",
+      "Glass"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
   "min_size": [
     35,
     18,

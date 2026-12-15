@@ -111,6 +111,20 @@ def generate(folder, prefix, atlas):
                 elif role == "Roughness":
                     a += 12 * flute
             if role == "Emissive":
+                if key in {"paint", "wall"}:
+                    if key == "paint":
+                        wash = np.exp(
+                            -(((x / x.max() - 0.5) / 0.43) ** 2)
+                            - ((y / y.max() - 0.14) / 0.52) ** 2
+                        )
+                    else:
+                        # Wall UV charts span 60 metres across the trim.
+                        u = 60 * (x - atlas.pad) / (x.max() - 2 * atlas.pad)
+                        z = 60 * (y.max() - atlas.pad - y) / (x.max() - 2 * atlas.pad)
+                        wash = np.exp(
+                            -(((u % 9 - 4.5) / 3) ** 2) - ((z - 6) / 3.8) ** 2
+                        )
+                    a[:] = (0.14 + wash[..., None]) * [49, 39, 28]
                 if key == "wood":
                     a[:] = (
                         np.array([224, 174, 105]) * (1 - 0.39 * y / y.max())[..., None]

@@ -47,8 +47,8 @@ def overlay(models):
             )
             if not (lon <= w < east <= lon + 1 and lat <= s < n <= lat + 1):
                 raise ValueError("Invalid exclusion bounds for tile")
-            for kind in ("exclude_obj", "exclude_fac"):
-                if e.get(kind, True):
+            for kind in ("exclude_obj", "exclude_fac", "exclude_for"):
+                if e.get(kind, kind != "exclude_for"):
                     exclusions.append(f"PROPERTY sim/{kind} {w}/{s}/{east}/{n}")
     lines = [
         "A",
@@ -162,7 +162,7 @@ def retain_airport_detail(
     ]
     target = ids.index(icao)
     offset = sum(s.startswith("OBJECT_DEF ") for s in lines)
-    boxes = {"obj": [], "fac": []}
+    boxes = {"obj": [], "fac": [], "for": []}
     for line in lines:
         if line.startswith("PROPERTY sim/exclude_"):
             _, key, bounds = line.split()
@@ -180,6 +180,22 @@ def retain_airport_detail(
     ]
     objects = [s for s in definitions if s.startswith("OBJECT_DEF ")]
     polygons = [s for s in definitions if s.startswith("POLYGON_DEF ")]
+
+    def forest_points(block):
+        kept = [block[0]]
+        for row in block[1:-1]:
+            if row.startswith("POLYGON_POINT ") and excluded("for", *row.split()[1:3]):
+                continue
+            if row == "END_WINDING" and kept[-1] == "BEGIN_WINDING":
+                kept.pop()
+                continue
+            kept.append(row)
+        return (
+            [*kept, "END_POLYGON"]
+            if any(row.startswith("POLYGON_POINT ") for row in kept)
+            else []
+        )
+
     active = False
     detail = []
     jetways = 0
@@ -200,6 +216,13 @@ def retain_airport_detail(
                 movable and resource.endswith("/Jetway_1_glass.fac")
             ):
                 jetways += 1
+                continue
+            if (
+                boxes["for"]
+                and resource.endswith(".for")
+                and int(line.split()[2]) & 512
+            ):
+                detail.extend(forest_points(block))
                 continue
             first = next(s for s in block if s.startswith("POLYGON_POINT "))
             if not resource.endswith(".fac") or not excluded(

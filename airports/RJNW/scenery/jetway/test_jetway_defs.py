@@ -180,7 +180,7 @@ def check_ms(work):
                 s.get("interpolation", "LINEAR") == "LINEAR" for s in a["samplers"]
             )
     airport = ET.parse(work / "jetway-airport.xml")
-    bundled = scene_xml([(work, ms.CONFIG)]).findall("Airport/Jetway")
+    bundled = scene_xml([(HERE, ms.CONFIG)]).findall("Airport/Jetway")
     assert float(airport.getroot().get("alt")) == 218.9
     for a, b, pier in zip(
         airport.findall("Jetway"),

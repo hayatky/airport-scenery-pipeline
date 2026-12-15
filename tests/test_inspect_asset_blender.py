@@ -333,3 +333,25 @@ def test_inspect_asset_blender_integration(tmp_path: Path) -> None:
         e["rule"] == "non_uv_image_coordinates"
         for e in results["non_uv_image_coord"]["errors"]
     )
+
+
+@pytest.mark.skipif(BLENDER_BIN is None, reason="Blender executable not available")
+def test_rjnw_sign_counters():
+    from airports.RJNW.scenery._common.fonts import font_path
+
+    try:
+        font_path()
+    except FileNotFoundError as error:
+        pytest.skip(str(error))
+    subprocess.run(
+        [
+            BLENDER_BIN,
+            "-b",
+            "--factory-startup",
+            "--python-exit-code",
+            "1",
+            "-P",
+            str(ROOT / "tests/rjnw_glyphs_blender.py"),
+        ],
+        check=True,
+    )

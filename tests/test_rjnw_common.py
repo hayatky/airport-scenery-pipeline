@@ -72,7 +72,14 @@ def test_reject_overlap_outside_or_no_gutter(rect):
 
 
 @pytest.mark.parametrize(
-    "name", ["NotoSansJP-Regular.ttf", "meiryo.ttc", "YuGothB.ttc"]
+    "name",
+    [
+        "NotoSansJP-Regular.ttf",
+        "meiryob.ttc",
+        "meiryo.ttc",
+        "YuGothB.ttc",
+        "yugothb.ttc",
+    ],
 )
 def test_windows_font_search(tmp_path, monkeypatch, name):
     from airports.RJNW.scenery._common import fonts
@@ -82,6 +89,7 @@ def test_windows_font_search(tmp_path, monkeypatch, name):
     folder = tmp_path / "Fonts"
     folder.mkdir()
     (folder / name).touch()
+    (folder / "NotoSansJP-VF.ttf").touch()
     monkeypatch.setattr(Path, "is_dir", lambda self: self == folder)
     assert fonts.font_path() == folder / name
     override = tmp_path / "override.ttf"

@@ -81,7 +81,7 @@ def write_project(
     for name in simobjects:
         folder = f"SimObjects\\Landmarks\\{name}\\"
         group = ET.SubElement(groups, "AssetGroup", Name=name)
-        ET.SubElement(group, "Type").text = "SimObject"
+        ET.SubElement(group, "Type", Version="1").text = "SimObject"
         ET.SubElement(ET.SubElement(group, "Flags"), "FSXCompatibility").text = "false"
         ET.SubElement(group, "AssetDir").text = "PackageSources\\" + folder
         ET.SubElement(group, "OutputDir").text = folder
@@ -150,10 +150,115 @@ def add_exclusions(scene, config):
             ET.SubElement(polygon, "Vertex", lat=str(lat), lon=str(lon))
 
 
+TAXIWAY_ELEMENTS = {
+    "taxiway_points": ("TaxiwayPoint", "index type orientation lat lon"),
+    "taxiway_parking": (
+        "TaxiwayParking",
+        "index lat lon heading radius type name number suffix teeOffset1 pushBack",
+    ),
+    "taxiway_names": ("TaxiName", "index name"),
+    "taxiway_paths": (
+        "TaxiwayPath",
+        "type start end width weightLimit surface centerLine centerLineLighted "
+        "leftEdge rightEdge leftEdgeLighted rightEdgeLighted number designator name",
+    ),
+}
+NETWORK_FIELDS = {*TAXIWAY_ELEMENTS, "delete_all_taxiways"}
+NETWORK_KEYS = {"taxiway_network", "msfs_taxiway_network", "msfs_taxiway_network_path"}
+
+
+def taxiway_network(config, manifest_dir=None):
+    """Read one airport-wide network, leaving the manifest unchanged."""
+    networks = []
+    for source in (config, config.get("placement", {})):
+        for options in (
+            source,
+            source.get("msfs_airport") or {},
+            source.get("msfs_control_tower_airport") or {},
+        ):
+            if fields := NETWORK_FIELDS.intersection(options):
+                networks.append({key: options[key] for key in fields})
+            for key in NETWORK_KEYS.intersection(options):
+                value = options[key]
+                if key == "msfs_taxiway_network_path":
+                    if (
+                        manifest_dir is None
+                        or not isinstance(value, str)
+                        or Path(value).is_absolute()
+                    ):
+                        raise ValueError(
+                            "Expected a manifest-relative msfs_taxiway_network_path"
+                        )
+                    value = json.loads(
+                        (manifest_dir / value).read_text(encoding="utf-8")
+                    )
+                networks.append(value)
+    if not networks:
+        return None
+    if len(networks) != 1 or not isinstance(networks[0], dict):
+        raise ValueError("Expected one taxiway network object")
+    return networks[0]
+
+
+def add_taxiways(airport, network):
+    delete = network.get("delete_all_taxiways", False)
+    if type(delete) is not bool or network.keys() - NETWORK_FIELDS:
+        raise ValueError("Invalid taxiway network settings")
+    if delete:
+        override = airport.find("DeleteAirport")
+        if override is None:
+            override = ET.SubElement(airport, "DeleteAirport")
+        override.set("deleteAllTaxiways", "TRUE")
+    for key, (tag, fields) in TAXIWAY_ELEMENTS.items():
+        rows = network.get(key, [])
+        if not isinstance(rows, list):
+            raise ValueError(f"Expected a list for {key}")
+        allowed = set(fields.split())
+        indices = set()
+        for row in rows:
+            if not isinstance(row, dict) or not row or row.keys() - allowed:
+                raise ValueError(f"Invalid {tag} attributes")
+            if (
+                key == "taxiway_paths"
+                and row.get("type") != "RUNWAY"
+                and {"number", "designator"}.intersection(row)
+            ):
+                raise ValueError("Only RUNWAY paths accept number or designator")
+            if key != "taxiway_paths":
+                index = str(row.get("index", ""))
+                if not index.isdecimal() or int(index) in indices:
+                    raise ValueError(f"Invalid or duplicate {tag} index: {index}")
+                indices.add(int(index))
+            attrs = {}
+            for name, value in row.items():
+                if not isinstance(value, (str, int, float)):
+                    raise ValueError(f"Invalid {tag} attribute: {name}")
+                attrs[name] = (
+                    str(value).upper() if isinstance(value, bool) else str(value)
+                )
+            ET.SubElement(airport, tag, attrs)
+
+
 def add_airport(scene, airport):
+    airport = {
+        k: v for k, v in airport.items() if k not in NETWORK_FIELDS | NETWORK_KEYS
+    }
     if set(airport) != {"name", "ident", "lat", "lon", "alt"}:
         raise ValueError("Unsupported airport override")
     return ET.SubElement(scene, "Airport", **{k: str(v) for k, v in airport.items()})
+
+
+def airport_override(scene, configs, feature):
+    """Reuse the tower override so airport-wide deletions share one element."""
+    airport = scene.find("Airport")
+    if airport is not None:
+        return airport
+    for cfg in configs:
+        for source in (cfg, cfg.get("placement", {})):
+            for key in ("msfs_airport", "msfs_control_tower_airport"):
+                if source.get(key):
+                    return add_airport(scene, source[key])
+    raise ValueError(f"{feature} requires msfs_airport or msfs_control_tower_airport")
 
 
 def scenery_object(parent, p, *, alt="0"):
@@ -221,7 +326,7 @@ def add_object(scene, config, p):
     ET.SubElement(obj, "LibraryObject", name=guid, scale="1.0")
 
 
-def project_xml(root, config, *, creator=None):
+def project_xml(root, config, *, creator=None, manifest_dir=None):
     icao = validate_manifest(config)
     if creator is None:
         creator = config.get("creator", icao or "ROMY")
@@ -237,6 +342,8 @@ def project_xml(root, config, *, creator=None):
         key=lambda p: any(p[k] != base.get(k) for k in ("lat", "lon", "heading")),
     ):
         add_object(scene, config, p)
+    if (network := taxiway_network(config, manifest_dir)) is not None:
+        add_taxiways(airport_override(scene, [config], "taxiway_network"), network)
     write_xml(sources / "scene" / "placement.xml", scene)
 
 
@@ -451,9 +558,9 @@ def stage_model(work, config, library, *, official=False):
     return report
 
 
-def scaffold(work, config, *, official=False, creator=None):
+def scaffold(work, config, *, official=False, creator=None, manifest_dir=None):
     root = work / "msfs2024"
-    project_xml(root, config, creator=creator)
+    project_xml(root, config, creator=creator, manifest_dir=manifest_dir)
     report = stage_model(
         work, config, root / "PackageSources/modelLib", official=official
     )
@@ -474,4 +581,5 @@ if __name__ == "__main__":
         json.loads(args.manifest.read_text(encoding="utf-8")),
         official=args.official,
         creator=args.creator,
+        manifest_dir=args.manifest.parent,
     )

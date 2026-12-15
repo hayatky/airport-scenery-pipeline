@@ -5,12 +5,14 @@ import json
 import xml.etree.ElementTree as ET
 
 from targets.msfs2024.scaffold import (
-    add_airport,
     add_exclusions,
     add_jetways,
     add_object,
+    add_taxiways,
+    airport_override,
     stage_model,
     stage_simobject,
+    taxiway_network,
     write_model,
     write_project,
     write_xml,
@@ -25,7 +27,7 @@ from tools.bundle_inputs import (
 )
 
 
-def scene_xml(models):
+def scene_xml(models, *, manifest_dirs=None):
     scene = ET.Element("FSData", version="9.0")
     for _, cfg in models:
         # Only clear the replacement footprints. Never exclude the airport
@@ -41,29 +43,31 @@ def scene_xml(models):
             ):
                 raise ValueError("Only one control tower replacement per airport")
             add_object(scene, cfg, p)
-    if any(cfg.get("replace_airport_jetways") for _, cfg in models):
-        delete = scene.find("Airport/DeleteAirport")
+    network = None
+    for work, cfg in models:
+        directory = manifest_dirs[cfg["asset"]] if manifest_dirs else work
+        candidate = taxiway_network(cfg, directory)
+        if candidate is not None:
+            if network is not None:
+                raise ValueError("Only one taxiway network per airport")
+            network = candidate
+    replace_jetways = any(cfg.get("replace_airport_jetways") for _, cfg in models)
+    if not replace_jetways and network is None:
+        return scene
+    feature = "replace_airport_jetways" if replace_jetways else "taxiway_network"
+    apt = airport_override(scene, (cfg for _, cfg in models), feature)
+    if replace_jetways:
+        delete = apt.find("DeleteAirport")
         if delete is None:
-            airport = next(
-                (
-                    source[key]
-                    for _, cfg in models
-                    for source in (cfg, cfg.get("placement", {}))
-                    for key in ("msfs_airport", "msfs_control_tower_airport")
-                    if source.get(key)
-                ),
-                None,
-            )
-            if not airport:
-                raise ValueError(
-                    "replace_airport_jetways requires msfs_airport or msfs_control_tower_airport"
-                )
-            delete = ET.SubElement(add_airport(scene, airport), "DeleteAirport")
+            delete = ET.SubElement(apt, "DeleteAirport")
         delete.set("deleteAllJetways", "TRUE")
+    if network is not None:
+        add_taxiways(apt, network)
+    if replace_jetways:
         occupied = set()
         for _, cfg in models:
             if "msfs_movable_jetway" in cfg:
-                add_jetways(scene.find("Airport"), cfg["msfs_movable_jetway"], occupied)
+                add_jetways(apt, cfg["msfs_movable_jetway"], occupied)
     return scene
 
 
@@ -77,6 +81,7 @@ def bundle(
     creator=None,
     version="0.1.0",
 ):
+    pairs = list(pairs)
     models = inputs(pairs, icao=icao)
     if icao is None:
         icao = manifest_icao(models[0][1]) or "ROMY"
@@ -86,7 +91,12 @@ def bundle(
         title = "ROMY Miyako" if icao == "ROMY" else icao
     if creator is None:
         creator = icao
-    scene = scene_xml(models)
+    # inputs() sorts by asset and work directories can be shared.
+    manifest_dirs = {
+        json.loads(path.read_text(encoding="utf-8"))["asset"]: path.parent
+        for _, path in pairs
+    }
+    scene = scene_xml(models, manifest_dirs=manifest_dirs)
     root.mkdir(parents=True, exist_ok=False)
     simobjects = [cfg["asset"] for _, cfg in models if "msfs_movable_jetway" in cfg]
     write_project(

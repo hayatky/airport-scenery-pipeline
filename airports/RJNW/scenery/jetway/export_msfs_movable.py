@@ -8,7 +8,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
-from targets.msfs2024.scaffold import add_jetways
+from targets.msfs2024.scaffold import add_jetways, add_taxiways, taxiway_network
 
 NAME = "RJNW_Jetway"
 HERE = Path(__file__).resolve().parent
@@ -108,6 +108,7 @@ def package(work):
         "Airport", {k: str(v) for k, v in CONFIG["msfs_airport"].items()}
     )
     ET.SubElement(airport, "DeleteAirport", deleteAllJetways="TRUE")
+    add_taxiways(airport, taxiway_network(CONFIG, HERE))
     add_jetways(airport, CONFIG["msfs_movable_jetway"], set())
     ET.indent(airport)
     ET.ElementTree(airport).write(
@@ -328,8 +329,32 @@ def main(work, official):
     import bmesh
     import bpy
 
-    bpy.ops.wm.open_mainfile(filepath=str(work / (NAME + ".blend")))
-    cols = [bpy.data.collections[f"{i + 1}0_LOD{i}"] for i in range(4)]
+    source = work / (NAME + ".blend")
+    if bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False) != {"FINISHED"}:
+        raise RuntimeError(f"Could not open {source.name}")
+    # Resolve the loaded scene, without relying on the startup view layer.
+    scene = bpy.context.scene
+    cols = []
+    for i in range(4):
+        name = f"{i + 1}0_LOD{i}"
+        col = scene.collection.children.get(name)
+        if col is None:
+            meshes = [
+                obj
+                for obj in scene.objects
+                if obj.type == "MESH"
+                and obj.name.startswith(NAME + "_")
+                and obj.name.endswith(f"_LOD{i}")
+            ]
+            if not meshes:
+                raise ValueError(f"{source.name} has no jetway meshes for {name}")
+            col = bpy.data.collections.new(name)
+            scene.collection.children.link(col)
+            for obj in meshes:
+                for parent in list(obj.users_collection):
+                    parent.objects.unlink(obj)
+                col.objects.link(obj)
+        cols.append(col)
     model = package(work)
     rig = armature()
     for col in cols:

@@ -71,6 +71,7 @@
   ],
   "msfs_night_emissive_scale": 10,
   "replace_airport_jetways": true,
+  "msfs_taxiway_network_path": "taxiway_network.json",
   "msfs_airport": {
     "name": "Noto Satoyama",
     "ident": "RJNW",

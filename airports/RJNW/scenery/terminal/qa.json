@@ -326,7 +326,7 @@
   },
   "asset": "RJNW_Terminal",
   "verified_in_sim": false,
-  "run": "terminal-v5",
+  "run": "terminal-v7",
   "profile": "showcase_terminal",
   "build": {
     "passed": true,
@@ -339,7 +339,7 @@
         "errors": [],
         "warnings": [],
         "primitives": 52,
-        "vertices": 160987,
+        "vertices": 161026,
         "tangents": true,
         "samplers": [
           {
@@ -378,7 +378,7 @@
         "errors": [],
         "warnings": [],
         "primitives": 48,
-        "vertices": 59886,
+        "vertices": 59890,
         "tangents": true,
         "samplers": [
           {
@@ -485,7 +485,7 @@
         "errors": [],
         "warnings": [],
         "primitives": 52,
-        "vertices": 160987,
+        "vertices": 161026,
         "tangents": true,
         "samplers": [
           {
@@ -524,7 +524,7 @@
         "errors": [],
         "warnings": [],
         "primitives": 48,
-        "vertices": 59886,
+        "vertices": 59890,
         "tangents": true,
         "samplers": [
           {

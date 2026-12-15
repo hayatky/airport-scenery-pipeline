@@ -231,3 +231,47 @@ def test_all_facilities():
             assert gate["xplane12_placement"][axis] - gate[axis] == pytest.approx(
                 shift, abs=1e-9
             )
+
+
+def test_point_forest_exclusion_is_opt_in():
+    garage = Path("airports/RJNW/scenery/garage")
+    cfg = json.loads((garage / "manifest.json").read_text())
+    _, _, lines = overlay([(garage, cfg)])
+    assert "PROPERTY sim/exclude_for 136.95435/37.29482/136.95588/37.29576" in lines
+    assert not any("exclude_for" in s for s in overlay(inputs(PAIRS))[2])
+    inside = "POLYGON_POINT 136.955 37.295 8"
+    outside = "POLYGON_POINT 136.956 37.295 9"
+
+    def poly(index, param, *rings):
+        return [
+            f"BEGIN_POLYGON {index} {param} 3",
+            *[s for ring in rings for s in ("BEGIN_WINDING", *ring, "END_WINDING")],
+            "END_POLYGON",
+        ]
+
+    header = [
+        "PROPERTY sim/filter/aptid RJNW",
+        "OBJECT_DEF lib/AreaFlood.obj",
+        "POLYGON_DEF trees.for",
+        "POLYGON_DEF apron.pol",
+        "POLYGON_DEF stripe.lin",
+        "POLYGON_DEF lib/Jetways/x.fac",
+        "FILTER 0",
+        *poly(3, 1, [inside]),
+    ]
+    unchanged = [
+        *poly(0, 22, [inside]),
+        *poly(0, 256, [inside]),
+        *poly(1, 512, [inside]),
+        *poly(2, 512, [inside]),
+    ]
+    trees = [*poly(0, 534, [inside], [inside, outside]), *poly(0, 512, [inside])]
+    source = [*header, "OBJECT 0 136.955 37.295 0", *unchanged, *trees]
+    for enabled, expected in [(True, poly(0, 534, [outside])), (False, trees)]:
+        result = retain_airport_detail(
+            [s for s in lines if enabled or "exclude_for" not in s], source, "RJNW"
+        )
+        assert result[-len(unchanged + expected) :] == unchanged + expected
+        assert any(
+            s.startswith("OBJECT ") and s.endswith(" 136.955 37.295 0") for s in result
+        )

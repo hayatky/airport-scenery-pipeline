@@ -8,12 +8,43 @@ from airports.RJNW.scenery.rescue.support import (
     unit,
 )
 from airports.RJNW.scenery.rescue.support import edit_test as edit_test
-from airports.RJNW.scenery.rescue.support import generate as generate
+from airports.RJNW.scenery.rescue.support import generate as generate_base
 
 ATLAS = layouts()
 REVIEW_WIDTH = 1088
 SAMPLES = 24
 SIGN = "航空貨物"
+
+
+def generate(folder, prefix, atlas):
+    import numpy as np
+    from PIL import Image
+
+    generate_base(folder, prefix, atlas)
+    if "wall" not in atlas.cells:
+        return
+    path = folder / f"{prefix}_Emissive.png"
+    with Image.open(path) as src:
+        image = src.copy()
+    for key in ("wall", "band", "paint"):
+        rect = atlas.cells[key]
+        y, x = np.indices((rect[3] - rect[1], rect[2] - rect[0]))
+        if key == "wall":
+            # Warehouse face at 40 px/m, two pools below the loading lights.
+            u, z = (x - atlas.pad) / 40, (y.max() - atlas.pad - y) / 40
+            wash = sum(
+                np.exp(-(((u - c) / 2.6) ** 2) - ((z - 3.9) / 2.1) ** 2)
+                for c in (3.75, 11.25)
+            )
+        else:
+            wash = np.exp(
+                -(((x / x.max() - 0.5) / 0.42) ** 2) - ((y / y.max() - 0.65) / 0.5) ** 2
+            )
+        image.paste(
+            Image.fromarray(((0.15 + wash[..., None]) * [49, 37, 24]).astype("uint8")),
+            rect,
+        )
+    image.save(path)
 
 
 def vestibule(p, lod):

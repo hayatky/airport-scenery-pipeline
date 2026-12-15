@@ -110,7 +110,7 @@ def tree(groups):
             shift(0, 1, -8),
             turn(y, "bogie_rotation", -90, 90),
             shift(0, -0.6, 0),
-            turn("0 0 -1", "bogie_bogie_tilt", -10, 10),
+            turn("0 0 1", "bogie_bogie_tilt", -10, 10),
             shift(0, -0.4, 8),
         )
         draw("Bogie")

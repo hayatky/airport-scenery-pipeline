@@ -607,7 +607,7 @@ def piers(p, lod):
             glass.box(39.78, -15.1, 5.05, 7.24, 0.1, 2.47, "glass")
             glass.box(43.34, -16.85, 5.05, 0.1, 3.5, 2.47, "glass")
             glass.box(37.79, -18.87, 5.05, 3.9, 0.1, 2.47, "glass")
-            frame.box(42.4, -16.5, -0.8, 0.65, 0.65, 5.24, "pillar")
+            floor.box(42.4, -16.5, -0.8, 0.65, 0.65, 5.24, "concrete")
         bays = (10, 6, 3)[lod]
         for s in SIGNS:
             a = x + 1.77 * s
@@ -630,7 +630,7 @@ def piers(p, lod):
                 frame.box(a, y, 7.46, 0.15, length, 0.1, "frame")
         for j in range(3):
             b = end + 1.9 + j * (length - 4) / 2
-            frame.box(x, b, -0.8, 0.62, 0.72, 5.24, "pillar")
+            floor.box(x, b, -0.8, 0.62, 0.72, 5.24, "concrete")
             frame.box(x, b, 4, 3.68, 0.77, 0.44, "frame")
             if lod < 2:
                 frame.box(x, b, 7.4, 0.19, 3.57, 0.12, "lamp")

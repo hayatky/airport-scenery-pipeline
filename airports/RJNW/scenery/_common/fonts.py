@@ -18,19 +18,20 @@ def font_path():
         Path("/usr/share/fonts"),
         Path.home() / ".local/share/fonts",
     ]
-    for root in roots:
-        if root.is_dir():
-            for pat in (
-                "ヒラギノ角ゴシック W6.ttc",
-                "Hiragino*Sans*",
-                "NotoSansJP*",
-                "Noto Sans JP*",
-                "NotoSansCJK*jp*",
-                "NotoSansCJK*",
-                "meiryob.ttc",
-                "meiryo.ttc",
-                "YuGoth*.ttc",
-            ):
+    for pat in (
+        "meiryob.ttc",
+        "meiryo.ttc",
+        "[Yy]u[Gg]oth[Bb].ttc",
+        "ヒラギノ角ゴシック W6.ttc",
+        "Hiragino*Sans*",
+        "YuGoth*.ttc",
+        "NotoSansCJK*jp*",
+        "NotoSansCJK*",
+        "NotoSansJP*",
+        "Noto Sans JP*",
+    ):
+        for root in roots:
+            if root.is_dir():
                 for p in sorted(root.rglob(pat)):
                     if p.suffix.lower() in {".ttc", ".otf", ".ttf"}:
                         return p

@@ -29,13 +29,36 @@ def rebuild_glyph(bm, depth):
         [v.co.xy for v in indices],
         [(indices[e.verts[0]], indices[e.verts[1]]) for e in edges],
         [],
-        5,
-        0.0001,
+        0,  # Full constrained triangulation, including voids.
+        1e-7,
     )
+    # Follow the direction of the side faces. TrueType uses nonzero winding:
+    # overlapping strokes add ink, while reversed counters subtract it.
+    segments = []
+    for edge in edges:
+        for loop in edge.link_loops:
+            if any(v.co.z < 0 for v in loop.face.verts):
+                a, b = loop.vert.co, loop.link_loop_next.vert.co
+                segments.append((a.x, a.y, b.x, b.y))
+
+    def ink(face):
+        x, y = sum((points[i] for i in face), Vector((0, 0))) / len(face)
+        return sum(
+            1 if by > ay else -1
+            for ax, ay, bx, by in segments
+            if (ay > y) != (by > y) and ax + (y - ay) * (bx - ax) / (by - ay) > x
+        )
+
+    faces = [f for f in faces if ink(f)]
+    if not faces:
+        raise ValueError("Empty sign outline")
     bm.clear()
     verts = [bm.verts.new((p.x, p.y, -depth / 2)) for p in points]
     for face in faces:
         bm.faces.new([verts[i] for i in face])
+    bmesh.ops.delete(
+        bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS"
+    )
     for v in list(bm.verts):
         if not v.is_manifold:
             bmesh.utils.vert_separate(v, [e for e in v.link_edges if e.is_boundary])
@@ -204,6 +227,9 @@ class Parts:
         try:
             curve.font = font
             curve.body = text
+            # Keep native contour directions. Blender reorients overlapping
+            # TrueType strokes as holes when filling a 2D curve.
+            curve.dimensions = "3D"
             curve.extrude = depth / 2
             curve.resolution_u = resolution
             bpy.context.scene.collection.objects.link(obj)
@@ -219,8 +245,9 @@ class Parts:
             bmesh.ops.dissolve_degenerate(
                 bm, edges=list(bm.edges), dist=min(0.0001, depth / 10)
             )
-            if any(not e.is_manifold for e in bm.edges):
-                rebuild_glyph(bm, depth)
+            rebuild_glyph(bm, depth)
+            if any(not v.is_manifold for v in bm.verts):
+                raise ValueError(f"Non-manifold sign: {text}")
             xs, ys, _ = zip(*(v.co for v in bm.verts), strict=True)
             left, bottom = min(xs), min(ys)
             sx, sy = w / (max(xs) - left), h / (max(ys) - bottom)

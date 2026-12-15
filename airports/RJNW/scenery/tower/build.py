@@ -117,6 +117,14 @@ def generate(folder, prefix, atlas):
         y, x = np.mgrid[:h, :w]
         base = np.array(maps["BaseColor"].crop(rect)).astype(float)
         emit = np.zeros((h, w, 3))
+        if key in {"wall", "band"}:
+            # The office cladding starts at the lower UV margin, 28 px/m.
+            u, z = (x - atlas.pad) / 28, (h - atlas.pad - y) / 28
+            pitch = 50.9 / 18
+            wash = np.exp(-(((u % pitch - pitch / 2) / 1.15) ** 2) - (z / 1.15) ** 2)
+            if key == "band":
+                wash = np.exp(-(((u - 3.55) / 2.6) ** 2) - ((z - 1.6) / 1.25) ** 2)
+            emit = (0.18 + wash[..., None]) * [48, 37, 26]
         if key in colors:
             base[:, :, :3] = colors[key] + (base[:, :, :1] - 226) * 0.5
         if key == "wall":

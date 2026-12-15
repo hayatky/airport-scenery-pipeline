@@ -11,10 +11,10 @@ FINISH = {
     "roof": ("94b6ac", 131, 80, "000000"),
     "cap": ("a5bab6", 87, 164, "000000"),
     "band": ("e1e1e1", 125, 43, "000000"),
-    "granite": ("22292b", 92, 12, "101010"),
+    "granite": ("22292b", 92, 12, "362c22"),
     "tile": ("e4e4df", 148, 0, "000000"),
-    "oak": ("af9c81", 143, 0, "4b3623"),
-    "floor": ("d7dadc", 70, 0, "48494a"),
+    "oak": ("af9c81", 143, 0, "926137"),
+    "floor": ("d7dadc", 70, 0, "846744"),
     "concrete": ("93928a", 192, 0, "000000"),
     "metal": ("96a3a4", 88, 189, "000000"),
     "frame": ("56676a", 97, 152, "000000"),
@@ -24,9 +24,9 @@ FINISH = {
     "mint": ("73bcb0", 161, 0, "283b34"),
     "lamp": ("fff4df", 85, 0, "eed9b0"),
     "red": ("b43223", 90, 0, "ee3411"),
-    "pillar": ("d4cdbd", 139, 23, "4d3b2a"),
+    "pillar": ("d4cdbd", 139, 23, "98754f"),
     "rail": ("bdc4c6", 71, 217, "000000"),
-    "ceiling": ("fafbfc", 184, 0, "89898a"),
+    "ceiling": ("fafbfc", 184, 0, "b3956a"),
     "shade": ("293c41", 148, 0, "182126"),
     "yellow": ("ebb824", 114, 25, "392609"),
     "green": ("499838", 124, 35, "13250c"),
@@ -262,6 +262,10 @@ def generate(folder, prefix, atlas, *, blender=BLENDER):
                     relief += 0.05 * fine
                 if key == "concrete":
                     tone += 6 * cloud - 27 * np.exp(-(h - y) / 18)
+                if key in ("floor", "ceiling", "granite"):
+                    bounce = (
+                        0.72 + 0.23 * np.cos(x / 66) * np.cos(y / 52) + 0.03 * cloud
+                    )
                 if key == "floor":
                     tone += np.where(
                         (seam(x, 228, 1.5) + seam(y, 228, 1.5)) > 0.5, -53, 0
@@ -294,7 +298,7 @@ def generate(folder, prefix, atlas, *, blender=BLENDER):
                 tone = 2 * cloud + 7 * (1 - y / h)
                 alpha = 42 + 1.6 * cloud
                 relief *= 0.06
-            elif key in ("pillar", "rail", "ceiling", "lamp", "mint", "shade"):
+            elif key in ("pillar", "lamp", "mint", "shade"):
                 bounce = 0.77 + 0.19 * np.cos(x / 44) + 0.04 * cloud
             joint = np.minimum(joint, 1)
             relief -= joint * 0.66

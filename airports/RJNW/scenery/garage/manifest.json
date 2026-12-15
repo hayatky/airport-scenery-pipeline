@@ -23,7 +23,8 @@
         "longitudeMaximum": 136.95588,
         "longitudeMinimum": 136.95435,
         "exclude_obj": true,
-        "exclude_fac": true
+        "exclude_fac": true,
+        "exclude_for": true
       }
     ],
     "msfs_building_exclusion": [

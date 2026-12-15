@@ -22,7 +22,7 @@ GitHub Releases を含む自作の Blender モデル、画像、映像、文書�
 
 ## X-Plane Scenery Gateway 由来データ（X-Plane 12 配布パック）
 
-X-Plane 12 用配布パック（例：`ROMY_Miyako_XPlane12_v0.2.0.zip`）に含まれる `Earth nav data/apt.dat` および `Earth nav data/+20+120/+24+125.dsf` のうち Global Airports から引き継いだ配置・ポリゴン（ROMY 305 件、既定搭乗橋と重複建物を除外）は、X-Plane 12 Global Airports / [X-Plane Scenery Gateway](https://gateway.x-plane.com/)（ROMY クレジット：`Nihal Perera`）の派生データです。これらは Global Airports 同梱の `README` / `COPYING` に従い **GNU GPL バージョン 2.0**（[全文](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)）の下で再配布されます（対応する生成処理は `targets/xplane12/bundle.py` で公開しています）。パック内の自作 3D モデル（`objects/ROMY_*.obj`）および自作テクスチャ（`objects/T_ROMY_*.png`）には引き続き CC BY-SA 4.0 を適用します。
+X-Plane 12 用配布パック（例：`ROMY_Miyako_XPlane12_v0.2.0.zip`）に含まれる `Earth nav data/apt.dat` および `Earth nav data/+20+120/+24+125.dsf` のうち Global Airports から引き継いだ配置・ポリゴン（ROMY 305 件、既定搭乗橋と重複建物を除外）は、X-Plane 12 Global Airports / [X-Plane Scenery Gateway](https://gateway.x-plane.com/)（ROMY クレジット：`Nihal Perera`）の派生データです。これらは Global Airports 同梱の `README` / `COPYING` に従い **GNU GPL バージョン 2.0**（[全文](LICENSES/GPL-2.0.txt)）の下で再配布されます（対応する生成処理は `targets/xplane12/bundle.py` で公開しています）。パック内の自作 3D モデル（`objects/ROMY_*.obj`）および自作テクスチャ（`objects/T_ROMY_*.png`）には引き続き CC BY-SA 4.0 を適用します。
 
 ## 音楽
 

@@ -99,6 +99,12 @@ RTX 5090 環境で昼 **100.56 FPS**（9.953 ms / VRAM 11,199 MiB）・夜 **103
 
 *注記：LOD 距離境界をまたぐ連続移動チェック（X-Plane 12 160 枚・MSFS 2024 256 枚）で建物の急な消失・重複がないことを確認済み（条件付き合格）です。実在設備には公開資料に基づく推定を含みます。航法には使用できません。*
 
+### 今後の展開（次の検証テーマ）
+
+- **2 空港目のグリーンフィールド最小検証**：`tools/init_airport.py` と [`.agents/skills/airport-scenery/SKILL.md`](.agents/skills/airport-scenery/SKILL.md) を使い、既存モデルのない新規空港で代表建物 1 棟から両シム実機検証までの汎用性を実証する。
+- **可動搭乗橋 PoC（ROMY）**：P0 実測により両シム既定は `Gate 1〜3` 構成であることを確認済み（[詳細](airports/ROMY/scenery/README.md#phase-p0-の追補検証と監査2026-12-15)）。既定駐機位置との対応方針を定めたうえで、空港定義・AI 経路を壊さないネイティブ可動搭乗橋 1 基から段階検証する。
+- **夜景・周辺充実（任意拡張）**：動的ライト（エプロン投光器・点滅航空障害灯）、カスタム路面マーキング、GSE・植生のライブラリインスタンシング配置（[rollout.json](airports/ROMY/scenery/rollout.json) の Layer 2〜3）。
+
 ---
 
 ## シーナリーの導入方法（v0.2.0）
@@ -117,7 +123,7 @@ RTX 5090 環境で昼 **100.56 FPS**（9.953 ms / VRAM 11,199 MiB）・夜 **103
 
 1. **リファレンスモデルとシーナリーアセットを分離する**：v0.1.0 の `ROMY.blend`（150 マテリアル・約 2,085 万面・UV 欠落多数）は寸法・外観の基準として固定します。生成コード（`airports/ROMY/src/`）に残る寸法・回転対称構造・素材ベイクは活かしつつ、メッシュ・UV・マテリアルは [アセット制作規約](docs/ASSET_SPEC.md) に沿ってクリーンに再構築します。
 2. **人間の制作者基準と実機仕様を満たす**：対称／回転対称で読みやすいトポロジ、論理的なシームと人間可読な UV（トリムシート／アトラス併用）、標準 PBR 画像テクスチャ、両シミュレーター仕様（X-Plane 12 の NML F0・通常アルファ透過・5-OBJ 構成、MSFS 2024 の COMP・DirectX Normal・最終 LOD3・建物除外ポリゴン）に整合した構造を標準にします。
-3. **Agent Skills と自動品質ゲートで再現性を保つ**：[`.agents/skills/`](.agents/skills/) の標準手順書と、Blender / Python による自動検査（[tools/inspect_asset.py](tools/inspect_asset.py)・[tools/asset_rules.py](tools/asset_rules.py)）および 91 件の自動テストで再現可能な工程を維持します。
+3. **Agent Skills と自動品質ゲートで再現性を保つ**：[`.agents/skills/`](.agents/skills/) の標準手順書（6 スキル）と、Blender / Python による自動検査（[tools/inspect_asset.py](tools/inspect_asset.py)・[tools/asset_rules.py](tools/asset_rules.py)・[tools/doctor.py](tools/doctor.py)）および 141 件の自動テストで再現可能な工程を維持します。
 
 詳細は [制作・変換ワークフロー](docs/WORKFLOW.md) と [両シム統合検証記録](airports/ROMY/scenery/README.md) を参照してください。
 
@@ -127,10 +133,10 @@ RTX 5090 環境で昼 **100.56 FPS**（9.953 ms / VRAM 11,199 MiB）・夜 **103
 .
 ├── .agents/skills/       # 作業手順を標準化した Agent Skills（空港初期制作 / リビルド / QA / 各シム出力 / リリース点検）
 ├── airports/ROMY/        # 空港固有のリファレンスモデル・クリーン再構築コード・検証記録・ギャラリー・実機比較画像
-├── docs/                 # 制作規約（ASSET_SPEC）、工程（WORKFLOW）、開発ガイド（CONTRIBUTING）
+├── docs/                 # 制作規約（ASSET_SPEC）、工程（WORKFLOW）、マニフェスト仕様（MANIFEST_SCHEMA）、開発ガイド（CONTRIBUTING）
 ├── targets/              # シミュレーター別の出力・バンドル処理と設定（xplane12 / msfs2024）
-├── tools/                # 入力検証（pipeline.py）、品質ゲート（asset_rules.py / inspect_asset.py）、PBR パッカー（pack_textures.py）
-├── tests/                # ユニットテスト・Blender QA 統合テスト・バンドル回帰テスト・リポジトリ整合性テスト（pytest）
+├── tools/                # 入力検証（pipeline.py）、環境診断（doctor.py）、空港初期化（init_airport.py）、品質ゲート（asset_rules.py / inspect_asset.py）、PBR パッカー、実機撮影（sim_capture/）
+├── tests/                # ユニットテスト・Blender QA 統合テスト・バンドル／撮影回帰テスト・リポジトリ整合性テスト（pytest）
 ├── AGENTS.md             # ルート開発ルール（人間・AI エージェント共通）
 └── pyproject.toml        # Python / ruff / pytest 設定
 ```
@@ -166,7 +172,7 @@ uv run pre-commit install
 
 ## ドキュメント一覧
 
-- [airports/ROMY/scenery/README.md](airports/ROMY/scenery/README.md) — 全 7 施設の両シム統合ビルド・座標キャリブレーション・実機検証記録
+- [airports/ROMY/scenery/README.md](airports/ROMY/scenery/README.md) — 全 7 施設の両シム統合ビルド・座標キャリブレーション・実機検証・P0 監査記録
 - [airports/ROMY/scenery/terminal/README.md](airports/ROMY/scenery/terminal/README.md) — 旅客ターミナル v3（Showcase-Practical）の設計・ベイク・QA・実機検証詳細
 - [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) — シーナリー向け 3D アセット制作規約（トポロジ・対称性・UV・PBR・LOD・命名規則・実編集テスト）
 - [docs/WORKFLOW.md](docs/WORKFLOW.md) — 新規空港グリーンフィールド直結ルートおよび既存リファレンス再構築ルートの工程
@@ -177,4 +183,4 @@ uv run pre-commit install
 
 ## ライセンス
 
-自作コードは [GPL-3.0-or-later](LICENSE)、自作モデル・画像・映像・文書は [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) です。いずれも商用利用できます。[再配布の条件とクレジット例](LICENSING.md) をご確認ください。
+自作コードは [GPL-3.0-or-later](LICENSE)、自作モデル・画像・映像・文書は [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt)、X-Plane 12 配布パック内の Global Airports / X-Plane Scenery Gateway 派生データ（`apt.dat`・継承 DSF）は [GNU GPL 2.0](LICENSES/GPL-2.0.txt) です。いずれも商用利用できます。[再配布の条件とクレジット例](LICENSING.md) をご確認ください。

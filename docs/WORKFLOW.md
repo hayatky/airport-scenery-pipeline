@@ -52,21 +52,23 @@ airports/ROMY/src/ (設計値参照)       ────────────�
 | 環境 | 役割 |
 | --- | --- |
 | **macOS（開発・制作ホスト）** | リポジトリ管理、Blender 5.3.1 でのリファレンス参照・クリーンアセット制作、UV/テクスチャ整理、自動 QA 検査（`tools/inspect_asset.py`）、`ruff` / `pytest` / `pipeline.py` 検証、Agent Skills 運用 |
-| **Windows PC（LAN 内・実機検証ホスト）** | MSFS 2024（導入済み）および X-Plane 12（導入可能）の SDK ビルド、WED / Scenery Editor での配置、昼夜実機検証とパフォーマンス計測 |
+| **Windows PC（LAN 内・実機検証ホスト）** | MSFS 2024 および X-Plane 12（いずれも導入・実機検証済み）の公式エクスポーター書き出し、SDK / DSFTool ビルド、WED / Scenery Editor 配置、昼夜実機検証とパフォーマンス計測 |
 
 ※ X-Plane 12 の書き出し（XPlane2Blender）と WED 配置は Windows PC・macOS のどちらでも実行可能です。制作環境（Blender 5.3.1）と各エクスポーターの対応バージョンが異なる場合は、実際に動作確認が取れた Blender・エクスポーター・SDK のバージョン組み合わせを検証記録へ明記します（未確認のバージョンを前提にしません）。
 
 ---
 
-## フェーズ別ロードマップ
+## フェーズ別ロードマップ（ROMY 実証実績）
+
+ROMY では Phase 0〜5D および P0（配布 ZIP ライセンス監査・連続距離 LOD 検証・既定駐機スポット実測・空港別 `sim_verification` 分離）まで完了し、`v0.2.0` として公開済みです（実測値は [airports/ROMY/scenery/README.md](../airports/ROMY/scenery/README.md) を参照）。2 空港目以降は上記の **ルート A（グリーンフィールド直結）** を標準とします。
 
 ### Phase 0：リポジトリ基盤と基準の固定（完了）
 
 - `docs/ASSET_SPEC.md` に人間のシーナリー制作者基準のアセット規約を固定する。
-- `.agents/skills/` に標準作業手順（リビルド、QA、X-Plane 12 書き出し、MSFS 2024 書き出し、リリース前点検）を整備する。
-- `pyproject.toml` / `ruff` / `pytest`（Blender 統合テスト含む） / `pre-commit` / GitHub Actions CI と、`tools/inspect_asset.py` を稼働させる。
+- `.agents/skills/` に標準作業手順（新規制作、リビルド、QA、X-Plane 12 書き出し、MSFS 2024 書き出し、リリース前点検の 6 スキル）を整備する。
+- `pyproject.toml` / `ruff` / `pytest`（Blender 統合テスト含む） / `pre-commit` / GitHub Actions CI と、`tools/inspect_asset.py`・`tools/doctor.py`・`tools/init_airport.py`・`tools/sim_capture/` を稼働させる。
 
-### Phase 0.5：最小試験モデルによる両シミュレーター疎通確認（最優先）
+### Phase 0.5：最小試験モデルによる両シミュレーター疎通確認（ROMY で完了）
 
 高品質な管制塔を作り込む前に、**互換性と描画仕様の不確実性を最小コストで潰します**。
 
@@ -79,7 +81,7 @@ airports/ROMY/src/ (設計値参照)       ────────────�
 3. **地理基準のキャリブレーション**：
    - `airports/ROMY/airport.json` の座標（`approximate: true`）を、両シミュレーター上の滑走路 04/22 両端および管制塔中心で照合し、水平・垂直誤差（m）と確定座標を記録する。
 
-### Phase 1：パイロット制作 — 管制塔本体＋キャブ（クリーン再構築）
+### Phase 1：パイロット制作 — 管制塔本体＋キャブ（ROMY で完了）
 
 最初の本格パイロット対象は **管制塔本体＋キャブ**（コレクション `50` の塔本体・キャブ主要部＋コレクション `54` のコンソール細部）です。付属事務所棟・舗装板・離れた灯台マスト・Cycles ライトは除外します。
 
@@ -94,7 +96,7 @@ airports/ROMY/src/ (設計値参照)       ────────────�
 3. **自動 QA・目視レビュー・実編集テスト**（`scenery-asset-qa` スキル）
    - `tools/inspect_asset.py` を全 LOD に対して合格させ、目視レビューと実編集テスト（窓幅変更・外壁色変更・屋上設備移動 → 再保存・再書き出し）を実施する。
 
-### Phase 2：両シミュレーター実機検証と比較評価
+### Phase 2：両シミュレーター実機検証と比較評価（ROMY で完了）
 
 Phase 0.5 で確立したプロジェクト構成へ管制塔本制作モデルを流し込み、両シミュレーターで同一条件の比較計測を行います。
 
@@ -104,7 +106,7 @@ Phase 0.5 で確立したプロジェクト構成へ管制塔本制作モデル�
 
 空港全体のパッケージを実機で確認したら、確認したシミュレーターごとに [空港別の検証結果](MANIFEST_SCHEMA.md#変換ツールの実績と空港ごとの実機検証) を `airport.json` の `sim_verification` に記録します。パッケージを更新して再検証が必要な場合は、該当する記録を `in_progress` と `false` に戻し、以前の `verified_release` を外します。
 
-### Phase 3：空港全体への横展開
+### Phase 3〜5：空港全体への横展開と旅客棟 v3 仕上げ（ROMY Layer 1 完了・v0.2.0 公開済）
 
 管制塔で実測結果が得られたら、その知見を規約・QA ツールへ反映したうえで、全 52 コレクションを以下の 3 層に振り分けて展開します。
 

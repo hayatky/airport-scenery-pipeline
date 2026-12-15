@@ -46,7 +46,7 @@ git diff --cached
 - X-Plane / MSFS の SDK ファイルやシミュレーター付属アセット
 - 個人情報、ローカルの絶対パス（`/Users/...`, `C:\Users\...`, `D:\Games\...` 等）、認証情報・トークン・秘密鍵
 - 大容量・ビルド済みバイナリ（`.blend`, `.dds`, `.ktx2`, `.bgl`, `.dsf`, `.mp4`, `.wav`, `.zip` 等）
-- 未検証のシミュレーター工程（例：LOD 距離境界の連続飛行や未実測シム）を「完了・検証済み」と誤記した記述
+- 未検証のシミュレーター工程（例：未実測シムや未検証空港の `airport.json` `sim_verification`）を「完了・検証済み」と誤記した記述
 
 #### 公開画像・実機スクリーンショットをコミットする場合の追加点検
 
@@ -59,7 +59,7 @@ README やリリースページ用の比較画像・実機スクリーンショ�
 
 1. **配布 ZIP の構成と検証**：
    - 各 ZIP（X-Plane 12 用、MSFS 2024 用、編集用 Blender ソース用等）に `LICENSE`、`LICENSES/CC-BY-SA-4.0.txt`、`LICENSING.md`、および簡潔な日英の導入／利用説明（`README_INSTALL.txt` 等）を同梱する。
-   - **第三者・既定抽出データの再配布境界**：X-Plane の Global Airports（Scenery Gateway 由来データ）から抽出した `apt.dat`・配置・ポリゴンなど第三者データを含むローカル検証パックは、再配布許諾・ライセンス整合（CC BY-SA 4.0 / GPL 等との両立）を確認できるまで公開 ZIP にそのまま含めない。許諾未確認の抽出データは除外し、配布可能な構成を別途ビルド・実機検証したうえで、配布対象ファイルの SHA-256 一致・ログ／一時ファイル／絶対パス混入ゼロを確認する。
+   - **第三者・既定抽出データの再配布境界（X-Plane Gateway GNU GPL 2.0 準拠）**：X-Plane の Global Airports（X-Plane Scenery Gateway 由来データ、GNU GPL 2.0）から抽出した `apt.dat`・継承 DSF を含むパックを公開配布する場合は、必ず①対象空港の `1302 gw_credits` 著者および X-Plane Scenery Gateway 由来である旨のクレジット、②`LICENSES/GPL-2.0.txt`（または `COPYING`）の同梱と派生空港データの GPL 2.0 明記、③自作 3D モデル（CC BY-SA 4.0）とのライセンス範囲分離、④`targets/xplane12/bundle.py` による再現手順を記載する。これを満たせない場合は抽出データを含まない純オーバーレイ構成を別途ビルド・実機検証する。配布対象ファイルの SHA-256 一致・ログ／一時ファイル／絶対パス混入ゼロも確認する。
    - **Blender ソース用 ZIP** は別の空フォルダへ展開して Blender で開き直し、`metrics.missing_images == []` かつ全外部画像が相対パスで展開先フォルダ内に解決すること（実在するローカル絶対パスは `missing_images` に出ないため独立して検査）、未使用のシステムフォント参照が除去されていること、全 LOD で `tools/inspect_asset.py` が合格することを確認する。
 2. **タグ・マニフェスト・検証記録の更新**：
    - 新しいセマンティックバージョンタグ（例：`v0.2.0`）を決め、各 ZIP のバイト数と SHA-256 を算出して `airports/<ICAO>/airport.json` の `assets` および `asset_releases` を更新する（`model/*.blend`, `movie/*.mp4|wav`, `scenery/*.blend|zip` 形式に対応）。

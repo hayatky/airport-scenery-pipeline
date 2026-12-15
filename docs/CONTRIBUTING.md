@@ -19,6 +19,9 @@ uv run pre-commit install
 コミットや PR の前に、以下がすべて通ることを確認してください。
 
 ```sh
+# 環境診断（Blender / SDK / DSFTool / シム配置先の確認）
+uv run --no-project python tools/doctor.py
+
 # コードの lint / format チェック
 uv run ruff check .
 uv run ruff format --check .
@@ -27,7 +30,7 @@ uv run ruff format --check .
 # （ローカルに Blender がある場合は Blender QA 統合テストも自動実行されます）
 uv run pytest
 
-# パイプライン入力検証・計画出力
+# パイプライン入力検証・計画出力（新規空港は --airport <ICAO>）
 uv run --no-project python tools/pipeline.py check
 uv run --no-project python tools/pipeline.py plan
 ```
@@ -58,7 +61,7 @@ uv run --no-project python tools/pipeline.py verify --all
 
 - **空港固有**：`airports/<ICAO>/` 配下に置き、そのディレクトリの `AGENTS.md` にも従う。
 - **引き継ぎ設計資料**：パイロット完了後の軽量な設計メモ・生成スクリプト・QA 要約・座標・MSFS GUID は `airports/<ICAO>/scenery/<asset>/` に置いて Git 管理する。
-- **共通ツール・検査**：`tools/` に置く。新しい Python コードは `ruff` と `pytest` の対象とする。
+- **共通ツール・検査**：`tools/` に置く（`pipeline.py`, `doctor.py`, `init_airport.py`, `inspect_asset.py`, `asset_rules.py`, `pack_textures.py`, `sim_capture/`）。新しい Python コードは `ruff` と `pytest` の対象とする。
 - **変換先設定・手順**：`targets/<simulator>/` に置く。
 - **Agent Skills**：`.agents/skills/<skill-name>/SKILL.md` に置く。手順を更新したら `pytest` でフロントマター・ルール名整合性・リンク切れを確認する。
 - **作業ファイル**：配布済み `.blend` を直接上書きせず、必ず `work/` に複製して作業する。
@@ -79,6 +82,7 @@ uv run --no-project python tools/pipeline.py verify --all
 ## 6. ライセンス
 
 - 自作コード：`GPL-3.0-or-later`（ファイル先頭に `# SPDX-License-Identifier: GPL-3.0-or-later` を記載）
-- 自作モデル・テクスチャ・画像・映像・文書：`CC BY-SA 4.0`
+- 自作モデル・テクスチャ・画像・映像・文書：`CC BY-SA 4.0`（[LICENSES/CC-BY-SA-4.0.txt](../LICENSES/CC-BY-SA-4.0.txt)）
+- X-Plane 12 配布パックに含まれる Global Airports / X-Plane Scenery Gateway 派生データ（`apt.dat`・継承 DSF）：`GPL-2.0`（[LICENSES/GPL-2.0.txt](../LICENSES/GPL-2.0.txt)）
 
 詳細は [LICENSING.md](../LICENSING.md) を参照してください。

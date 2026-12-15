@@ -59,7 +59,7 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 1. DSF の搭乗橋 `.fac` と `.obj` を除外しても可動搭乗橋が残る。ローカルの Global Airports から対象空港だけを作業用に抽出し、その `apt.dat` からレコード種別 `1500` の対象行だけを除く。インストール元は変更しない。
 2. 同じ空港 ID で上書きすると既定 DSF の空港別配置も無効になる。`targets/xplane12/bundle.py` を参照し、対象空港の FILTER に属する配置・ポリゴンから搭乗橋と置換対象を除き、灯火・標識などを引き継ぐ。`AreaFlood_*` 投光器は除外矩形内でも保持する。別空港を混入させない。
 3. 昼に自作搭乗橋だけが残り標識も維持されること、夜に駐機域が投光器で照らされることを確認する。Global Airports 更新時は再生成する。
-4. **公開・再配布時の境界**：Global Airports（Scenery Gateway 由来データ）から抽出した `apt.dat`・配置・ポリゴンを含むパックは、**第三者データの再配布条件（ライセンス・クレジット・改変条件）を確認・明記できるまでローカル検証専用**として扱い、公開配布する場合は許諾を確認するか、抽出データを含まない配布構成を別途ビルド・実機検証する。
+4. **公開・再配布時の境界（GNU GPL 2.0 準拠）**：Global Airports（X-Plane Scenery Gateway 由来データ）は Global Airports 同梱の `README` / `COPYING` により **GNU GPL 2.0** で提供されている。抽出した `apt.dat`・継承 DSF を含むパックを公開配布する場合は、必ず①対象空港の `1302 gw_credits` 著者と X-Plane Scenery Gateway 由来である旨のクレジット、②派生空港定義・DSF が GNU GPL 2.0 であること（`COPYING` / GPL 2.0 全文の同梱または明示）、③自作 3D モデル（CC BY-SA 4.0 等）とのライセンス範囲の区別、④生成スクリプトによる再現手順を明記する。これらを満たせない場合はローカル検証専用に留めるか、抽出データを含まない純オーバーレイ構成で配布する。
 
 ### 4. 実機検証と記録
 

@@ -51,6 +51,18 @@ for obj in bpy.data.collections["10_LOD0"].objects:
         for row1, row2 in zip(obj.matrix_world, Matrix.Identity(4), strict=True)
         for k, v in zip(row1, row2, strict=True)
     ), obj.name
+# Simulate an apron step in the parent-relative Y channel used by the IK solver.
+for delta in (-0.20, 0.20, 0.0):
+    bones["Wheels_Elevation"].location.y = delta
+    bpy.context.view_layer.update()
+    assert abs(bones["Wheels_Ground"].head.z - delta) < 1e-5
+    assert abs(bones["Contact"].head.z - 4) < 1e-5
+    for lod in range(4):
+        for side in ("Left", "Right"):
+            wheel = bpy.data.objects[f"RJNW_Jetway_Wheel{side}_LOD{lod}"]
+            bottom = min((wheel.matrix_world @ v.co).z for v in wheel.data.vertices)
+            # Coarser tyre polygons can miss the tangent by up to 14 mm.
+            assert abs(bottom - delta) < (0.014 if lod else 1e-5), (wheel.name, bottom)
 for a in bpy.data.actions:
     rig.animation_data.action = a
 

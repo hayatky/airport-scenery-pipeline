@@ -230,5 +230,19 @@
     "metal",
     "tile",
     "paint"
-  ]
+  ],
+  "msfs_iteration_3": {
+    "blender": "5.3.1",
+    "clean_lods": 4,
+    "edit_test_clean_lods": 4,
+    "personal_path_matches": 0,
+    "verified_in_sim": false,
+    "standard_gltf_lods": 4,
+    "rig_clean_lods": 4,
+    "vertical_travel_test_m": [
+      -0.2,
+      0.2
+    ],
+    "ground_contact_in_sim": "unconfirmed"
+  }
 }

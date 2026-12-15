@@ -619,5 +619,25 @@
         }
       }
     }
+  },
+  "msfs_iteration_3": {
+    "blender": "5.3.1",
+    "clean_lods": 4,
+    "edit_test_clean_lods": 4,
+    "personal_path_matches": 0,
+    "verified_in_sim": false,
+    "night_scale": 14,
+    "cycles_luma": {
+      "entrance": {
+        "median": 151,
+        "p95": 237,
+        "pixels_ge_252": 0
+      },
+      "landside": {
+        "median": 38,
+        "p95": 218,
+        "pixels_ge_252": 0
+      }
+    }
   }
 }

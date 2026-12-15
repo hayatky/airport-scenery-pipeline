@@ -478,5 +478,20 @@
     "Deck": 40,
     "SideWalls": 40,
     "BayFloor": 40
+  },
+  "msfs_iteration_3": {
+    "blender": "5.3.1",
+    "clean_lods": 4,
+    "edit_test_clean_lods": 4,
+    "personal_path_matches": 0,
+    "verified_in_sim": false,
+    "night_scale": 10.0,
+    "cycles_luma": {
+      "apron": {
+        "median": 37,
+        "p95": 196,
+        "pixels_ge_252": 0
+      }
+    }
   }
 }

@@ -27,3 +27,11 @@
 - MSFS 2024 では `--package rjnw-noto --title "RJNW Noto Satoyama" --creator RJNW` を指定します。
 
 MSFS 2024 では滑走路本体を残し、搭乗橋を含む統合時に[誘導路と駐機位置](jetway/README.md#msfs-2024-の誘導路と駐機位置)を置き換えます。誘導路の灯火と路面の見え方は未検証です。既定建物の除外範囲、搭乗橋の置換、接地、昼夜の見え方、LOD の切り替え、描画負荷は両シミュレーターで未検証です。
+
+## MSFS 2024 の夜間表示と搭乗橋の再検証（第3回）
+
+[Windows の手順](../README.md)で全8施設を新しい作業先に生成し、MSFS 用に書き出します。管制塔の天井と操作卓は外装と同じ材質を使っています。生成時に MSFS 用の画像だけに室内用の領域を作り、公式書き出し時に該当部品の UV を移します。以前の画像や `pack_textures.py` 単体の出力に差し替えると対応が崩れます。旅客棟では入口床と車寄せの柱に共通するコンクリート、扉を含む枠、ブラインドなどの発光を変更しました。[SDK 専用の照明](https://docs.flightsimulator.com/msfs2024/flighting/models-and-textures/plugins/light-tools/)は追加していません。舗装への照射は実機で確認が必要です。
+
+各施設の `qa.json` の `msfs_iteration_3` は macOS での検査です。夜景は Cycles で MSFS 用の発光画像、発光倍率、ガラスのアルファ係数を適用した近似です。768×432、8サンプル、同じカメラで撮影した変更前後の画像全体を Pillow の L に変換しました。実機の測定値と直接比較できません。Windows では管制室の画面と赤色障害灯、入口の風除室と時計背後の窓、各棟の軒下を再撮影してください。
+
+[SDK の IK 例](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/models/model-xml-examples/)は Bone07 から Bone09 までを使い、中間節を X 方向に移動します。RJNW の glTF では上が Y です。[親に対する位置の制約](https://docs.flightsimulator.com/msfs2024/retail/content-configuration/models/model-xml-properties/)を Y の −5〜−1 m として、昇降節を支持部から 3 m 下に置きました。上下各 2 m の可動幅と[車輪間の接地点](https://docs.flightsimulator.com/msfs2024/flighting/models-and-textures/modeling/landscape/jetways/)は維持しています。旧モデルでも LOD0 のタイヤ最下点は基準面上にありました。親と昇降節が同位置だったことが隙間の原因かは未確定です。GATE 1・2 で待機時と接続時のタイヤと地面を横から確認し、両方で Status 7 への到達を再確認してください。

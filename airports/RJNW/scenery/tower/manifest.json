@@ -4,6 +4,8 @@
   "guid": "F3CEE532-4C94-4953-B5E7-AD1AD8D700A8",
   "profile": "tower",
   "has_glass": true,
+  "msfs_night_emissive_scale": 12.0,
+  "msfs_glass_factors": {"base_color": [1, 1, 1, 0.42]},
   "min_size": [
     35,
     18,

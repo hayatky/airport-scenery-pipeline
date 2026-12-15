@@ -8,6 +8,7 @@ import sys
 from inspect import signature
 from pathlib import Path
 
+from . import msfs_night
 from .atlas import trims
 from .pbr import generate
 
@@ -172,6 +173,13 @@ def run(script, run_name, *, blender=None, review=True):
                 "--flip-normal-y",
             ],
             check=True,
+        )
+        role = next(r for r, p in names.items() if p == prefix)
+        msfs_night.prepare(
+            work / "packed/msfs2024",
+            config["asset"],
+            prefix,
+            layouts[role] if isinstance(layouts, dict) else layouts,
         )
     copy = work / "edit_test"
     copy.mkdir()

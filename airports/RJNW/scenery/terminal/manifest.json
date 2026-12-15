@@ -4,6 +4,7 @@
   "guid": "EB342423-3581-452E-A420-23B870F6234D",
   "profile": "showcase_terminal",
   "has_glass": true,
+  "msfs_glass_factors": {"base_color": [1, 1, 1, 0.72]},
   "min_size": [
     35,
     18,

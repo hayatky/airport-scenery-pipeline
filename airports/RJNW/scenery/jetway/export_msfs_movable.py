@@ -3,7 +3,7 @@
 import json
 import shutil
 import sys
-from math import radians
+from math import dist, radians
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -25,7 +25,8 @@ BONES = {
     "Contact": ("Cabin_Rotation", (0, 13.05, 4)),
     "Hood": ("Cabin_Rotation", (0, 12.31, 4)),
     "Wheels_Support": ("Tunnel_Extension_2", (0, 8, 4)),
-    "Wheels_Elevation": ("Wheels_Support", (0, 8, 4)),
+    # Put the sliding joint at the bogie, 3 m below its parent at rest.
+    "Wheels_Elevation": ("Wheels_Support", (0, 8, 1)),
     "Wheels_Ground": ("Wheels_Elevation", (0, 8, 0)),
     "Orientation": ("Wheels_Ground", (0, 8, 1)),
     "Wheel_Roll": ("Orientation", (0, 8, 0.4)),
@@ -84,7 +85,8 @@ def package(work):
         ("Tunnel_Extension_2", "Z", -6, 0.18),
         ("Cabin_Rotation", "Heading", -95, 95),
         ("Wheels_Support", "Pitch", -10, 10),
-        ("Wheels_Elevation", "Y", -2, 2),
+        # Parent-relative glTF Y, not a delta from the rest position.
+        ("Wheels_Elevation", "Y", -5, -1),
     ):
         entry = ET.SubElement(root, "IKConstraint")
         ET.SubElement(entry, "Node").text = node
@@ -264,6 +266,14 @@ def asobo(work, collections):
 
 def check_rig_export(doc):
     nodes = doc["nodes"]
+    by_name = {n["name"]: n for n in nodes}
+    for name, height in (("Wheels_Elevation", -3), ("Wheels_Ground", -1)):
+        node = by_name[name]
+        if (
+            dist(node.get("translation", (0, 0, 0)), (0, height, 0)) > 1e-5
+            or dist(node.get("rotation", (0, 0, 0, 1)), (0, 0, 0, 1)) > 1e-5
+        ):
+            raise ValueError(f"Unexpected ground lock rest transform: {name}")
     skins = doc.get("skins", [])
     if len(skins) != 1 or {nodes[i]["name"] for i in skins[0]["joints"]} != set(BONES):
         raise ValueError("Expected the complete jetway skeleton")

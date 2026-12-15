@@ -20,6 +20,7 @@
       "Opaque"
     ]
   ],
+  "msfs_night_emissive_scale": 10.0,
   "min_size": [
     35,
     18,

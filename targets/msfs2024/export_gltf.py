@@ -24,10 +24,16 @@ for role, prefix in sets.items():
     meta = json.loads((packed / f"{prefix}.json").read_text(encoding="utf-8"))
     if not meta["flip_normal_y"] or meta["msfs_normal_y"] != "-Y":
         raise ValueError("Pack DirectX normals before exporting")
+    if asset == "RJNW_Tower" and role == "Opaque" and not meta.get("msfs_cab_patches"):
+        raise ValueError("Rebuild RJNW tower textures with RJNW _common.workflow.run")
     images_by_role[role] = {
         key: bpy.data.images.load(str(packed / f"msfs2024/{prefix}_{key}.png"))
         for key in ("ALBD", "COMP", "NORM", "EMIS")
     }
+if asset == "RJNW_Tower":
+    from airports.RJNW.scenery._common.msfs_night import cab_uv
+
+    cab_uv(bpy.data.objects)
 if asset == "ROMY_Tower":
     from airports.ROMY.scenery.tower.maps import (
         light_console_surfaces,

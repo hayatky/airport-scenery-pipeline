@@ -5,6 +5,7 @@
   "guid": "AEC7C3E8-0D8C-4767-A099-4DB448F2AA66",
   "profile": "building",
   "has_glass": false,
+  "msfs_night_emissive_scale": 10.0,
   "min_size": [
     35,
     18,

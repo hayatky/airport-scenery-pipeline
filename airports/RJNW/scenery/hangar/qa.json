@@ -550,5 +550,13 @@
     "RJNW_Hangar_ShopRoof_LOD0": 11.11,
     "RJNW_Hangar_West_LOD0": 11.1,
     "RJNW_Hangar_WestRoof_LOD0": 11.1
+  },
+  "msfs_iteration_3": {
+    "blender": "5.3.1",
+    "clean_lods": 4,
+    "edit_test_clean_lods": 4,
+    "personal_path_matches": 0,
+    "verified_in_sim": false,
+    "night_scale": 10.0
   }
 }

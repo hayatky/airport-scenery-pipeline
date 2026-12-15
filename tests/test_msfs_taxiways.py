@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from targets.msfs2024.bundle import bundle, scene_xml
-from targets.msfs2024.scaffold import project_xml
+from targets.msfs2024.scaffold import project_xml, write_xml
 from tools.bundle_inputs import inputs
 
 
@@ -158,25 +158,32 @@ def test_runway_only_attributes(tmp_path, network, field):
         scene_xml([(tmp_path, cfg)])
 
 
-@pytest.mark.parametrize(("name", "expected"), [(0, None), ("", None), (1, "1")])
-def test_runway_path_name(tmp_path, network, name, expected):
+@pytest.mark.parametrize("name", [0, "0", "", 1])
+def test_runway_path_name(tmp_path, network, name):
     cfg = manifest("jetway")
     cfg.pop("msfs_taxiway_network_path", None)
     cfg["taxiway_network"] = network
     network["taxiway_paths"][0].update(
         type="RUNWAY", number="07", designator="NONE", name=name
     )
-    path = scene_xml([(tmp_path, cfg)]).find("Airport/TaxiwayPath")
-    assert path.get("name") == expected
+    if name == 1:
+        with pytest.raises(ValueError, match="cannot reference a TaxiName"):
+            scene_xml([(tmp_path, cfg)])
+    else:
+        path = scene_xml([(tmp_path, cfg)]).find("Airport/TaxiwayPath")
+        assert "name" not in path.attrib
 
 
-def test_rjnw_ground_network():
+def test_rjnw_ground_network(tmp_path):
     from airports.RJNW.scenery.jetway.taxiways import network
 
     root = Path("airports/RJNW/scenery")
     assert json.loads((root / "jetway/taxiway_network.json").read_text()) == network()
     models = inputs([(p.parent, p) for p in root.glob("*/manifest.json")])
-    (apt,) = scene_xml(models).findall("Airport")
+    placement = tmp_path / "placement.xml"
+    write_xml(placement, scene_xml(models))
+    (apt,) = ET.parse(placement).findall("Airport")
+    assert apt.find("Runway") is None
     assert [e.tag for e in apt] == ["DeleteAirport", "Tower"] + [
         "TaxiwayPoint"
     ] * 13 + ["TaxiwayParking"] * 5 + ["TaxiName"] * 2 + ["TaxiwayPath"] * 17 + [
@@ -197,16 +204,30 @@ def test_rjnw_ground_network():
         ("1", "2", "GATE_SMALL", "18", "336.77"),
     ]
     linked = []
-    for path in apt.findall("TaxiwayPath"):
+    for i, path in enumerate(apt.findall("TaxiwayPath")):
         start, end = path.get("start"), path.get("end")
         assert float(path.attrib["weightLimit"]) > 0
-        if path.get("type") == "RUNWAY":
-            assert "name" not in path.attrib
-            assert path.get("drawSurface") == path.get("drawDetail") == "FALSE"
-            assert (path.get("number"), path.get("designator")) == ("07", "NONE")
+        assert not {"number", "designator"}.intersection(path.attrib)
+        if i < 3:
+            assert path.attrib == dict(
+                type="PATH",
+                start=str(i),
+                end=str(i + 1),
+                width="45",
+                weightLimit="500000",
+                surface="ASPHALT",
+                centerLine="FALSE",
+                centerLineLighted="FALSE",
+                leftEdge="NONE",
+                rightEdge="NONE",
+                leftEdgeLighted="FALSE",
+                rightEdgeLighted="FALSE",
+                drawSurface="FALSE",
+                drawDetail="FALSE",
+            )
         else:
+            assert path.get("type") in {"TAXI", "PARKING"}
             assert path.get("name") in names
-            assert not {"number", "designator"}.intersection(path.attrib)
         if path.get("type") == "PARKING":
             assert start in points
             linked.append(end)

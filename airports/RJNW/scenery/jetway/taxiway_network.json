@@ -172,7 +172,7 @@
   ],
   "taxiway_paths": [
     {
-      "type": "RUNWAY",
+      "type": "PATH",
       "start": 0,
       "end": 1,
       "width": 45,
@@ -184,13 +184,11 @@
       "rightEdge": "NONE",
       "leftEdgeLighted": false,
       "rightEdgeLighted": false,
-      "number": "07",
-      "designator": "NONE",
       "draw_surface": false,
       "draw_detail": false
     },
     {
-      "type": "RUNWAY",
+      "type": "PATH",
       "start": 1,
       "end": 2,
       "width": 45,
@@ -202,13 +200,11 @@
       "rightEdge": "NONE",
       "leftEdgeLighted": false,
       "rightEdgeLighted": false,
-      "number": "07",
-      "designator": "NONE",
       "draw_surface": false,
       "draw_detail": false
     },
     {
-      "type": "RUNWAY",
+      "type": "PATH",
       "start": 2,
       "end": 3,
       "width": 45,
@@ -220,8 +216,6 @@
       "rightEdge": "NONE",
       "leftEdgeLighted": false,
       "rightEdgeLighted": false,
-      "number": "07",
-      "designator": "NONE",
       "draw_surface": false,
       "draw_detail": false
     },

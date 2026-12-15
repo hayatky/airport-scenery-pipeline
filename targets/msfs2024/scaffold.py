@@ -236,12 +236,10 @@ def add_taxiways(airport, network):
                 if not isinstance(value, (str, int, float)):
                     raise ValueError(f"Invalid {tag} attribute: {name}")
                 if key == "taxiway_paths":
-                    if (
-                        row.get("type") == "RUNWAY"
-                        and name == "name"
-                        and value in ("", 0, "0")
-                    ):
-                        continue
+                    if row.get("type") == "RUNWAY" and name == "name":
+                        if value in ("", 0, "0"):
+                            continue
+                        raise ValueError("RUNWAY paths cannot reference a TaxiName")
                     name = PATH_ATTRIBUTES.get(name, name)
                     if name in attrs:
                         raise ValueError(f"Duplicate TaxiwayPath attribute: {name}")

@@ -178,7 +178,11 @@ def test_rjnw_ground_network(tmp_path):
     from airports.RJNW.scenery.jetway.taxiways import network
 
     root = Path("airports/RJNW/scenery")
-    assert json.loads((root / "jetway/taxiway_network.json").read_text()) == network()
+    data = json.loads((root / "jetway/taxiway_network.json").read_text())
+    assert data == network()
+    indices = {row["index"] for row in data["taxiway_names"]}
+    for row in data["taxiway_paths"]:
+        assert type(row["name"]) is int and row["name"] in indices
     models = inputs([(p.parent, p) for p in root.glob("*/manifest.json")])
     placement = tmp_path / "placement.xml"
     write_xml(placement, scene_xml(models))
@@ -186,14 +190,15 @@ def test_rjnw_ground_network(tmp_path):
     assert apt.find("Runway") is None
     assert [e.tag for e in apt] == ["DeleteAirport", "Tower"] + [
         "TaxiwayPoint"
-    ] * 13 + ["TaxiwayParking"] * 5 + ["TaxiName"] * 2 + ["TaxiwayPath"] * 17 + [
+    ] * 13 + ["TaxiwayParking"] * 5 + ["TaxiName"] * 3 + ["TaxiwayPath"] * 17 + [
         "Jetway"
     ] * 2
     assert apt.find("DeleteAirport").attrib == dict(
         deleteAllControlTowers="TRUE", deleteAllJetways="TRUE", deleteAllTaxiways="TRUE"
     )
     points = {e.get("index"): set() for e in apt.findall("TaxiwayPoint")}
-    names = {e.get("index") for e in apt.findall("TaxiName")}
+    names = {e.attrib["index"]: e.attrib["name"] for e in apt.findall("TaxiName")}
+    assert names == {"0": "A", "1": "J", "2": ""}
     stands = {e.get("index"): e for e in apt.findall("TaxiwayParking")}
     assert [
         (i, e.get("number"), e.get("type"), e.get("radius"), e.get("heading"))
@@ -208,6 +213,7 @@ def test_rjnw_ground_network(tmp_path):
         start, end = path.get("start"), path.get("end")
         assert float(path.attrib["weightLimit"]) > 0
         assert not {"number", "designator"}.intersection(path.attrib)
+        assert path.attrib["name"] in names
         if i < 3:
             assert path.attrib == dict(
                 type="PATH",
@@ -222,12 +228,12 @@ def test_rjnw_ground_network(tmp_path):
                 rightEdge="NONE",
                 leftEdgeLighted="FALSE",
                 rightEdgeLighted="FALSE",
+                name="2",
                 drawSurface="FALSE",
                 drawDetail="FALSE",
             )
         else:
             assert path.get("type") in {"TAXI", "PARKING"}
-            assert path.get("name") in names
         if path.get("type") == "PARKING":
             assert start in points
             linked.append(end)

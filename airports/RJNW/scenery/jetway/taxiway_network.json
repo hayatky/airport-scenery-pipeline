@@ -168,6 +168,10 @@
     {
       "index": 1,
       "name": "J"
+    },
+    {
+      "index": 2,
+      "name": ""
     }
   ],
   "taxiway_paths": [
@@ -184,6 +188,7 @@
       "rightEdge": "NONE",
       "leftEdgeLighted": false,
       "rightEdgeLighted": false,
+      "name": 2,
       "draw_surface": false,
       "draw_detail": false
     },
@@ -200,6 +205,7 @@
       "rightEdge": "NONE",
       "leftEdgeLighted": false,
       "rightEdgeLighted": false,
+      "name": 2,
       "draw_surface": false,
       "draw_detail": false
     },
@@ -216,6 +222,7 @@
       "rightEdge": "NONE",
       "leftEdgeLighted": false,
       "rightEdgeLighted": false,
+      "name": 2,
       "draw_surface": false,
       "draw_detail": false
     },

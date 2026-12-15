@@ -45,10 +45,11 @@ def network():
                 rightEdge="NONE",
                 leftEdgeLighted=False,
                 rightEdgeLighted=False,
+                name=name,
                 **(
                     dict(draw_surface=False, draw_detail=False)
                     if kind == "PATH"
-                    else dict(name=name)
+                    else {}
                 ),
             )
         )
@@ -102,7 +103,7 @@ def network():
     last = point(coordinates(ends["25"]))
     # The stock runway is retained. RUNWAY paths require a local Runway element.
     for start, end in [(first, public), (public, school), (school, last)]:
-        path(start, end, "PATH", runway["width_m"])
+        path(start, end, "PATH", runway["width_m"], name=2)
 
     # ADC-1: 210 m from runway edge to public apron. Hold positions and
     # school connector width are design estimates, not surveyed coordinates.
@@ -130,7 +131,11 @@ def network():
         delete_all_taxiways=True,
         taxiway_points=points,
         taxiway_parking=parking,
-        taxiway_names=[dict(index=0, name="A"), dict(index=1, name="J")],
+        taxiway_names=[
+            dict(index=0, name="A"),
+            dict(index=1, name="J"),
+            dict(index=2, name=""),
+        ],
         taxiway_paths=paths,
     )
 

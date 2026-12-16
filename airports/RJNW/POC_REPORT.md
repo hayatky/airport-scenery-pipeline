@@ -129,6 +129,10 @@ Windows で可変フォントと非多様体修復を組み合わせると、NOT
 
 共通の [pipeline.py](../../tools/pipeline.py) は新規空港の manifest と GUID を検査し、[bundle_inputs.py](../../tools/bundle_inputs.py) は可動橋の設定を読み取ります。[X-Plane](../../targets/xplane12/bundle.py) は支点1500を保って1501で可動 OBJ8 を参照し、[MSFS](../../targets/msfs2024/bundle.py) は経路と SimObject を統合します。[5つのスキル](../../.agents/skills) に座標共有と文字検査、保存時のパス除去、植生と支点、発光と回転キー、ZIP 展開検査を記録しました。映像と楽曲の[再生成手順](movie/README.md)も追加しました。
 
-v0.3.1 は両 ZIP に `LICENSING.md` を追加し、`README_INSTALL.txt` を改訂しました。Desktop-X670 の照合では X-Plane 66件と MSFS 153件の実体が v0.3.0 と同一です。再梱包後に実機試験を繰り返していません。X-Plane 候補には Global Airports から抽出・改変した空港定義と DSF が含まれます。[GPL 2.0 の表示](../../LICENSING.md)とは別に、既定データの抽出物を除くという制作条件が残っています。
+v0.3.1 は両 ZIP に `LICENSING.md` を追加し、`README_INSTALL.txt` を改訂しました。Desktop-X670 の照合では X-Plane 66件と MSFS 153件の実体が v0.3.0 と同一です。再梱包後に実機試験を繰り返していません。
+
+ユーザーは、既定データの抽出物を配布対象から除く制作条件（§5）と X-Plane Scenery Gateway の [GNU GPL 2.0 に基づく再配布条件](../../LICENSING.md)を照らし合わせ、RJNW v0.3.1 に限り、例外として **案 A1** を明示的に承認しました。承認の対象は `RJNW_Noto_XPlane12_v0.3.1.zip` と `rjnw-noto_MSFS2024_v0.3.1.zip` の同時公開です。
+
+ROMY v0.2.0 と同様に、X-Plane 用 ZIP では Global Airports から抽出・改変した Gateway 由来の `apt.dat` と DSF、および対応するソースを GNU GPL 2.0 で再配布します。`apt.dat` の著者表示 `1302 gw_credits konoesubaru1995, Nihal  Perera` は空白も含めて保持し、`LICENSES/GPL-2.0.txt`、Global Airports の `README` と `COPYING`、対応するソースを収めた `Gateway-source/` を同梱します。
 
 次回は、着手時に配布可能な入力を一覧化し、既定データの抽出を要する工程を配布用ビルドから分けます。両ゲートを別々にコールドスタートし、同一のカメラ位置と露出で接地と室内照度を比較する試験を提案します。各端末でタスク ID、モデル、使用量、作業開始・終了と待機区間を記録すれば、並行作業を二重計上せずに所要時間を評価できます。

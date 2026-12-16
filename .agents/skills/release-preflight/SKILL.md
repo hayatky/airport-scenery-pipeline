@@ -58,15 +58,16 @@ README やリリースページ用の比較画像・実機スクリーンショ�
 ### 3. 大容量成果物（GitHub Releases）を配布する場合の追加確認
 
 1. **配布 ZIP の構成と検証**：
-   - 各 ZIP（X-Plane 12 用、MSFS 2024 用、編集用 Blender ソース用等）に `LICENSE`、`LICENSES/CC-BY-SA-4.0.txt`、`LICENSING.md`、および簡潔な日英の導入／利用説明（`README_INSTALL.txt` 等）を同梱する。
-   - **第三者・既定抽出データの再配布境界（X-Plane Gateway GNU GPL 2.0 準拠）**：X-Plane の Global Airports（X-Plane Scenery Gateway 由来データ、GNU GPL 2.0）から抽出した `apt.dat`・継承 DSF を含むパックを公開配布する場合は、必ず①対象空港の `1302 gw_credits` 著者および X-Plane Scenery Gateway 由来である旨のクレジット、②`LICENSES/GPL-2.0.txt`（または `COPYING`）の同梱と派生空港データの GPL 2.0 明記、③自作 3D モデル（CC BY-SA 4.0）とのライセンス範囲分離、④`targets/xplane12/bundle.py` による再現手順を記載する。これを満たせない場合は抽出データを含まない純オーバーレイ構成を別途ビルド・実機検証する。配布対象ファイルの SHA-256 一致・ログ／一時ファイル／絶対パス混入ゼロも確認する。
-   - **Blender ソース用 ZIP** は別の空フォルダへ展開して Blender で開き直し、`metrics.missing_images == []` かつ全外部画像が相対パスで展開先フォルダ内に解決すること（実在するローカル絶対パスは `missing_images` に出ないため独立して検査）、未使用のシステムフォント参照が除去されていること、全 LOD で `tools/inspect_asset.py` が合格することを確認する。
+   - X-Plane 12、MSFS 2024、編集用 Blender ソースを含むすべての配布 ZIP に `LICENSE`、`LICENSES/CC-BY-SA-4.0.txt`、`LICENSING.md`、日英の導入説明を同梱し、完成した各 ZIP の内容一覧で確認する。
+   - Gateway 由来データを含む場合は `xplane12-export` の配布手順に従い、著者名の空白、Global Airports の `README`・`COPYING`、`Gateway-source/overlay.txt` と再生成結果を検査する。自作モデルと GNU GPL 2.0 対象データの範囲を明記する。各 ZIP の SHA-256 とログ・一時ファイル・絶対パスの混入も点検する。
+   - **Blender ソース用 ZIP** は空の別フォルダーに展開し、Blender を `--factory-startup` で起動する。全施設・リグを開き、画像の欠落がなく、相対参照が展開先の中に解決すること、未使用フォント参照がないこと、全施設の全 LOD が `tools/inspect_asset.py` に合格することを確認する。
 2. **タグ・マニフェスト・検証記録の更新**：
    - 新しいセマンティックバージョンタグ（例：`v0.2.0`）を決め、各 ZIP のバイト数と SHA-256 を算出して `airports/<ICAO>/airport.json` の `assets` および `asset_releases` を更新する（`model/*.blend`, `movie/*.mp4|wav`, `scenery/*.blend|zip` 形式に対応）。
    - 関連する検証記録（`README.md`, `airports/<ICAO>/README.md`, `airports/<ICAO>/scenery/README.md`, `qa.json`, `LICENSING.md` 等）が最新で整合していることを確認する。
+   - リリース本文にはタグを固定した比較画像を埋め込み、対応環境と仕様、施設ごとの LOD 別三角形数・GUID を表で示す。導入方法、実機確認の範囲、既知の問題も記載する。
 3. **公開後のエンドツーエンド確認**：
    - GitHub Releases へアセットをアップロードしたら、添付ファイルのバイト数一致、リリース本文に埋め込んだ画像 URL（`raw.githubusercontent.com/<repo>/<tag>/...`）の HTTP 200 応答を確認する。
-   - `tools/pipeline.py fetch --all` は手元に欠損しているファイルだけを取得し既存ファイルはハッシュ照合のみ行うため、公開 URL からの新規取得検証は**空の作業コピーまたは一時先への新規ダウンロード**で実施し、全成果物の SHA-256 一致と `tools/pipeline.py verify --all`（過去の映像・楽曲を含む全登録ファイルが必要）の合格を確認する。
+   - 公開タグを新規クローンし、`uv run --no-project python tools/pipeline.py fetch --all`、続いて `uv run --no-project python tools/pipeline.py verify --all` を実行する。既存ファイルは再取得されないため、過去の映像・楽曲を含む全登録ファイルを取得でき、SHA-256 が一致したことを確認する。
    - 最後に `git status` が `working tree clean` であり、検証に使ったシミュレーターの残存プロセスが 0 件であることを確認する。
 
 ### Windows で検証記録を点検する

@@ -39,6 +39,8 @@ description: Rebuild a clean, human-editable flight-simulator 3D asset (topology
 - `10_LOD0` / `20_LOD1` / `30_LOD2` / `40_LOD3`（各 LOD エクスポート対象。`40_LOD3` は主に遠景・MSFS 2024 最終 LOD 向け）
 - `90_QA_Helpers`（検証カメラ・照明・エクスポート対象外）
 
+Shading ワークスペースではバックグラウンド起動でも `FileSelectParams.dir` にホームディレクトリが残る。保存前に全画面のファイルブラウザーで元の長さ以上の `/` を書き込んでから `//` に戻す。短い文字列への置換だけでは末尾が残る。RJNW の `_common/scene.py` と `workflow.py` を参照し、保存後は `assert_no_personal_paths` で Zstd 圧縮を判別・展開し、UI 情報を含む全バイトを検査する。
+
 ### 3. 対称／回転対称トポロジでのモデリング（LOD0）
 
 1. **単位・原点・方位**：1 unit = 1 m、`+Z` を上、建物底面の水平中心・接地高を `(0, 0, 0)` とし、`+Y` の正面基準（車寄せ／エプロン側等）を記録する。シム固有の方位補正（MSFS の 180° 反転等）は共通モデルに持ち込まない。
@@ -60,6 +62,8 @@ description: Rebuild a clean, human-editable flight-simulator 3D asset (topology
 4. UV チェッカーで歪み・反転・極端な密度差を目視確認する。
 
 ### 5. マテリアル・PBR ベイク・ガラスと昼夜照明
+
+- ガラスドームの曲面は法線を滑らかにつなぎ、斜めから反射の継ぎ目を点検する。搭乗橋の回転床は上面・側面・下面すべてを非発光とし、パック後の `_LIT` で該当 UV が黒（RGB すべて 0）か確認する。
 
 1. 許可されるシェーダーノード（`Material Output`, `Principled BSDF`, `Image Texture`, `Normal Map`, `UV Map`, `Separate/Combine Color` 等）のみを出力へ接続し、プロシージャル／ワールド座標ノード（`ShaderNodeNewGeometry`, `ShaderNodeTexNoise` 等）の接続を残さない。未接続の作業ノードも整理する。
 2. 共通 PBR テクスチャ（2 のべき乗 PNG、`Normal` は OpenGL `+Y` 基準）は外部ファイルとして保存し、相対パスでリンクする。定数パラメーターや非発光マテリアルは `tools/pack_textures.py --fill-missing` で欠損マップ（フラット Normal・定数 Roughness/Metallic・白 AO・黒 Emissive）を自動補完できるため、手作業でダミー画像を作る必要はない。

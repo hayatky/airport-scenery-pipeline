@@ -6,12 +6,18 @@ Explore Noto Airport in Ishikawa, Japan, from the terminal entrance through the 
 
 [Sources and measurements (Japanese)](references/SOURCES.md) · [Coordinates](scenery/coords.json) · [Jetway design](scenery/jetway/README.md) · [Licensing](../../LICENSING.md)
 
-## Installing v0.3.0
+[PoC & Verification Report](POC_REPORT.en.md) · [Visual Gallery](images/index.html)
+
+## Installing v0.3.1
+
+**Release candidate.** The simulator ZIPs are pending publication. The X-Plane package contains data adapted from Global Airports.
+
+The two simulator ZIPs add `LICENSING.md` and revise `README_INSTALL.txt`. All 66 X-Plane and 153 MSFS runtime files match the tested builds byte for byte. The Blender sources, film and music remain on [v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0).
 
 Quit the simulator and disable any conflicting RJNW add-ons before installation.
 
-- **X-Plane 12** — Extract `RJNW_Noto_XPlane12_v0.3.0.zip` and copy `RJNW_Noto` into `Custom Scenery`. Start X-Plane once and quit. In `Custom Scenery/scenery_packs.ini`, move `SCENERY_PACK Custom Scenery/RJNW_Noto/` above `SCENERY_PACK *GLOBAL_AIRPORTS*`.
-- **MSFS 2024** — Extract `rjnw-noto_MSFS2024_v0.3.0.zip` and copy `rjnw-noto` to the active Community folder. Check for `Community/rjnw-noto/manifest.json` and restart.
+- **X-Plane 12** — Extract `RJNW_Noto_XPlane12_v0.3.1.zip` and copy `RJNW_Noto` into `Custom Scenery`. Start X-Plane once and quit. In `Custom Scenery/scenery_packs.ini`, move `SCENERY_PACK Custom Scenery/RJNW_Noto/` above `SCENERY_PACK *GLOBAL_AIRPORTS*`.
+- **MSFS 2024** — Extract `rjnw-noto_MSFS2024_v0.3.1.zip` and copy `rjnw-noto` to the active Community folder. Check for `Community/rjnw-noto/manifest.json` and restart.
 - **Blender** — Extract all of `RJNW_Scenery_Blender_Sources_v0.3.0.zip`. Keep each `packed` directory beside its model. Open `RJNW_Jetway_Rig.blend` to edit the animation.
 
 ## Architecture and placement
@@ -50,13 +56,19 @@ Each 2560×1440 overview on Windows used a Cessna under clear skies, with four s
 
 ![X-Plane daytime overview](scenery/images/xp12_overview_day.jpg)
 
-![X-Plane stand 4](scenery/images/xp12_jetway_docked.jpg)
+![Terminal and apron](scenery/images/compare_01_overview.jpg)
 
 ![MSFS stand 3](scenery/images/msfs2024_apron_spot3.jpg)
 
+![Atrium and jetways](scenery/images/compare_02_jetways_and_interior.jpg)
+
 ![MSFS entrance at night](scenery/images/msfs2024_clock_night.jpg)
 
-[All 14 screenshots](scenery/images)
+![Night lighting](scenery/images/compare_03_night_lighting.jpg)
+
+![Support facilities and signs](scenery/images/compare_04_support_and_signs.jpg)
+
+[14 simulator captures and four comparisons](images/index.html) · [Film and music production](movie/README.md)
 
 ## Development notes
 
@@ -64,7 +76,48 @@ The proof of concept began at `2026-12-16T01:55 JST`. Rendering the eight Blende
 
 [Shared input checks](../../tools/bundle_inputs.py) validate jetway settings. The [X-Plane exporter](../../targets/xplane12/bundle.py) preserves the stock pivot locations and assigns an animated OBJ8. The [MSFS exporter](../../targets/msfs2024/bundle.py) integrates a SimObject. Iteration 2 views showed no trees through the garage roof. Using unmarked PATH links with a blank TaxiName over the existing runway resolved MSFS compiler errors. Two SDK rebuilds reported zero errors and warnings. SHA-256 hashes matched for all 153 files deployed to Community.
 
-See the [Windows regeneration and export commands](README.md#windows-での再生成) for Blender 4.5.17 LTS, uv and the required exporters. Sign geometry varies with the Japanese font installed.
+## Regenerating on Windows
+
+Use a short checkout path. Open PowerShell at the repository root with Blender 4.5.17 LTS, uv and a Japanese font installed. The search includes Meiryo, Yu Gothic and Noto Sans JP, plus Hiragino on macOS. Set `RJNW_SIGN_FONT` to an absolute font filename to pin the typeface. This affects letter shapes and triangle counts.
+
+```powershell
+$env:BLENDER_BIN = "C:/Program Files/Blender Foundation/Blender 4.5/blender.exe"
+$env:PYTHONUTF8 = "1"
+$run = "m1"
+$facilities = "jetway","terminal","tower","cargo","garage","hangar","power","rescue"
+foreach ($f in $facilities) {
+    uv run --with numpy --with zstandard python -c "import sys; from airports.RJNW.scenery._common.workflow import run; run(sys.argv[1], sys.argv[2], review=False)" "airports/RJNW/scenery/$f/build.py" "$run-$f"
+    if ($LASTEXITCODE) { throw "Build failed for $f" }
+}
+```
+
+Choose a fresh `$run` each time. Each `airports/RJNW/work/<run>-<facility>` contains the model, images, inspection results for all LODs, an edit-test copy, standard glTF and textures for both simulators. Remove `review=False` to render review images. An explicit `run(..., blender=...)` overrides the environment variable, including for the terminal bake.
+
+## Exporting for X-Plane 12 and MSFS 2024
+
+Install XPlane2Blender 4.4.0 and Asobo 5.4.7 in the Blender 4.5 user profile and enable XPlane2Blender. Apply the [Blender 4.5 compatibility fix](../ROMY/scenery/smoke_test/README.md#windows-での再現手順) to the Asobo exporter bundled with SDK 1.5.7. Export reads user preferences. Continue in the same shell.
+
+```powershell
+foreach ($f in $facilities) {
+    $d = "airports/RJNW/work/$run-$f"
+    $s = "airports/RJNW/scenery/$f"
+    if ($f -eq "jetway") {
+        uv run python "$s/export_xp12_movable.py" $d
+        if ($LASTEXITCODE) { throw "OBJ8 failed for $f" }
+        & $env:BLENDER_BIN -b --python-exit-code 1 -P "$s/export_msfs_movable.py" -- $d --official
+    } else {
+        $asset = (Get-Content -Raw -Encoding UTF8 "$s/manifest.json" | ConvertFrom-Json).asset
+        uv run python targets/xplane12/scaffold.py $d "$s/manifest.json"
+        if ($LASTEXITCODE) { throw "Scaffold failed for $f" }
+        & $env:BLENDER_BIN -b "$d/$asset.blend" --python-exit-code 1 -P targets/xplane12/export_obj.py
+        if ($LASTEXITCODE) { throw "OBJ8 failed for $f" }
+        & $env:BLENDER_BIN -b "$d/$asset.blend" --python-exit-code 1 -P targets/msfs2024/export_gltf.py -- "$s/manifest.json"
+    }
+    if ($LASTEXITCODE) { throw "MSFS export failed for $f" }
+}
+```
+
+Single-atlas static models use XPlane2Blender. Static models with multiple materials and the [moving jetway](scenery/jetway/README.md) use dedicated OBJ8 writers. Generation flips MSFS normal Y once with `pack_textures.py --flip-normal-y`. The official jetway export checks DirectX metadata, bones, skins, eight actions, node IDs, texture bytes and TextureLib XML.
 
 ## Credits and licensing
 

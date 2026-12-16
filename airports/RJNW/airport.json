@@ -1,7 +1,7 @@
 {
   "icao": "RJNW",
   "name": "Noto Satoyama",
-  "release": "v0.3.0",
+  "release": "v0.3.1",
   "lat": 37.2933333,
   "lon": 136.9622222,
   "elevation": 218.9,
@@ -18,28 +18,28 @@
     "xplane12": {
       "status": "verified",
       "verified_in_sim": true,
-      "verified_release": "v0.3.0",
-      "scope": "X-Plane 12.4.4-r2（第2回）で全8施設、可動搭乗橋2基の接続、車庫内の樹木0本、AreaFlood 22灯を確認。エラーと W/OBJ 警告は各0件。両基の支点は Gateway の既定の種別1500レコードと一致。Gate 3 では起動直後に接続できず、機体を西へ4 m 移して戻した後の再操作で接続。原因は未特定。"
+      "verified_release": "v0.3.1",
+      "scope": "X-Plane 12.4.4-r2（第2回）で全8施設、可動搭乗橋2基の接続、車庫内の樹木0本、AreaFlood 22灯を確認。エラーと W/OBJ 警告は各0件。両基の支点は Gateway の既定の種別1500レコードと一致。Gate 3 では起動直後に接続できず、機体を西へ4 m 移して戻した後の再操作で接続。原因は未特定。 v0.3.1 は同梱文書のみ更新。実機確認済みの v0.3.0 とシミュレーター用66ファイルすべての SHA-256 が一致。再梱包後の実機再試験は行っていない。"
     },
     "msfs2024": {
       "status": "verified",
       "verified_in_sim": true,
-      "verified_release": "v0.3.0",
-      "scope": "MSFS 2024 1.9.36.0（第4回）で全8施設、可動搭乗橋2基の接続（GATE 1・2 ともに Status 7）、除外ポリゴン7件中7件を確認。傾斜したエプロンでは車輪と影の間に目視で約3〜8 cm の隙間が見える。夜間の管制室は照明を抑えており、6画面は見えるが操作盤や座席は判別しにくい。"
+      "verified_release": "v0.3.1",
+      "scope": "MSFS 2024 1.9.36.0（第4回）で全8施設、可動搭乗橋2基の接続（GATE 1・2 ともに Status 7）、除外ポリゴン7件中7件を確認。傾斜したエプロンでは車輪と影の間に目視で約3〜8 cm の隙間が見える。夜間の管制室は照明を抑えており、6画面は見えるが操作盤や座席は判別しにくい。 v0.3.1 は同梱文書のみ更新。実機確認済みの v0.3.0 とシミュレーター用153ファイルすべての SHA-256 が一致。再梱包後の実機再試験は行っていない。"
     }
   },
   "assets": {
     "movie/RJNW-PV.mp4": "6740db49bb3817f57a5e9b14a9e31feee16e3cddd3bd39a9c2dc52d48b308112",
     "movie/RJNW-Theme.wav": "609f86a5f3e3f996846e0c557dcc55af034805691f4409cb82cab3a946868224",
     "scenery/RJNW_Scenery_Blender_Sources_v0.3.0.zip": "8e08cd3d1ef78d7a342889e8a74b31de8ee7279f7a3cf447c92ddc64ed74b9b0",
-    "scenery/RJNW_Noto_XPlane12_v0.3.0.zip": "2da3eb0e36944bdc030a91abaa0074000adfe6ede90d9af42237aea2527e8956",
-    "scenery/rjnw-noto_MSFS2024_v0.3.0.zip": "7de2da2b69d74848839ca66d0f523d2f18ae47e21c4e5e597638ee95e08fd05f"
+    "scenery/RJNW_Noto_XPlane12_v0.3.1.zip": "f1544007b34edce0171aa130767c165a77701ad4f60be73a74181f14cf13b33b",
+    "scenery/rjnw-noto_MSFS2024_v0.3.1.zip": "a4d39d0cea8d10f6d885b754465a1863a45b44de1624a684e8f433d9403ee762"
   },
   "asset_releases": {
     "movie/RJNW-PV.mp4": "v0.3.0",
     "movie/RJNW-Theme.wav": "v0.3.0",
     "scenery/RJNW_Scenery_Blender_Sources_v0.3.0.zip": "v0.3.0",
-    "scenery/RJNW_Noto_XPlane12_v0.3.0.zip": "v0.3.0",
-    "scenery/rjnw-noto_MSFS2024_v0.3.0.zip": "v0.3.0"
+    "scenery/RJNW_Noto_XPlane12_v0.3.1.zip": "v0.3.1",
+    "scenery/rjnw-noto_MSFS2024_v0.3.1.zip": "v0.3.1"
   }
 }

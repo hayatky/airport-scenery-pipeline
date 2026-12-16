@@ -31,6 +31,8 @@ SDK 1.5.7 付属の Exporter はそのままでは `gltf2_blender_image` の読�
 | `<asset>_NORM.png` | Tangent Space Normal（**DirectX `-Y`**） | OpenGL `+Y` ソースを反転する際は、エクスポーター側の `ASOBO_normal_map_convention` 処理と **二重反転しないこと** を凹凸テスト用テクスチャで照合する |
 | `<asset>_EMIS.png` | RGB = Emissive (sRGB) | 非発光時は黒画像で生成。Day/Night 制御を設定 |
 
+施設ごとにマニフェストの `msfs_night_emissive_scale` を明示する（RJNW は 10〜14）。着色ガラス越しの管制室が暗い場合は、RJNW の `_common/msfs_night.py` のようにパック後に室内専用の EMIS 領域を設け、天井・卓・座席などの出力 UV だけを移す。外壁やガラスまで光っていないか実機で確認する。
+
 ### 2. glTF + LOD XML（LOD0〜LOD3）の書き出しと GUID 管理
 
 1. MSFS マテリアルタイプを割り当てる（`targets/msfs2024/export_gltf.py` 参照。出力はまず `official/<asset>/` へ書き出され、後続の `scaffold.py --official` または `bundle.py` で `PackageSources/modelLib/` へステージされる。出力対象外の参照・深部内装マテリアルには触れず、`10_LOD0`〜`40_LOD3` で使用中の材質のみ処理する）：
@@ -50,7 +52,12 @@ SDK 1.5.7 付属の Exporter はそのままでは `gltf2_blender_image` の読�
    - モデルの再書き出し・更新時は **必ず同一の GUID を維持** する（再生成すると既存の配置 XML との紐付けが切れる）。
 5. 書き出し後の glTF について、三角形数だけでなく **UV シーム・法線分割後の実頂点数とプリミティブ数** を確認する（MSFS 2024 の LOD 選択は `minSize` に加え頂点数制約も影響する）。
 
+可動搭乗橋の `Wheel_Orientation` は各フレームで XYZ をゼロに戻して操舵角を設定し、`b.keyframe_insert(data_path="rotation_euler", index=-1, frame=frame)` で全軸を記録する。RJNW では単軸だけの登録で X に 1 rad が混入した。`scenery/jetway/export_msfs_movable.py` の `check_rig_export()` で全 LOD の glTF accessor からバイナリの回転キー 5 点を読み、横転・前後傾がなく中央が中立か確認する。
+
 ### 3. Windows PC での SDK プロジェクト構成・ビルド・配置
+
+- 使用中の SDK の `bglcomp.xsd` と照合する。RJNW の誘導路名は `<TaxiName>`、駐機場は `gateName="GATE"`、経路の `weightLimit` は正値とする。既定滑走路を残す接続経路は `type="PATH"` とし、名前が空の `<TaxiName index="2" name=""/>` を参照する（未使用の番号を選ぶ）。搭乗橋の AssetGroup は `<Type Version="1">SimObject</Type>` とする。
+- 配布 ZIP の `LICENSING.md` は Community に入れるフォルダー（例 `rjnw-noto/`）と同じ階層に置き、ビルド済みの `layout.json` は変更しない。
 
 `fspackagetool.exe` は `PackageSources` 単体ではなく **プロジェクト XML** を入力に取ります。複数施設の統合には `targets/msfs2024/bundle.py` に `--package <pkg> --title "<Title>" --creator <ICAO> [--version 0.1.0]` を渡して使用します。
 

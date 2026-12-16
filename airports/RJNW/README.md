@@ -6,12 +6,18 @@
 
 [配置と寸法の出典](references/SOURCES.md) · [座標表](scenery/coords.json) · [搭乗橋の構造](scenery/jetway/README.md) · [利用と再配布](../../LICENSING.md)
 
-## v0.3.0 の導入方法
+[成果・PoC 報告書](POC_REPORT.md) · [画像ギャラリー](images/index.html)
+
+## v0.3.1 の導入方法
+
+**公開準備中です。** シミュレーター用 ZIP は未公開です。X-Plane 用には Global Airports から抽出・改変したデータが含まれます。
+
+両シミュレーター用 ZIP に `LICENSING.md` を追加し、`README_INSTALL.txt` を更新しました。実機で確認した X-Plane の66ファイル、MSFS の153ファイルはすべて同一です。Blender ソース、映像、楽曲の入手先は [v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) です。
 
 利用するシミュレーター用の ZIP を展開し、同じ空港を置き換える他のアドオンとの重複を避けてください。
 
-- **X-Plane 12** を終了し、`RJNW_Noto_XPlane12_v0.3.0.zip` の `RJNW_Noto` を `Custom Scenery` に入れます。一度起動して終了し、`Custom Scenery/scenery_packs.ini` で `SCENERY_PACK Custom Scenery/RJNW_Noto/` を `SCENERY_PACK *GLOBAL_AIRPORTS*` より上に置きます。
-- **MSFS 2024** を終了し、`rjnw-noto_MSFS2024_v0.3.0.zip` の `rjnw-noto` を使用中の Community フォルダーに入れます。`Community/rjnw-noto/manifest.json` を確認して再起動します。
+- **X-Plane 12** を終了し、`RJNW_Noto_XPlane12_v0.3.1.zip` の `RJNW_Noto` を `Custom Scenery` に入れます。一度起動して終了し、`Custom Scenery/scenery_packs.ini` で `SCENERY_PACK Custom Scenery/RJNW_Noto/` を `SCENERY_PACK *GLOBAL_AIRPORTS*` より上に置きます。
+- **MSFS 2024** を終了し、`rjnw-noto_MSFS2024_v0.3.1.zip` の `rjnw-noto` を使用中の Community フォルダーに入れます。`Community/rjnw-noto/manifest.json` を確認して再起動します。
 - **Blender** で編集する場合は `RJNW_Scenery_Blender_Sources_v0.3.0.zip` をすべて展開します。各施設の `packed` はモデルと同じ階層に置きます。搭乗橋のアニメーションは `RJNW_Jetway_Rig.blend` で編集できます。
 
 ## 施設と地形
@@ -50,13 +56,19 @@ Windows、2560×1440、快晴、セスナ機の俯瞰視点で4秒待機後、12
 
 ![X-Plane の昼の全景](scenery/images/xp12_overview_day.jpg)
 
-![X-Plane のスポット4](scenery/images/xp12_jetway_docked.jpg)
+![旅客棟とエプロン](scenery/images/compare_01_overview.jpg)
 
 ![MSFS のスポット3](scenery/images/msfs2024_apron_spot3.jpg)
 
+![吹き抜けと可動搭乗橋](scenery/images/compare_02_jetways_and_interior.jpg)
+
 ![MSFS の夜の車寄せ](scenery/images/msfs2024_clock_night.jpg)
 
-[実機画像14枚の一覧](scenery/images)
+![薄暮と夜間照明](scenery/images/compare_03_night_lighting.jpg)
+
+![周辺施設と立体文字](scenery/images/compare_04_support_and_signs.jpg)
+
+[実機画像14枚と比較画像4枚](images/index.html) · [映像と楽曲の再生成](movie/README.md)
 
 ## 制作と検証の経緯
 

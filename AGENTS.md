@@ -27,9 +27,8 @@
 変更内容に応じて、リポジトリルートで以下を実行する。
 
 ```sh
-# 常に実行する入力・計画チェック
-uv run --no-project python tools/pipeline.py check
-uv run --no-project python tools/pipeline.py plan
+# 登録された全空港で check と plan を実行する
+uv run --no-project python tools/check_airports.py
 
 # Python コード・設定・テスト・ドキュメントを変更した場合
 uv run ruff check .

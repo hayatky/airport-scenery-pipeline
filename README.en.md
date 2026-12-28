@@ -2,9 +2,24 @@
 
 [日本語](README.md) | **English**
 
-[Noto Satoyama Airport (RJNW / NTQ)](airports/RJNW/README.en.md) adds eight facilities built from public references. The airport guide covers installation, tests of both moving jetways at stands 3 and 4 in X-Plane 12 and MSFS 2024, and known limitations.
+This project documents how we build editable Blender assets and test airport scenery in **X-Plane 12** and **Microsoft Flight Simulator 2024**. Both airports were checked by day and at night. For simulation only.
 
-An open-source airport scenery production pipeline built around Miyako Airport (`ROMY / MMY`, Okinawa, Japan). Starting from an AI-assisted high-detail reference model (`v0.1.0`, ~20.85M faces), all 7 primary airport buildings were cleanly rebuilt into **human-editable, production-grade 3D scenery assets** and verified live in both **X-Plane 12** and **Microsoft Flight Simulator 2024**.
+| Airport | What we tested | Downloads |
+| --- | --- | --- |
+| [Noto Satoyama (RJNW / NTQ)](airports/RJNW/README.en.md) | Eight facilities built from public references, including working jetways at stands 3 and 4 | [Simulator ZIPs v0.3.1](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.1) · [Blender sources, film and music v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) |
+| [Miyako (ROMY / MMY)](#miyako-installation) | Seven facilities rebuilt from a detailed reference model, with four levels of detail each | [Simulator ZIPs and Blender sources v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
+
+## Noto Satoyama (RJNW)
+
+The [installation guide](airports/RJNW/README.en.md) lists the gate numbers and known issues. In X-Plane, docking at Gate 3 after startup required repositioning the aircraft. In MSFS, a gap appeared between the jetway wheels and their shadows on the sloping apron.
+
+The [simulator tests](airports/RJNW/POC_REPORT.en.md) used v0.3.0. Only the bundled documentation changed in v0.3.1. All runtime files had matching SHA-256 hashes. The team did not repeat the simulator tests after repacking.
+
+![Noto terminal and apron in Blender, X-Plane 12 and MSFS 2024](airports/RJNW/scenery/images/compare_01_overview.jpg)
+
+## Miyako (ROMY)
+
+We rebuilt the AI-assisted reference model (v0.1.0, about 20.85 million faces) as editable Blender assets for both simulators.
 
 ![Miyako Airport Passenger Terminal: Original v0.1.0 vs Clean Rebuilt v3](airports/ROMY/scenery/images/compare_01_terminal.jpg)
 
@@ -105,13 +120,12 @@ Measured on RTX 5090: **100.56 FPS day** (9.953 ms / 11,199 MiB VRAM) and **103.
 
 ### Next Roadmap Topics
 
-- **Second-Airport Greenfield Validation**: Use `tools/init_airport.py` and [`.agents/skills/airport-scenery/SKILL.md`](.agents/skills/airport-scenery/SKILL.md) to build a first landmark building for a brand-new airport from scratch and verify the generalized pipeline end-to-end in both simulators.
 - **Animated Jetway PoC (ROMY)**: Phase P0 measurements confirmed both simulators define stock terminal gates as `Gate 1–3` ([details](airports/ROMY/scenery/README.md#phase-p0-の追補検証と監査2026-12-15)). Next steps align gate numbering/parking coordinates first, then test a single native animated jetway without breaking default airport definitions or AI taxi routing.
 - **Optional Visual Extensions**: Dynamic lights (apron floodlights and blinking tower obstruction beacons), custom ground markings, and library-instanced GSE/foliage props (Layers 2–3 in [rollout.json](airports/ROMY/scenery/rollout.json)).
 
 ---
 
-## Installation (`v0.2.0`)
+## Miyako installation
 
 Download the ZIP archive for your simulator from [GitHub Releases v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0):
 
@@ -127,7 +141,7 @@ To avoid common failure modes when bringing AI-assisted 3D models into flight si
 
 1. **Separate Reference Models from Production Scenery Assets**: `v0.1.0`'s `ROMY.blend` (150 materials, ~20.85M faces) is preserved strictly as a dimensional/visual reference. Design parameters and material bakes are reused where helpful, while geometry, UVs, and materials are cleanly rebuilt to [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md).
 2. **Meet Human Scenery-Artist & Native Sim Standards**: Clean symmetric/radially symmetric topology, logical seams and human-readable UVs (trim sheets + atlases), standard image-based PBR textures, and native simulator compliance (X-Plane 12 NML F0, standard alpha sorting, 5-OBJ multi-material split; MSFS 2024 COMP, DirectX Normal, terminal LOD3, and building exclusion polygons).
-3. **Ensure Reproducibility via Agent Skills & Automated Quality Gates**: Standardized procedures in [`.agents/skills/`](.agents/skills/) (6 skills), automated Blender/Python checks ([tools/inspect_asset.py](tools/inspect_asset.py), [tools/asset_rules.py](tools/asset_rules.py), [tools/doctor.py](tools/doctor.py)), and 141 automated tests keep every rebuild verifiable.
+3. **Ensure Reproducibility via Agent Skills & Automated Quality Gates**: Standardized procedures in [`.agents/skills/`](.agents/skills/) (6 skills), automated Blender/Python checks ([tools/inspect_asset.py](tools/inspect_asset.py), [tools/asset_rules.py](tools/asset_rules.py), [tools/doctor.py](tools/doctor.py)), and automated tests keep every rebuild verifiable.
 
 See [docs/WORKFLOW.md](docs/WORKFLOW.md) and [airports/ROMY/scenery/README.md](airports/ROMY/scenery/README.md) for full technical documentation.
 
@@ -136,6 +150,7 @@ See [docs/WORKFLOW.md](docs/WORKFLOW.md) and [airports/ROMY/scenery/README.md](a
 ```text
 .
 ├── .agents/skills/       # Standardized Agent Skills (greenfield / rebuild / QA / XP12 / MSFS / preflight)
+├── airports/RJNW/        # Facility generators, jetway rig, simulator tests and gallery
 ├── airports/ROMY/        # Airport-specific reference models, clean rebuild code, verification logs & image gallery
 ├── docs/                 # Asset spec, workflow, manifest schema, and contributing guide
 ├── targets/              # Simulator-specific export/bundling pipelines and target manifests (xplane12 / msfs2024)
@@ -178,6 +193,7 @@ uv run pre-commit install
 
 *(Most detailed technical specifications and logs are written in Japanese.)*
 
+- [airports/RJNW/README.en.md](airports/RJNW/README.en.md) — Installation, jetway tests, known issues and build instructions
 - [airports/ROMY/scenery/README.md](airports/ROMY/scenery/README.md) — Dual-sim bundling, coordinate calibration, live verification & P0 audit log for all 7 ROMY facilities
 - [airports/ROMY/scenery/terminal/README.md](airports/ROMY/scenery/terminal/README.md) — Passenger Terminal v3 (`Showcase-Practical`) design, 4K baking, QA & live sim results
 - [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) — 3D scenery asset specification (topology, symmetry, UVs, PBR, LODs, naming, editability testing)

@@ -18,8 +18,7 @@ uv run --no-project python tools/doctor.py
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
-uv run --no-project python tools/pipeline.py check --airport <ICAO>
-uv run --no-project python tools/pipeline.py plan --airport <ICAO>
+uv run --no-project python tools/check_airports.py
 uv run --no-project python -m compileall -q tools targets airports/<ICAO>/scenery
 ```
 
@@ -30,6 +29,8 @@ uv run --no-project python -m compileall -q tools targets airports/<ICAO>/scener
 ```sh
 uv run --no-project python tools/pipeline.py verify --airport <ICAO> --all
 ```
+
+旧 ZIP が手元にない場合は該当分を「未取得・未検証」とし、取得済みファイルのサイズや SHA-256 の不一致と区別する。検証対象と失敗理由を記録し、配布候補自体の欠落や不一致は公開前に解消する。
 
 ### 2. ステージ差分（統計＋本文）と公開禁止物の目視点検
 
@@ -57,9 +58,12 @@ README やリリースページ用の比較画像・実機スクリーンショ�
 
 ### 3. 大容量成果物（GitHub Releases）を配布する場合の追加確認
 
+試作と配布候補はファイル名・SHA-256・試験記録を分け、試作を配布マニフェストに登録しない。可動搭乗橋など実機での操作を伴う主要機能は、通常の利用条件ごとに独立した起動での初回成功数と試行数を確認する。再操作や再読み込み後の結果は別に集計し、再現性が受け入れ基準を満たさなければ、単発の成功や自動検査の合格があっても公開を保留する。
+
 1. **配布 ZIP の構成と検証**：
    - X-Plane 12、MSFS 2024、編集用 Blender ソースを含むすべての配布 ZIP に `LICENSE`、`LICENSES/CC-BY-SA-4.0.txt`、`LICENSING.md`、日英の導入説明を同梱し、完成した各 ZIP の内容一覧で確認する。
    - Gateway 由来データを含む場合は `xplane12-export` の配布手順に従い、著者名の空白、Global Airports の `README`・`COPYING`、`Gateway-source/overlay.txt` と再生成結果を検査する。自作モデルと GNU GPL 2.0 対象データの範囲を明記する。各 ZIP の SHA-256 とログ・一時ファイル・絶対パスの混入も点検する。
+   - **再梱包**では実機試験に使った ZIP と新しい ZIP を別々に展開し、シミュレーターが読み込む全ファイルの相対パスと SHA-256 を比較する。シミュレーターごとに新旧タグ、比較範囲、件数、追加・削除・変更、差し替えた文書と再試験の有無を記録し、[実機検証の記録方法](../../../docs/MANIFEST_SCHEMA.md#変換ツールの実績と空港ごとの実機検証)に従う。
    - **Blender ソース用 ZIP** は空の別フォルダーに展開し、Blender を `--factory-startup` で起動する。全施設・リグを開き、画像の欠落がなく、相対参照が展開先の中に解決すること、未使用フォント参照がないこと、全施設の全 LOD が `tools/inspect_asset.py` に合格することを確認する。
 2. **タグ・マニフェスト・検証記録の更新**：
    - 新しいセマンティックバージョンタグ（例：`v0.2.0`）を決め、各 ZIP のバイト数と SHA-256 を算出して `airports/<ICAO>/airport.json` の `assets` および `asset_releases` を更新する（`model/*.blend`, `movie/*.mp4|wav`, `scenery/*.blend|zip` 形式に対応）。
@@ -67,7 +71,7 @@ README やリリースページ用の比較画像・実機スクリーンショ�
    - リリース本文にはタグを固定した比較画像を埋め込み、対応環境と仕様、施設ごとの LOD 別三角形数・GUID を表で示す。導入方法、実機確認の範囲、既知の問題も記載する。
 3. **公開後のエンドツーエンド確認**：
    - GitHub Releases へアセットをアップロードしたら、添付ファイルのバイト数一致、リリース本文に埋め込んだ画像 URL（`raw.githubusercontent.com/<repo>/<tag>/...`）の HTTP 200 応答を確認する。
-   - 公開タグを新規クローンし、`uv run --no-project python tools/pipeline.py fetch --all`、続いて `uv run --no-project python tools/pipeline.py verify --all` を実行する。既存ファイルは再取得されないため、過去の映像・楽曲を含む全登録ファイルを取得でき、SHA-256 が一致したことを確認する。
+   - 公開タグを新規クローンし、`uv run --no-project python tools/pipeline.py fetch --airport <ICAO> --all`、続いて `uv run --no-project python tools/pipeline.py verify --airport <ICAO> --all` を実行する。既存ファイルは再取得されないため、過去の映像・楽曲を含む全登録ファイルを取得でき、SHA-256 が一致したことを確認する。
    - 最後に `git status` が `working tree clean` であり、検証に使ったシミュレーターの残存プロセスが 0 件であることを確認する。
 
 ### Windows で検証記録を点検する

@@ -2,9 +2,24 @@
 
 **日本語** | [English](README.en.md)
 
-[のと里山空港（RJNW / NTQ）](airports/RJNW/README.md) では、公開資料から8施設を制作し、X-Plane 12 と MSFS 2024 の両方でスポット3・4の可動搭乗橋を検証しました。導入方法と実機での制約は空港別の README に記載しています。
+**X-Plane 12** と **Microsoft Flight Simulator 2024** 向けに、Blender で編集できる空港シーナリーを制作する手順と成果を公開しています。どちらの空港も、2つのシミュレーターで昼夜の表示を確認しました。実際の航法には使用できません。
 
-宮古空港（ROMY / MMY）を題材に、AI 支援で制作した高精細リファレンスモデル（v0.1.0・約 2,085 万面）を出発点として、**人間のシーナリー制作者がそのまま編集・保守できる品質の 3D アセット** へ全 7 施設をクリーンに再構築し、**X-Plane 12** と **Microsoft Flight Simulator 2024** の両シミュレーターで実機検証まで完了した制作パイプラインです。
+| 空港 | 制作・検証した内容 | ダウンロード |
+| --- | --- | --- |
+| [のと里山空港（RJNW / NTQ）](airports/RJNW/README.md) | 公開資料から8施設を制作し、スポット3・4で可動搭乗橋の接続を確認 | [シミュレーター用 ZIP v0.3.1](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.1) · [Blender ソース・映像・楽曲 v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) |
+| [宮古空港（ROMY / MMY）](#宮古空港の導入方法) | 高精細モデルから7施設を再構築し、各施設に4段階の LOD を設定 | [シミュレーター用 ZIP・Blender ソース v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
+
+## のと里山空港（RJNW）
+
+[導入方法と注意点](airports/RJNW/README.md)にゲート番号と接続条件を記載しています。X-Plane では起動直後の Gate 3 で機体を移動して元に戻すと、搭乗橋が接続しました。MSFS では傾斜したエプロンで搭乗橋の車輪と影の間に隙間が見えました。
+
+[実機試験](airports/RJNW/POC_REPORT.md)は v0.3.0 で行いました。v0.3.1 は同梱文書のみを更新し、シミュレーターが読み込む全ファイルの SHA-256 が一致することを確認しました。再梱包後の実機再試験は行っていません。
+
+![のと里山空港の旅客棟とエプロンを Blender、X-Plane 12、MSFS 2024 で比較](airports/RJNW/scenery/images/compare_01_overview.jpg)
+
+## 宮古空港（ROMY）
+
+AI を活用して制作した高精細なリファレンスモデル（v0.1.0、約2,085万面）を基に、両シミュレーター向けに Blender で編集・保守できるアセットを制作しました。
 
 ![宮古空港の旅客ターミナル：オリジナル v0.1.0 とクリーン再構築 v3 の比較](airports/ROMY/scenery/images/compare_01_terminal.jpg)
 
@@ -105,13 +120,12 @@ RTX 5090 環境で昼 **100.56 FPS**（9.953 ms / VRAM 11,199 MiB）・夜 **103
 
 ### 今後の展開（次の検証テーマ）
 
-- **2 空港目のグリーンフィールド最小検証**：`tools/init_airport.py` と [`.agents/skills/airport-scenery/SKILL.md`](.agents/skills/airport-scenery/SKILL.md) を使い、既存モデルのない新規空港で代表建物 1 棟から両シム実機検証までの汎用性を実証する。
 - **可動搭乗橋 PoC（ROMY）**：P0 実測により両シム既定は `Gate 1〜3` 構成であることを確認済み（[詳細](airports/ROMY/scenery/README.md#phase-p0-の追補検証と監査2026-12-15)）。既定駐機位置との対応方針を定めたうえで、空港定義・AI 経路を壊さないネイティブ可動搭乗橋 1 基から段階検証する。
 - **夜景・周辺充実（任意拡張）**：動的ライト（エプロン投光器・点滅航空障害灯）、カスタム路面マーキング、GSE・植生のライブラリインスタンシング配置（[rollout.json](airports/ROMY/scenery/rollout.json) の Layer 2〜3）。
 
 ---
 
-## シーナリーの導入方法（v0.2.0）
+## 宮古空港の導入方法
 
 [GitHub Releases v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) から対象シミュレーター用の ZIP をダウンロードして展開します。
 
@@ -127,7 +141,7 @@ RTX 5090 環境で昼 **100.56 FPS**（9.953 ms / VRAM 11,199 MiB）・夜 **103
 
 1. **リファレンスモデルとシーナリーアセットを分離する**：v0.1.0 の `ROMY.blend`（150 マテリアル・約 2,085 万面・UV 欠落多数）は寸法・外観の基準として固定します。生成コード（`airports/ROMY/src/`）に残る寸法・回転対称構造・素材ベイクは活かしつつ、メッシュ・UV・マテリアルは [アセット制作規約](docs/ASSET_SPEC.md) に沿ってクリーンに再構築します。
 2. **人間の制作者基準と実機仕様を満たす**：対称／回転対称で読みやすいトポロジ、論理的なシームと人間可読な UV（トリムシート／アトラス併用）、標準 PBR 画像テクスチャ、両シミュレーター仕様（X-Plane 12 の NML F0・通常アルファ透過・5-OBJ 構成、MSFS 2024 の COMP・DirectX Normal・最終 LOD3・建物除外ポリゴン）に整合した構造を標準にします。
-3. **Agent Skills と自動品質ゲートで再現性を保つ**：[`.agents/skills/`](.agents/skills/) の標準手順書（6 スキル）と、Blender / Python による自動検査（[tools/inspect_asset.py](tools/inspect_asset.py)・[tools/asset_rules.py](tools/asset_rules.py)・[tools/doctor.py](tools/doctor.py)）および 141 件の自動テストで再現可能な工程を維持します。
+3. **Agent Skills と自動品質ゲートで再現性を保つ**：[`.agents/skills/`](.agents/skills/) の標準手順書（6 スキル）と、Blender / Python による自動検査（[tools/inspect_asset.py](tools/inspect_asset.py)・[tools/asset_rules.py](tools/asset_rules.py)・[tools/doctor.py](tools/doctor.py)）および自動テストで再現可能な工程を維持します。
 
 詳細は [制作・変換ワークフロー](docs/WORKFLOW.md) と [両シム統合検証記録](airports/ROMY/scenery/README.md) を参照してください。
 
@@ -136,6 +150,7 @@ RTX 5090 環境で昼 **100.56 FPS**（9.953 ms / VRAM 11,199 MiB）・夜 **103
 ```text
 .
 ├── .agents/skills/       # 作業手順を標準化した Agent Skills（空港初期制作 / リビルド / QA / 各シム出力 / リリース点検）
+├── airports/RJNW/        # 施設の生成処理・搭乗橋のリグ・実機検証記録・ギャラリー
 ├── airports/ROMY/        # 空港固有のリファレンスモデル・クリーン再構築コード・検証記録・ギャラリー・実機比較画像
 ├── docs/                 # 制作規約（ASSET_SPEC）、工程（WORKFLOW）、マニフェスト仕様（MANIFEST_SCHEMA）、開発ガイド（CONTRIBUTING）
 ├── targets/              # シミュレーター別の出力・バンドル処理と設定（xplane12 / msfs2024）
@@ -176,6 +191,7 @@ uv run pre-commit install
 
 ## ドキュメント一覧
 
+- [airports/RJNW/README.md](airports/RJNW/README.md) — 導入方法、搭乗橋の接続試験、既知の制約、再生成手順
 - [airports/ROMY/scenery/README.md](airports/ROMY/scenery/README.md) — 全 7 施設の両シム統合ビルド・座標キャリブレーション・実機検証・P0 監査記録
 - [airports/ROMY/scenery/terminal/README.md](airports/ROMY/scenery/terminal/README.md) — 旅客ターミナル v3（Showcase-Practical）の設計・ベイク・QA・実機検証詳細
 - [docs/ASSET_SPEC.md](docs/ASSET_SPEC.md) — シーナリー向け 3D アセット制作規約（トポロジ・対称性・UV・PBR・LOD・命名規則・実編集テスト）

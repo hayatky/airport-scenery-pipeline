@@ -81,6 +81,8 @@ SDK 1.5.7 付属の Exporter はそのままでは `gltf2_blender_image` の読�
 
 ### 4. 実機検証と記録
 
+[ゲートごとの接続と昼夜の比較](../../../docs/WORKFLOW.md#ゲートごとの接続と昼夜の比較)に従い、撮影用に機体を移動する前に各ゲートの初回接続を確認する。
+
 #### 純粋な Community 起動と SimConnect 計測
 
 1. 最終受け入れ検証は Scenery Editor を開いた状態で行わず、**MSFS 2024 を完全再起動した純粋な Community 読み込み**で実施する。

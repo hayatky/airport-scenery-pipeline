@@ -35,7 +35,5 @@ jobs:
       - name: Run unit and repository integrity tests
         run: uv run pytest
 
-      - name: Verify tracked airport inputs and conversion plan
-        run: |
-          uv run --no-project python tools/pipeline.py check
-          uv run --no-project python tools/pipeline.py plan
+      - name: Check inputs and plans for all registered airports
+        run: uv run --no-project python tools/check_airports.py

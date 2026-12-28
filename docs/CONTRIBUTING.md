@@ -30,10 +30,11 @@ uv run ruff format --check .
 # （ローカルに Blender がある場合は Blender QA 統合テストも自動実行されます）
 uv run pytest
 
-# パイプライン入力検証・計画出力（新規空港は --airport <ICAO>）
-uv run --no-project python tools/pipeline.py check
-uv run --no-project python tools/pipeline.py plan
+# CI と同じ手順で全空港の入力と計画を確認
+uv run --no-project python tools/check_airports.py
 ```
+
+`airports/*/airport.json` の親ディレクトリ名を使い、空港ごとに `tools/pipeline.py check --airport <ICAO>` と `plan --airport <ICAO>` を実行します。登録が 0 件の場合、または 1 件でも失敗した場合は終了コード 1 を返します。
 
 配布モデル・映像などの Releases 成果物を手元に置いている場合、または更新した場合は以下も実行します。
 

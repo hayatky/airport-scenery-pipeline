@@ -56,6 +56,7 @@ uv run --no-project python tools/pipeline.py plan --airport RORS
 
 - 各記録には `status` と真偽値 `verified_in_sim` が必須です。`planned`（未着手）と `in_progress`（進行中）は `false`、`verified`（検証済み）は `true` のみ許可します。共通設定の `toolchain_status` と `toolchain_verified` にも同じ組み合わせを適用します。
 - 任意の `verified_release` は検証済みの場合のみ指定できる配布タグ（`vX.Y.Z`）です。任意の `scope` には検証範囲を空でない文字列で記録します。施設単位の結果は別途、各施設の記録で管理します。
+- 同梱文書だけを更新し、実機で確認した全ファイルの相対パスと SHA-256 が一致した場合は、再梱包後のタグを `verified_release` に記載できます。`scope` に実際に試験したタグ、照合件数と結果、再試験の有無、既知の制約を残します。実機用ファイルに差分がある場合や一致を確認できない場合は、再検証まで `in_progress` と `false` に戻し、`verified_release` を外します。
 - `plan` の `targets` 配列には共通設定と指定空港の記録を併記します。`sim_verification` 全体または個別の ID を省略すると、未記載の変換先は `status: "planned"`、`verified_in_sim: false` になります。上の例では MSFS 2024 が該当します。
 - `check` と `plan` はどちらも状態の矛盾、未知の ID、各記録の未定義キーや型の誤りを拒否します。
 

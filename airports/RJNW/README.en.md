@@ -10,9 +10,9 @@ Explore Noto Airport in Ishikawa, Japan, from the terminal entrance through the 
 
 ## Installing v0.3.1
 
-**Release candidate.** The simulator ZIPs are pending publication. The X-Plane package contains data adapted from Global Airports.
+Download the ZIP for your simulator from [GitHub Releases v0.3.1](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.1). The X-Plane package contains data adapted from Global Airports. Get the Blender sources, film and music from [v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0). The [airport manifest](airport.json) lists SHA-256 hashes for all five downloads.
 
-The two simulator ZIPs add `LICENSING.md` and revise `README_INSTALL.txt`. All 66 X-Plane and 153 MSFS runtime files match the tested builds byte for byte. The Blender sources, film and music remain on [v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0).
+The v0.3.1 ZIPs add `LICENSING.md` and revise `README_INSTALL.txt`. All 66 X-Plane and 153 MSFS runtime files matched the SHA-256 hashes of the files tested in v0.3.0. We did not repeat the simulator tests after repacking.
 
 Quit the simulator and disable any conflicting RJNW add-ons before installation.
 
@@ -37,7 +37,7 @@ AIP Japan gives the airport reference point as 37.2933333° N, 136.9622222° E (
 
 The macOS models (iteration 4 tower and jetway, iteration 3 for the other six facilities) total 168,916 / 68,400 / 14,912 / 2,280 triangles at LOD0–3, with 16 materials summed across LOD0. The shared bridge counts once. The animation rig is excluded from the totals. Blender 5.3.1 opened all nine files, including the rig, in a fresh extraction of the ZIP. All four LODs passed inspection with no missing images or absolute image paths.
 
-## Simulator tests on 16 December 2026 (X-Plane iteration 2, MSFS iteration 4)
+## Simulator tests with v0.3.0 on 16 December 2026 (X-Plane iteration 2, MSFS iteration 4)
 
 | Simulator | Noon FPS / VRAM | 21:00 FPS / VRAM |
 |---|---:|---:|
@@ -47,7 +47,7 @@ The macOS models (iteration 4 tower and jetway, iteration 3 for the other six fa
 Each 2560×1440 overview on Windows used a Cessna under clear skies, with four seconds to settle and twelve seconds of sampling. X-Plane FPS is the reciprocal of the mean frame period sampled over UDP. MSFS FPS comes from SimConnect events. VRAM covers the entire GPU immediately after sampling. These figures do not isolate scenery overhead. The 1% lows at noon and 21:00 were 120.94 and 153.36 FPS in X-Plane and 66.98 and 73.59 FPS in MSFS.
 
 - **X-Plane** — With the default 737-800 parked, engines off and parking brake set, Gate 3 failed to reach L1 in two 45-second attempts on the first flight after startup. Moving the aircraft 4 m west, returning it to its stand and requesting the bridge again worked. Gate 4 connected without repositioning later in the session. A cold start at Gate 4 remains untested. Both bridges use the default apt.dat 1500 pivot records. The test did not isolate the cause of the startup issue.
-- **MSFS** — With the A320neo v2 parked and engines off, the jetways reached L1 at stands 3 and 4. Status 7 was first observed after 41.4 and 33.4 seconds respectively, including query latency. From pavement level on the sloping apron, a strip of daylight separated the tyres from their shadows at rest, during extension and after docking. The apparent 3–8 cm is a visual estimate. The images cannot establish physical clearance or separate it from shadow rendering.
+- **MSFS** — With the A320neo v2 parked and engines off, the jetways reached L1 at stands 3 and 4. Status 7 was first observed after 41.4 seconds at GATE 1 (stand 3) and 33.4 seconds at GATE 2 (stand 4), including query latency. From pavement level on the sloping apron, a strip of daylight separated the tyres from their shadows at rest, during extension and after docking. The apparent 3–8 cm is a visual estimate. The images cannot establish physical clearance or separate it from shadow rendering.
 - **Night lighting** — Six screens were visible in the dim tower cab, but the controls and seats were difficult to distinguish through the glass. The median 8-bit greyscale values in the MSFS control panel and seat-back regions were 7 and 8. In the iteration 4 Cycles simulation (768×432, eight samples), the two exterior views and one interior view had full-frame means of 65.63, 45.61 and 124.78. The framing and lighting differ from the simulator.
 
 ## Screenshots and film

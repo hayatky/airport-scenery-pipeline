@@ -1,6 +1,6 @@
 ---
 name: xplane12-export
-description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom Scenery package (OBJ8, NML with F0/metalness, LIT, alpha glass sorting, WED placement, and in-sim verification checklist).
+description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom Scenery package (OBJ8, NML with F0/metalness, LIT, alpha glass sorting, WED placement, jetway setup and in-sim verification).
 ---
 
 # X-Plane 12 Export & Verification
@@ -54,18 +54,19 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 3. 座標キャリブレーション済みの緯度・経度・真方位で各施設を配置する。広い建築で X-Plane 地形の傾斜が床へ食い込む場合は、共通モデルではなく X-Plane 側の接地・床高さ補正で吸収する。
 4. X-Plane 終了中に `Custom Scenery/scenery_packs.ini` の対象パックを `SCENERY_PACK *GLOBAL_AIRPORTS*` より上に置く。実機配置先へコピーしたら全ファイルの SHA-256 一致を確認し、再起動後に `Log.txt` で読み込み順・参照切れ 0・対象パック由来のエラーおよび `W/OBJ` 警告が **0 件** であることを確認する。
 
-#### 既定搭乗橋をすべて置き換える場合（再配布境界に注意）
+#### 既定搭乗橋の置き換えと空港定義の上書き
 
-1. DSF の搭乗橋 `.fac` と `.obj` を除外しても可動搭乗橋が残る。Global Airports から対象空港だけを作業用に抽出する。固定式に置き換える場合だけ対象の `1500` 行を除く。可動式は既定の `1500` を保持し、各行の直後に `1501 objects/<搭乗橋>.obj` を追加する。インストール元は変更しない。
-   - RJNW の `scenery/jetway/export_xp12_movable.py` では OBJ8 の 11 種の DataRef、変換の入れ子と支点を検査する。`jw_bogie_bogie_tilt` は +Z 軸で入力 −10 → +10 に対し角度 +10° → −10° とする。
+1. 搭乗橋を扱う場合は、設計時に[配置・方式の選択と初回接続の切り分け](references/jetways.md)を読む。Global Airports から対象空港だけを作業用に抽出し、インストール元は変更しない。
 2. 同じ空港 ID で上書きすると既定 DSF の空港別配置も無効になる。`targets/xplane12/bundle.py` を参照し、対象空港の FILTER に属する配置・ポリゴンから搭乗橋と置換対象を除き、灯火・標識などを引き継ぐ。`AreaFlood_*` 投光器は除外矩形内でも保持する。別空港を混入させない。
    - 車庫内などの樹木は `exclude_for` を必要範囲に限定する。継承する点配置の `.for`（パラメーターの 512 ビットが立つもの）は矩形内の `POLYGON_POINT` を個別に除き、空の輪郭・ポリゴンを削除する。範囲外の樹木も確認する。
-3. 昼に自作搭乗橋だけが残り標識も維持されること、夜に駐機域が投光器で照らされることを確認する。Global Airports 更新時は再生成する。
-4. **Gateway 由来データの配布**：本プロジェクトでは派生した空港定義・DSF を GNU GPL 2.0 とし、自作モデルとの適用範囲を ZIP 内の `LICENSING.md` に明記する。`1302 gw_credits` は連続空白を含めて元の行と照合する。Global Airports の `README` と `COPYING`、出典、変更点、再生成手順、`Gateway-source/` に編集可能な空港定義と `overlay.txt` を同梱する。DSFTool で再コンパイル・逆変換し、配布 DSF と配置・除外を照合する。満たせない場合はローカル検証に限定するか、抽出データを含まない構成を検証する。
+3. 昼に意図した搭乗橋だけが残り標識も維持されること、夜に駐機域が投光器で照らされることを確認する。Global Airports 更新時は再生成する。
+4. **Gateway 由来データの配布**：[入力と配布条件の確認](../../../docs/WORKFLOW.md#着手時に配布できる入力を確定する)を済ませ、配布対象に含める場合は派生した空港定義・DSF を GNU GPL 2.0 とし、自作モデルとの適用範囲を ZIP 内の `LICENSING.md` に明記する。`1302 gw_credits` は連続空白を含めて元の行と照合する。Global Airports の `README` と `COPYING`、出典、変更点、再生成手順、`Gateway-source/` に編集可能な空港定義と `overlay.txt` を同梱する。DSFTool で再コンパイル・逆変換し、配布 DSF と配置・除外を照合する。満たせない場合はローカル検証に限定するか、抽出データを含まない構成を検証する。
 
 ### 4. 実機検証と記録
 
-Windows の Steam では `steam.exe -applaunch 2014780` で起動する。起動直後と同一セッション内の再操作を分けて記録する。RJNW の Gate 3 では既定の `1500` と支点が一致していても起動直後は 45 秒待って 2 回接続できず、機体を西へ 4 m 移して戻した後に接続した。この操作は切り分け用で、原因は未特定。Gate 4 の起動直後は未検証。
+[ゲートごとの接続と昼夜の比較](../../../docs/WORKFLOW.md#ゲートごとの接続と昼夜の比較)に従い、撮影用に機体を移動する前に各ゲートの初回接続を確認する。
+
+Windows の Steam では `steam.exe -applaunch 2014780` で起動する。
 
 #### UDP で撮影条件を再現する
 

@@ -222,7 +222,7 @@ def build(here, draw):
         parts = defaultdict(Parts)
         draw(parts, lod)
         for name, part in parts.items():
-            part.link(col, name, glass if name == "Glass" else opaque, asset)
+            part.link(col, name, glass if name.endswith("Glass") else opaque, asset)
         export(folder, lod, asset)
         col.hide_viewport = col.hide_render = bool(lod)
     for image in bpy.data.images:

@@ -14,7 +14,7 @@ from airports.ROMY.scenery.jetway.geometry import SIDES, build  # noqa: E402
 from airports.ROMY.scenery.jetway.xp_layout import AERIAL_GATES, GATES  # noqa: E402
 
 
-def pier(p, lod, gate):
+def pier(p, lod, gate, rise=None):
     length, heading = gate.pier()
     rot = Matrix.Rotation(radians(gate.parked[0] - heading), 3, "Z")
     span = length - 1.3
@@ -49,20 +49,26 @@ def pier(p, lod, gate):
                         s * 1.37, y + pitch / 2, 6.105, 0.16, 1.48, 0.14, "lamp"
                     )
             p["Signs"].box(s * 1.69, -length + 4, 3.385, 0.08, 2.35, 0.56, "sign")
-    # Continuous slope from the terminal floor at 5.065 m to the 4 m swivel.
+
+    # Compute the MSFS slope before the end cut so both portal corners
+    # meet the same sill. Keep the original X-Plane grade when unspecified.
+    def height(y):
+        return -1.065 * y / length if rise is None else rise * (-y - 1.3) / span
+
     for part in p.values():
         for v in part.points:
+            station = v.y
             # Cut the end square to the terminal facade with a 12 cm overlap.
             if v.y < -length + 0.9:
                 v.y += (v.x * tan(radians(heading - 308.385443)) - 0.12) * (
                     1 - (v.y + length) / 0.9
                 )
-            v.z -= 1.065 * v.y / length
+            v.z += height(v.y if rise is None else station)
             v.xyz = rot @ v
     spans = ceil(length / 19)
     for j in range(1, spans):
         y = -length * j / spans
-        top = 3.50 + 1.065 * j / spans
+        top = 3.50 + (1.065 * j / spans if rise is None else height(y))
         foot = p["Support"]
         foot.box(0, y, -0.8, 0.92, 0.92, top + 0.8)
         if lod < 3:
@@ -125,8 +131,8 @@ def seal(hood):
     hood.box(0, 13.49, 5.79, 2.46, 0.11, 0.76, "rubber")
 
 
-def draw(p, lod, gate, standard=False):
-    pier(p, lod, gate)
+def structure(p, lod, gate, standard=False, extra=0, rise=None):
+    pier(p, lod, gate, rise)
     n = (24, 16, 12, 6)[lod]
     base = p["Foundation"]
     hub = p["Rotunda"]
@@ -157,6 +163,7 @@ def draw(p, lod, gate, standard=False):
     for i, (name, start, end) in enumerate(
         [("Inner", 1.35, 9.11), ("Middle", 2.78, 9.53), ("Outer", 3.19, 10.54)]
     ):
+        end += extra
         part = p[name]
         w = 1.07 + i * 0.16
         floor = 4 - i * 0.14
@@ -178,18 +185,22 @@ def draw(p, lod, gate, standard=False):
                         s * w, a, floor - 0.11, 0.08, 0.16, top - floor + 0.22, "band"
                     )
     if not lod:
-        for y in (6.55, 8.1):
+        for y in (6.55 + extra, 8.1 + extra):
             p["OuterClimate"].box(0, y, 6.70, 1.22, 1.13, 0.64, "roof", "vent")
             p["OuterClimate"].drum(0, y, 7.34, 0.41, 0.06, "frame", 12)
+
+
+def draw(p, lod, gate, standard=False):
+    structure(p, lod, gate, standard)
+    if standard:
+        return
+    n = (24, 16, 12, 6)[lod]
     cab = p["Cab"]
     hood = p["Hood"]
     if lod == 3:
         cab.box(0, 11, 3.76, 2.96, 2.6, 2.95)
         hood.box(0, 13.08, 3.81, 2.49, 1.72, 2.52, "rubber")
     else:
-        # Standard cable sweeps forward at heights 2.524–3.775 m. Keep
-        # the pedestal aft of the yaw axis and the deck above the cable.
-        offset = -0.95 if standard else 0
         for z, r, h, key in [
             (3.76, 1.56, 0.24, "frame"),
             (4, 1.48, 2.46, "wall"),

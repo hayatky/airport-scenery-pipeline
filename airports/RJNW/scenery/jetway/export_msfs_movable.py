@@ -55,20 +55,22 @@ for dimension, axis in (("Horizontal", 2), ("Vertical", 1)):
     )
 
 
-def package(work):
-    model = work / "PackageSources" / "SimObjects" / "Landmarks" / NAME / "model"
+def package(work, config=CONFIG, here=HERE):
+    asset = config["asset"]
+    icao = config["msfs_airport"]["ident"]
+    model = work / "PackageSources" / "SimObjects" / "Landmarks" / asset / "model"
     model.mkdir(exist_ok=True, parents=True)
     (model.parent / "sim.cfg").write_text(
-        '[VERSION]\nmajor=1\nminor=0\n[fltsim.0]\ntitle=RJNW_Jetway\nmodel=""\ntexture=""\n[General]\ncategory=StaticObject\n',
+        f'[VERSION]\nmajor=1\nminor=0\n[fltsim.0]\ntitle={asset}\nmodel=""\ntexture=""\n[General]\ncategory=StaticObject\n',
         encoding="ascii",
     )
     (model / "model.cfg").write_text(
-        "[models]\nnormal=RJNW_Jetway.xml\n", encoding="ascii"
+        f"[models]\nnormal={asset}.xml\n", encoding="ascii"
     )
-    root = ET.Element("ModelInfo", version="1.1", guid="{" + CONFIG["guid"] + "}")
+    root = ET.Element("ModelInfo", version="1.1", guid="{" + config["guid"] + "}")
     lods = ET.SubElement(root, "LODS")
-    for i, size in enumerate(CONFIG["min_size"]):
-        ET.SubElement(lods, "LOD", ModelFile=f"{NAME}_LOD{i}.gltf", minSize=str(size))
+    for i, size in enumerate(config["min_size"]):
+        ET.SubElement(lods, "LOD", ModelFile=f"{asset}_LOD{i}.gltf", minSize=str(size))
     for name, start, end, ts, rs in (
         ("MainHandle", "Rotation_Base", "Pivot", 0.4, 3),
         ("SecondaryHandle", "Cabin_Rotation", "Contact", 0.4, 30),
@@ -79,11 +81,12 @@ def package(work):
             Start=start, End=end, TranslationSpeed=ts, RotationSpeed=rs
         ).items():
             ET.SubElement(chain, k).text = str(v)
+    stroke = 6 + config.get("tunnel_extra_m", 0)
     for node, axis, lo, hi in (
         ("Rotation_Base", "Heading", -60, 60),
         ("Bridge_Pitch", "Pitch", -8, 8),
-        ("Tunnel_Extension_1", "Z", -6, 0.18),
-        ("Tunnel_Extension_2", "Z", -6, 0.18),
+        ("Tunnel_Extension_1", "Z", -stroke, 0.18),
+        ("Tunnel_Extension_2", "Z", -stroke, 0.18),
         ("Cabin_Rotation", "Heading", -95, 95),
         ("Wheels_Support", "Pitch", -10, 10),
         # Parent-relative glTF Y, not a delta from the rest position.
@@ -95,24 +98,27 @@ def package(work):
     behavior = ET.SubElement(root, "Behaviors", Version="1")
     ET.SubElement(behavior, "Include", Path=r"Asobo\Misc\SimObjects.xml")
     for key in ACTIONS:
-        component = ET.SubElement(behavior, "Component", ID="RJNW_" + key)
+        component = ET.SubElement(behavior, "Component", ID=icao + "_" + key)
         use = ET.SubElement(component, "UseTemplate", Name="ASOBO_Jetway_" + key)
         ET.SubElement(use, "ANIM_NAME").text = key
         if key == "Wheel_Roll":
             ET.SubElement(use, "WHEEL_RADIUS").text = "0.4"
         if key.endswith("Deployment"):
-            ET.SubElement(use, "MAX_ANGLE").text = "30"
+            ET.SubElement(use, "MAX_ANGLE").text = str(
+                config.get("hood_deployment_deg", 30)
+            )
     ET.indent(root)
     ET.ElementTree(root).write(
-        model / (NAME + ".xml"), encoding="utf-8", xml_declaration=True
+        model / (asset + ".xml"), encoding="utf-8", xml_declaration=True
     )
     # Merge this Airport fragment into the project's single BGL scene.
     airport = ET.Element(
-        "Airport", {k: str(v) for k, v in CONFIG["msfs_airport"].items()}
+        "Airport", {k: str(v) for k, v in config["msfs_airport"].items()}
     )
     ET.SubElement(airport, "DeleteAirport", deleteAllJetways="TRUE")
-    add_taxiways(airport, taxiway_network(CONFIG, HERE))
-    add_jetways(airport, CONFIG["msfs_movable_jetway"], set())
+    if (network := taxiway_network(config, here)) is not None:
+        add_taxiways(airport, network)
+    add_jetways(airport, config["msfs_movable_jetway"], set())
     ET.indent(airport)
     ET.ElementTree(airport).write(
         work / "jetway-airport.xml", encoding="utf-8", xml_declaration=True
@@ -120,16 +126,24 @@ def package(work):
     return model
 
 
-def armature():
+def rest_bones(extra, bones=BONES):
+    # Move the whole bogie and cabin as rigid assemblies when sleeves grow.
+    return {
+        name: (parent, (x, y + extra if y >= 8 else y, z))
+        for name, (parent, (x, y, z)) in bones.items()
+    }
+
+
+def armature(icao="RJNW", extra=0, bones=BONES):
     import bpy
 
     data = bpy.data.armatures.new("JetwaySkeleton")
-    rig = bpy.data.objects.new("RJNW_Rig", data)
+    rig = bpy.data.objects.new(icao + "_Rig", data)
     bpy.context.scene.collection.objects.link(rig)
     bpy.context.view_layer.objects.active = rig
     rig.select_set(True)
     bpy.ops.object.mode_set(mode="EDIT")
-    for name, (parent, head) in BONES.items():
+    for name, (parent, head) in rest_bones(extra, bones).items():
         b = data.edit_bones.new(name)
         b.head = head
         # Rest axes coincide with glTF X, Y (up), Z (aft).
@@ -141,10 +155,25 @@ def armature():
     return rig
 
 
-def attach(obj, rig):
+def attach(obj, rig, extra=0, ground_stairs=False):
     from mathutils import Matrix
 
     name = obj.name.split("_")[2]
+    if ground_stairs and name.startswith("Stair"):
+        # The foot follows terrain without inheriting wheel steering.
+        upper = obj.vertex_groups.new(name="Tunnel_Extension_2")
+        lower = obj.vertex_groups.new(name="Wheels_Elevation")
+        for v in obj.data.vertices:
+            t = max(0, min(1, (9.35 + extra - v.co.y) / (7**2 - 3.8**2) ** 0.5))
+            if name == "StairCaster":
+                t = 1
+            if t < 1:
+                upper.add([v.index], 1 - t, "REPLACE")
+            if t > 0:
+                lower.add([v.index], t, "REPLACE")
+        obj.modifiers.new("StairSkin", "ARMATURE").object = rig
+        obj.parent = rig
+        return
     if name == "Curtain":
         # Equal skin weights give half the yaw and a radial scale of cos(yaw/2).
         indices = list(range(len(obj.data.vertices)))
@@ -161,7 +190,7 @@ def attach(obj, rig):
             x, y, z = v.co
             side = "Left" if x < 0 else "Right"
             top = max(0, min(1, (z - 5.65) / 0.7))
-            influence = max(0, min(1, (y - 12.31) / 0.45))
+            influence = max(0, min(1, (y - extra - 12.31) / 0.45))
             center = top * max(0, 1 - abs(x) / 1.22)
             weights = {
                 "Hood": 1 - influence,
@@ -200,11 +229,11 @@ def attach(obj, rig):
     ).inverted()
 
 
-def animate(rig):
+def animate(rig, actions=ACTIONS):
     import bpy
 
     anim = rig.animation_data_create()
-    for name, (bone, prop, axis, lo, hi) in ACTIONS.items():
+    for name, (bone, prop, axis, lo, hi) in actions.items():
         b = rig.pose.bones[bone]
         b.rotation_mode = "XYZ"
         action = bpy.data.actions.new(name)
@@ -234,7 +263,8 @@ def animate(rig):
     bpy.context.view_layer.update()
 
 
-def asobo(work, collections):
+def asobo(work, collections, config=CONFIG):
+    asset = config["asset"]
     import bpy
 
     from targets.msfs2024.asobo import enable_asobo
@@ -242,8 +272,10 @@ def asobo(work, collections):
     finish = enable_asobo()
     packed = work / "packed"
     for mat in {ob.active_material for col in collections for ob in col.objects}:
-        role = mat.name.removeprefix("M_RJNW_Jetway_")
-        prefix = CONFIG["materials"][role]
+        role = mat.name.removeprefix(f"M_{asset}_")
+        prefix = (
+            config["materials"][role] if "materials" in config else config["prefix"]
+        )
         meta = json.loads((packed / f"{prefix}.json").read_text(encoding="utf-8"))
         if not meta["flip_normal_y"] or meta["msfs_normal_y"] != "-Y":
             raise ValueError(f"Pack {prefix} with --flip-normal-y before export")
@@ -260,7 +292,8 @@ def asobo(work, collections):
                 mat,
                 "msfs_" + slot + "_texture",
                 bpy.data.images.load(
-                    str(packed / "msfs2024" / f"{prefix}_{suffix}.png")
+                    str(packed / "msfs2024" / f"{prefix}_{suffix}.png"),
+                    check_existing=True,
                 ),
             )
         mat.msfs_base_color_factor = (1, 1, 1, 1)
@@ -268,7 +301,7 @@ def asobo(work, collections):
         mat.msfs_roughness_factor = 1
         mat.msfs_emissive_factor = (1, 1, 1)
         mat.msfs_day_night_cycle = not glass
-        mat.msfs_emissive_scale = 1 if glass else CONFIG["msfs_night_emissive_scale"]
+        mat.msfs_emissive_scale = 1 if glass else config["msfs_night_emissive_scale"]
     return finish
 
 
@@ -332,7 +365,8 @@ def check_rig_export(doc, folder):
     return check_wheel_orientation(doc, folder)
 
 
-def finalize_official(path, packed):
+def finalize_official(path, packed, config=CONFIG):
+    asset = config["asset"]
     doc = json.loads(path.read_text(encoding="utf-8"))
     convention = (
         doc["asset"].get("extensions", {}).get("ASOBO_normal_map_convention", {})
@@ -355,7 +389,10 @@ def finalize_official(path, packed):
             raise ValueError(f"Invalid jetway node ID: {identifier}")
         ids.add(identifier)
     for mat in doc["materials"]:
-        prefix = CONFIG["materials"][mat["name"].removeprefix(f"M_{NAME}_")]
+        role = mat["name"].removeprefix(f"M_{asset}_")
+        prefix = (
+            config["materials"][role] if "materials" in config else config["prefix"]
+        )
         pbr = mat["pbrMetallicRoughness"]
         for slot, suffix in (
             (pbr["baseColorTexture"], "ALBD"),
@@ -375,11 +412,21 @@ def finalize_official(path, packed):
     path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 
 
-def main(work, official):
+def main(
+    work,
+    official,
+    config=CONFIG,
+    here=HERE,
+    *,
+    hood_skin=None,
+    actions=ACTIONS,
+    bones=BONES,
+):
+    asset = config["asset"]
     import bmesh
     import bpy
 
-    source = work / (NAME + ".blend")
+    source = work / (asset + ".blend")
     if bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False) != {"FINISHED"}:
         raise RuntimeError(f"Could not open {source.name}")
     # Resolve the loaded scene, without relying on the startup view layer.
@@ -393,7 +440,7 @@ def main(work, official):
                 obj
                 for obj in scene.objects
                 if obj.type == "MESH"
-                and obj.name.startswith(NAME + "_")
+                and obj.name.startswith(asset + "_")
                 and obj.name.endswith(f"_LOD{i}")
             ]
             if not meshes:
@@ -405,17 +452,21 @@ def main(work, official):
                     parent.objects.unlink(obj)
                 col.objects.link(obj)
         cols.append(col)
-    model = package(work)
-    rig = armature()
+    model = package(work, config, here)
+    extra = config.get("tunnel_extra_m", 0)
+    rig = armature(config["msfs_airport"]["ident"], extra, bones)
     for col in cols:
         for obj in col.objects:
-            attach(obj, rig)
-    animate(rig)
+            if hood_skin and obj.name.split("_")[2] == "Hood":
+                hood_skin(obj, rig, extra)
+            else:
+                attach(obj, rig, extra, config.get("ground_stairs", False))
+    animate(rig, actions)
     from airports.RJNW.scenery._common.scene import save_blend
 
-    save_blend(work / "RJNW_Jetway_Rig.blend")
+    save_blend(work / f"{asset}_Rig.blend")
     if official:
-        finish = asobo(work, cols)
+        finish = asobo(work, cols, config)
     paths = []
     for i, col in enumerate(cols):
         col.hide_viewport = False
@@ -429,7 +480,7 @@ def main(work, official):
             bm.to_mesh(obj.data)
             bm.free()
             obj.select_set(True)
-        path = model / f"{NAME}_LOD{i}.gltf"
+        path = model / f"{asset}_LOD{i}.gltf"
         result = bpy.ops.export_scene.gltf(
             filepath=str(path),
             export_format="GLTF_SEPARATE",
@@ -453,8 +504,8 @@ def main(work, official):
     if official:
         finish(paths)
         for path in paths:
-            finalize_official(Path(path), work / "packed/msfs2024")
-    shutil.copytree(model.parent, work / CONFIG["msfs_movable_jetway"]["simobject_dir"])
+            finalize_official(Path(path), work / "packed/msfs2024", config)
+    shutil.copytree(model.parent, work / config["msfs_movable_jetway"]["simobject_dir"])
 
 
 if __name__ == "__main__":

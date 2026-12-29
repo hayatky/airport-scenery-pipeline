@@ -1,6 +1,56 @@
-# ROMY の横展開計画
+# 宮古空港のシーナリー / Miyako Airport scenery
 
-[MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) — Gate 1〜3 の可動搭乗橋を A320neo V2 と 737 MAX 8 Passengers で確認しました。既定の経路網を加工した部分の再配布許諾は未確認です。[検証範囲と配布物の照合](jetway/MSFS_TRIAL.md)
+## [v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0)
+
+エプロン側のアーチと赤瓦、中庭、待合室、売店、夜間照明を更新しました。夜は正面窓の奥に暗さが残ります。
+
+- **X-Plane 12** — 終了後に旧パックと設定を退避し、`ROMY_Miyako` を Custom Scenery 直下に置きます。scenery_packs.ini で Global Airports より上にします。搭乗橋は静止式です。
+- **MSFS 2024** — 終了後に旧パックを退避し、`romy-miyako` だけを Community 直下に置きます。試験済みファイルを保持したため内部表示は 0.4.0 です。可動搭乗橋の接続・格納・再接続は v0.4.0 で確認し、今回は再試験していません。着陸後の接続と AI 誘導も未確認です。
+- XP12 12.4.4-r2 の Z06 と MSFS 2024 1.9.37.0 の AA07（いずれもタグなし）でゲート2周辺の昼夜、窓越しの室内、中庭と距離別の表示を確認しました。再梱包後の v0.5.0 は実行用ファイルがそれぞれ46件、143件で相対パスと SHA-256 が全件一致しました。再梱包後の再起動、連続飛行の全フレームは未検証です。
+- XP12 の空港定義・DSF と対応ソースは GNU GPL 2.0（Gateway 著者 `Nihal  Perera`）。自作モデルとテクスチャは CC BY-SA 4.0。MSFS は既定の経路網を調整した無償アドオンで、第三者のデータは自作部分の許諾対象外です。
+
+|施設 / Facility|LOD0|LOD1|LOD2|LOD3|MSFS GUID|
+|---|---:|---:|---:|---:|---|
+|旅客棟 / Terminal · XP12|149,714|34,700|5,960|564|—|
+|旅客棟 / Terminal · MSFS|148,522|34,348|5,960|564|`9981AB89-81F9-4401-B71F-54441EEA7250`|
+|管制塔 / Tower|7,444|2,680|764|140|`95C94AE4-48A2-4C56-B788-5DB063069B6C`|
+|付属庁舎 / Annex|4,332|1,260|360|132|`F7F3DE52-797A-4EC5-BBFC-8DFC0A311391`|
+|貨物 / Cargo|3,464|1,384|484|136|`3C39AB1C-C763-412F-8B7B-BBB0FCE1B75E`|
+|消防 / Rescue|2,636|860|420|120|`E1EE5543-EF5B-4993-9091-B64E1D1C94D5`|
+|整備 / Maintenance|2,860|1,044|344|140|`A5C78E0B-25AB-416F-A340-A9FCD0749BB0`|
+|静止搭乗橋 / XP12 × 3（1基あたり）|2,796|1,184|300|120|—|
+|可動搭乗橋 / MSFS Gate 1 · Jetway6|7,356|5,500|2,408|228|`08B4724B-D1D0-46D9-87BF-8CC7CEC077B4`|
+|可動搭乗橋 / MSFS Gate 2 · Jetway5|7,356|5,500|2,408|228|`3AEA889A-06A3-441E-9B96-654157DBCB02`|
+|可動搭乗橋 / MSFS Gate 3 · Jetway3|7,548|5,620|2,408|228|`31012C4B-1756-426A-BE7E-026401287FB4`|
+
+三角形数は XP12 の OBJ8（各距離の TRIS インデックス数÷3、旅客棟は5ファイルの合計）と MSFS の modelLib.BGL 内のモデルおよび SimObject glTF（ASOBO_primitive の PrimitiveCount）から集計しました。旅客棟と搭乗橋以外は両シム共通の数値です。
+
+
+### 導入と復元 / Installation and removal
+
+同じ空港のシーナリーを重ねず、旧フォルダーを読み込み先の外に退避してください。元に戻すにはシムを終了し、新しいフォルダーを外して旧フォルダーと設定を戻します。各 ZIP の README_INSTALL.txt も参照してください。
+
+The updated terminal features tiled roofs, arches, a courtyard, lounge seating and revised lighting. Quit the simulator and back up the old folder and settings. Do not merge packages.
+
+- **X-Plane 12** — Put `ROMY_Miyako` in Custom Scenery above Global Airports in scenery_packs.ini. Jetways are static.
+- **MSFS 2024** — Put only `romy-miyako` in Community. The internal package version remains 0.4.0 to preserve the tested files. This free add-on includes a modified default taxi network. Third-party data is excluded from the license for original assets. See [LICENSING.md](../../../LICENSING.md).
+- To restore, quit, remove the new folder and restore the previous folder and settings. For simulation only.
+
+Day and night views at Gate 2, the lounge, courtyard and selected distances were checked in X-Plane 12.4.4-r2 (Z06, identical to AA07) and MSFS 2024 1.9.37.0 (AA07). The front interior remains dim at night. The repacked runtime files match the tested files by path and SHA-256. Neither simulator was relaunched after repacking. MSFS jetway operation was last tested for v0.4.0. Post-landing docking and AI routing remain unverified.
+
+### 再梱包の照合 / Package verification
+
+2026年12月29日、試験用と配布用を別々に展開しました。下記の実行用ファイルは追加・削除・変更がいずれも0件です。
+
+- XP12 は `ROMY_Miyako/objects/` と `Earth nav data/` を照合。日英導入文書とライセンスを更新し、Global Airports の README・COPYING、GPL 2.0 全文、Gateway-source を同梱しました。DSFTool 2.4.0-b1 で同梱の overlay.txt を再コンパイルし、配布 DSF とバイト単位で一致しました。逆変換でも配置と除外が一致し、apt.dat は同梱ソースと一致しました。
+- MSFS は `romy-miyako/` 全体を照合。フォルダー外に日英導入文書、ライセンス、経路網の出所を記した RIGHTS.md を追加しました。SDK ビルドは2回とも警告・エラー0件でした。
+
+- `ROMY_Miyako_XPlane12_v0.5.0.zip`（106,496,840 bytes、SHA-256 `1ac78d73300d6c2aecd26ecc5ed6d87b399fb1e6f12974755f0c36f58935ee72`）
+- `romy-miyako_MSFS2024_v0.5.0.zip`（72,076,484 bytes、SHA-256 `30a33493f921e7dc6b3d946426f21436680a2291a3c7a6fc8e39e9e5a2218fa5`）
+
+## 過去のリリースと横展開計画
+
+[MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) — Gate 1〜3 の可動搭乗橋を A320neo V2 と 737 MAX 8 Passengers で確認しました。MSFS 2024 専用の無償アドオンです。搭乗橋に合わせて既定の駐機位置と進入経路を調整しました。[経路データの出所と権利](../../../LICENSING.md) · [検証範囲と配布物の照合](jetway/MSFS_TRIAL.md)
 
 [rollout.json](rollout.json) は [inventory.json](../references/inventory.json) のメッシュを含む 51 件と、ROMY.blend で確認したカメラ・照明だけの 90（178 オブジェクト）を一度ずつ分類します。90 は各シムの環境に任せ、書き出しません。比率は参照モデルの三角形数に対する割合です。
 

@@ -8,19 +8,22 @@ Explore Noto Airport in Ishikawa, Japan, from the terminal entrance through the 
 
 [PoC & Verification Report](POC_REPORT.en.md) · [Visual Gallery](images/index.html)
 
-## Installing v0.3.1
+## Installing v0.5.0
 
-Download the ZIP for your simulator from [GitHub Releases v0.3.1](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.1). The X-Plane package contains data adapted from Global Airports. Get the Blender sources, film and music from [v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0). The [airport manifest](airport.json) lists SHA-256 hashes for all five downloads.
+Download the matching archive from [GitHub Releases v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) and check its [SHA-256](airport.json). Quit the simulator, move the previous installation aside and disable conflicting RJNW scenery.
 
-The v0.3.1 ZIPs add `LICENSING.md` and revise `README_INSTALL.txt`. All 66 X-Plane and 153 MSFS runtime files matched the SHA-256 hashes of the files tested in v0.3.0. We did not repeat the simulator tests after repacking.
+- **X-Plane 12** — Extract `RJNW_Noto_XPlane12_v0.5.0.zip` and copy `RJNW_Noto` into `Custom Scenery`. For pavement in front of the terminal and under pier 4, copy `RJNW_ApronGap` alongside it. Launch once and quit. In `Custom Scenery/scenery_packs.ini`, place the optional `RJNW_ApronGap` above `RJNW_Noto` and both above `*GLOBAL_AIRPORTS*`.
+- **MSFS 2024** — Extract `rjnw-noto_MSFS2024_v0.5.0.zip` and copy only `rjnw-noto` to the active Community folder. Confirm that `Community/rjnw-noto/manifest.json` exists before restarting. The tested package retains `package_version` 0.3.1 and `minimum_game_version` 1.9.37.
 
-Quit the simulator and disable any conflicting RJNW add-ons before installation.
+This release revises the lounge seats and flooring, skylight, cladding, shutters, tubular braces, handrails, column bases and night lighting. The XP12 export omits terminal faces fully enclosed by opaque parts.
 
-- **X-Plane 12** — Extract `RJNW_Noto_XPlane12_v0.3.1.zip` and copy `RJNW_Noto` into `Custom Scenery`. Start X-Plane once and quit. In `Custom Scenery/scenery_packs.ini`, move `SCENERY_PACK Custom Scenery/RJNW_Noto/` above `SCENERY_PACK *GLOBAL_AIRPORTS*`.
-- **MSFS 2024** — Extract `rjnw-noto_MSFS2024_v0.3.1.zip` and copy `rjnw-noto` to the active Community folder. Check for `Community/rjnw-noto/manifest.json` and restart.
-- **Blender** — Extract all of `RJNW_Scenery_Blender_Sources_v0.3.0.zip`. Keep each `packed` directory beside its model. Open `RJNW_Jetway_Rig.blend` to edit the animation.
+We checked the H03 terminal and fixed piers by day and night in both simulators. In XP12 the terminal stayed visible from 455 to 545 m. Fine detail at long range and flicker across every frame remain unconfirmed. We tested the optional pavement with G03 only. In MSFS some braces blend into the daytime background, and the pavement and shutters remain dark at night. Both SDK builds finished without errors or warnings.
 
-## Architecture and placement
+All 66 base XP12 files, the optional DSF and all 153 MSFS files match their respective test inputs by path and SHA-256. We did not repeat docking tests or rerun either simulator after repacking.
+
+The [v0.3.0 Blender sources and media](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0), model table and regeneration steps below describe the earlier models. See [v0.5.0 counts by facility](scenery/README.md) for the distributed files.
+
+## Architecture and placement (v0.3.0)
 
 AIP Japan gives the airport reference point as 37.2933333° N, 136.9622222° E (WGS84), field elevation as 718 ft (218.9 m) and the true bearing of runway 07 as 66.77°. Roof centres estimated from Geospatial Information Authority of Japan aerial imagery may be off by several metres. Some building functions and heights are estimates.
 
@@ -121,7 +124,7 @@ Single-atlas static models use XPlane2Blender. Static models with multiple mater
 
 ## Credits and licensing
 
-Noto Satoyama Airport © hayatky. Original models, images, documentation and music synthesized in Python are licensed under CC BY-SA 4.0. Original code, including the music generator, is GPL-3.0-or-later. The modified X-Plane Scenery Gateway airport definition and DSF are distributed under GNU GPL 2.0. See `RJNW_Noto/Gateway-source/` in the X-Plane ZIP for the corresponding source and change notices.
+Noto Satoyama Airport © hayatky. Original models, images, documentation and music synthesized in Python are licensed under CC BY-SA 4.0. Original code, including the music generator, is GPL-3.0-or-later. The modified X-Plane Scenery Gateway airport definition and both DSFs are distributed under GNU GPL 2.0. See `Gateway-source/` in each X-Plane folder for the corresponding source and change notices.
 
 ```text
 1302 gw_credits konoesubaru1995, Nihal  Perera

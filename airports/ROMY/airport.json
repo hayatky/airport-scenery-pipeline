@@ -5,14 +5,14 @@
     "xplane12": {
       "status": "verified",
       "verified_in_sim": true,
-      "verified_release": "v0.2.0",
-      "scope": "X-Plane 12.4.4-r2 で全7施設を統合した ROMY_Miyako の昼夜表示を確認"
+      "verified_release": "v0.5.0",
+      "scope": "X-Plane 12.4.4-r2 の Z06（AA07 と同一 ZIP）（タグなし）でゲート2周辺の昼夜、待合室、中庭と距離別表示を確認。v0.5.0 は実行用46件の相対パスと SHA-256 が全件一致。再梱包後の実機再試験なし。搭乗橋は静止式。"
     },
     "msfs2024": {
       "status": "verified",
       "verified_in_sim": true,
-      "verified_release": "v0.4.0",
-      "scope": "MSFS 2024 1.9.37.0 の試作6（タグなし）で2機種×3ゲートの接続・格納・再接続を確認。v0.4.0 は実行用143件のパスと SHA-256 が一致。再梱包後の実機再試験なし。着陸後の接続と AI 誘導は未確認。"
+      "verified_release": "v0.5.0",
+      "scope": "MSFS 2024 1.9.37.0 の AA07（タグなし）でゲート2周辺の昼夜、待合室、中庭と距離別表示を確認。v0.5.0 は実行用143件の相対パスと SHA-256 が全件一致。再梱包後の実機再試験なし。内部表示は 0.4.0。搭乗橋操作の再試験なし。着陸後の接続と AI 誘導は未確認。"
     }
   },
   "assets": {
@@ -24,7 +24,9 @@
     "scenery/ROMY_Miyako_XPlane12_v0.2.0.zip": "59b7c62ac97ee988b77b0ad3286cdeb0a20ea842c7a8f13d0ba307f1d9769e84",
     "scenery/romy-miyako_MSFS2024_v0.2.0.zip": "c209e04ba723bf0a3d11f49790f9a802a6c4bae3877fe5e79375b29983751f7d",
     "scenery/ROMY_Scenery_Blender_Sources_v0.2.0.zip": "33e42baf5d1657c745137294acc2f7dbc386cbe925a002e309a94ed0c910ee1d",
-    "scenery/romy-miyako_MSFS2024_v0.4.0.zip": "2c0ff80ebfc969406d0cd082d1ce55d4fb5f4619637eb02d71696a9e13d2d616"
+    "scenery/romy-miyako_MSFS2024_v0.4.0.zip": "2c0ff80ebfc969406d0cd082d1ce55d4fb5f4619637eb02d71696a9e13d2d616",
+    "scenery/ROMY_Miyako_XPlane12_v0.5.0.zip": "1ac78d73300d6c2aecd26ecc5ed6d87b399fb1e6f12974755f0c36f58935ee72",
+    "scenery/romy-miyako_MSFS2024_v0.5.0.zip": "30a33493f921e7dc6b3d946426f21436680a2291a3c7a6fc8e39e9e5a2218fa5"
   },
   "pilot": {
     "name": "tower",
@@ -46,6 +48,8 @@
     "scenery/ROMY_Miyako_XPlane12_v0.2.0.zip": "v0.2.0",
     "scenery/romy-miyako_MSFS2024_v0.2.0.zip": "v0.2.0",
     "scenery/ROMY_Scenery_Blender_Sources_v0.2.0.zip": "v0.2.0",
-    "scenery/romy-miyako_MSFS2024_v0.4.0.zip": "v0.4.0"
+    "scenery/romy-miyako_MSFS2024_v0.4.0.zip": "v0.4.0",
+    "scenery/ROMY_Miyako_XPlane12_v0.5.0.zip": "v0.5.0",
+    "scenery/romy-miyako_MSFS2024_v0.5.0.zip": "v0.5.0"
   }
 }

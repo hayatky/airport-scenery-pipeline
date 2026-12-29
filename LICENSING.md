@@ -20,19 +20,25 @@ GitHub Releases を含む自作の Blender モデル、画像、映像、文書�
 
 [参考資料](airports/ROMY/references/SOURCES.md)の写真、地図、フォント、商標、各 SDK など第三者の権利は許諾対象外です。個々の資料や製品の利用条件をご確認ください。事実や数値そのものに新たな権利を主張しません。
 
-## 宮古空港 ROMY — MSFS 2024 v0.4.0 / Third-party data
+## 宮古空港 ROMY — MSFS 2024（v0.4.0 以降） / Third-party data since v0.4.0
 
 宮古空港の既定の誘導路点・接続関係・駐機場・名称情報を Microsoft Flight Simulator 2024 の SimConnect で取得し、3基の搭乗橋に合わせて駐機位置と進入経路を変更しました。既定の接続関係や灯火設定等を引き継いだ経路網が、SDK でコンパイルした `placement.bgl` に含まれます。取得時の JSON、既定の BGL、SDK 本体は同梱していません。
 
-**この加工済み経路網を再配布する個別の許諾は確認できていません。** 自作物のライセンスは第三者のデータ、商標やその他の第三者の権利には適用されません。再配布や転用の前に適用条件と必要な許諾を確認してください。本パッケージは非公式のアドオンです。
+本パッケージは MSFS 2024 専用の非公式な無償アドオンです。自作コードやモデルのライセンスは、Microsoft などの第三者に由来する経路データ、商標その他の第三者の権利には適用されません。第三者由来の部分を利用する際は、それぞれの利用条件をご確認ください。
 
 The author obtained Miyako Airport’s default taxiway points, connections, parking and name information through SimConnect in Microsoft Flight Simulator 2024. Parking positions and approaches were adjusted for three jetways. The SDK-compiled `placement.bgl` includes the modified network, retaining default connections and lighting settings. The raw JSON, original simulator BGL and SDK are not included.
 
-**Specific permission to redistribute the modified network has not been confirmed.** The licenses for the author's own work do not cover third-party data, trademarks or other third-party rights. Check the applicable terms and permissions before reuse or redistribution. This is an unofficial add-on.
+This is a free, unofficial add-on for MSFS 2024 only. The licenses for the author’s code and models exclude network data from Microsoft and other third parties, trademarks and other third-party rights. Check the applicable terms before reusing third-party material.
 
 ## X-Plane Scenery Gateway 由来データ（X-Plane 12 配布パック）
 
-X-Plane 12 用配布パック（例：`ROMY_Miyako_XPlane12_v0.2.0.zip`）に含まれる `Earth nav data/apt.dat` および `Earth nav data/+20+120/+24+125.dsf` のうち Global Airports から引き継いだ配置・ポリゴン（ROMY 305 件、既定搭乗橋と重複建物を除外）は、X-Plane 12 Global Airports / [X-Plane Scenery Gateway](https://gateway.x-plane.com/)（ROMY クレジット：`Nihal Perera`）の派生データです。これらは Global Airports 同梱の `README` / `COPYING` に従い **GNU GPL バージョン 2.0**（[全文](LICENSES/GPL-2.0.txt)）の下で再配布されます（対応する生成処理は `targets/xplane12/bundle.py` で公開しています）。パック内の自作 3D モデル（`objects/ROMY_*.obj`）および自作テクスチャ（`objects/T_ROMY_*.png`）には引き続き CC BY-SA 4.0 を適用します。
+X-Plane 12 用配布パック（例：`ROMY_Miyako_XPlane12_v0.2.0.zip`）に含まれる `Earth nav data/apt.dat` および `Earth nav data/+20+120/+24+125.dsf` のうち Global Airports から引き継いだ配置・ポリゴン（ROMY 305 件、既定搭乗橋と重複建物を除外）は、X-Plane 12 Global Airports / [X-Plane Scenery Gateway](https://gateway.x-plane.com/)（ROMY クレジット：`Nihal  Perera`）の派生データです。これらは Global Airports 同梱の `README` / `COPYING` に従い **GNU GPL バージョン 2.0**（[全文](LICENSES/GPL-2.0.txt)）の下で再配布されます（対応する生成処理は `targets/xplane12/bundle.py` で公開しています）。パック内の自作 3D モデル（`objects/ROMY_*.obj`）および自作テクスチャ（`objects/T_ROMY_*.png`）には引き続き CC BY-SA 4.0 を適用します。
+
+ROMY v0.5.0 では、改変後の `Earth nav data/apt.dat` と `Earth nav data/+20+120/+24+125.dsf` の両ファイル全体、および対応する `Gateway-source/` 内の空港定義と配置データを GNU GPL バージョン 2.0 で提供します。独立した自作の OBJ8 モデルと PNG テクスチャには CC BY-SA 4.0 を適用します。
+
+```text
+1302 gw_credits Nihal  Perera
+```
 
 ## 音楽
 
@@ -42,13 +48,15 @@ X-Plane 12 用配布パック（例：`ROMY_Miyako_XPlane12_v0.2.0.zip`）に含
 
 ## のと里山空港（RJNW）の X-Plane 12 用空港データ
 
-`RJNW_Noto_XPlane12_v0.3.0.zip` の `RJNW_Noto/Earth nav data/apt.dat` と `RJNW_Noto/Earth nav data/+30+130/+37+136.dsf` は、X-Plane 12 Global Airports に収録された [X-Plane Scenery Gateway](https://gateway.x-plane.com/) の空港データを基にしています。改変後の両ファイル全体と対応する空港データのソースには [GNU GPL バージョン 2](LICENSES/GPL-2.0.txt) を適用します。無保証です。
+RJNW の X-Plane 12 用 ZIP（v0.3.0、v0.3.1、v0.5.0）の `RJNW_Noto/Earth nav data/apt.dat` と `RJNW_Noto/Earth nav data/+30+130/+37+136.dsf` は、X-Plane 12 Global Airports に収録された [X-Plane Scenery Gateway](https://gateway.x-plane.com/) の空港データを基にしています。改変後の両ファイル全体と対応する空港データのソースには [GNU GPL バージョン 2](LICENSES/GPL-2.0.txt) を適用します。無保証です。
 
 ```text
 1302 gw_credits konoesubaru1995, Nihal  Perera
 ```
 
 hayatky は RJNW の空港定義を抽出し、2基の搭乗橋に自作モデルへの参照を追加しました。DSF では既定の搭乗橋と重複する建物などを除き、既存の空港設備と自作施設の配置を統合しました。変更日、上流の表示、空港定義、コンパイル前の配置データと再変換結果は同梱の `Gateway-source/` にあります。生成処理は `targets/xplane12/bundle.py` です。
+
+v0.5.0 に任意で導入できる追加舗装は、既存の舗装の端を参照して作成しました。`RJNW_ApronGap/Earth nav data/+30+130/+37+136.dsf` と同梱の対応ソースにも GNU GPL バージョン 2 を適用します。
 
 独立した自作の OBJ8 モデルとテクスチャには CC BY-SA 4.0、独立した生成ツールには GPL-3.0-or-later を適用します。X-Plane 本体、ライブラリの参照先の素材、DSFTool は同梱しません。
 

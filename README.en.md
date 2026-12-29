@@ -6,8 +6,15 @@ This project documents how we build editable Blender assets and test airport sce
 
 | Airport | What we tested | Downloads |
 | --- | --- | --- |
-| [Noto Satoyama (RJNW / NTQ)](airports/RJNW/README.en.md) | Eight facilities built from public references, including working jetways at stands 3 and 4 | [Simulator ZIPs v0.3.1](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.1) · [Blender sources, film and music v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) |
-| [Miyako (ROMY / MMY)](#miyako-installation) | Seven facilities rebuilt from a detailed reference model, with four levels of detail each | [MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) · [Simulator ZIPs and Blender sources v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
+| [Noto Satoyama (RJNW / NTQ)](airports/RJNW/README.en.md) | Reworked the Gate 4 corridor, waiting area and night lighting | [Simulator ZIPs v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender sources, film and music v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) |
+| [Miyako (ROMY / MMY)](#miyako-installation) | Rebuilt the terminal arches, glass frontage and waiting area | [Simulator ZIPs v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender sources v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
+
+**[v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0)** includes four simulator packages. We checked the terminals by day and night in both simulators. Jetway operation and the Blender downloads below refer to earlier releases.
+
+| X-Plane 12 | Previous release | v0.5.0 |
+| --- | --- | --- |
+| Miyako · day (v0.2.0) | ![ROMY v0.2.0](docs/images/v0.5.0/ROMY-0.jpg) | ![ROMY v0.5.0](docs/images/v0.5.0/ROMY-1.jpg) |
+| Noto · night (v0.3.1) | ![RJNW v0.3.1](docs/images/v0.5.0/RJNW-0.jpg) | ![RJNW v0.5.0](docs/images/v0.5.0/RJNW-1.jpg) |
 
 ## Noto Satoyama (RJNW)
 
@@ -19,7 +26,7 @@ The [simulator tests](airports/RJNW/POC_REPORT.en.md) used v0.3.0. Only the bund
 
 ## Miyako (ROMY)
 
-[MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) — We tested the working jetways at Gates 1–3 with the A320neo V2 and 737 MAX 8 Passengers. Permission to redistribute the modified stock taxi network remains unconfirmed. [Terms and sources](LICENSING.md).
+[MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) — We tested the working jetways at Gates 1–3 with the A320neo V2 and 737 MAX 8 Passengers. This free add-on is for MSFS 2024 only. We adjusted the stock parking positions and approach paths to align with the jetways. [Terms and sources](LICENSING.md).
 
 We rebuilt the AI-assisted reference model (v0.1.0, about 20.85 million faces) as editable Blender assets for both simulators.
 
@@ -129,10 +136,10 @@ Measured on RTX 5090: **100.56 FPS day** (9.953 ms / 11,199 MiB VRAM) and **103.
 
 ## Miyako installation
 
-[MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) · [X-Plane 12 / Blender v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0)
+[X-Plane 12 / MSFS 2024 v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0)
 
-- **X-Plane 12**: Extract `ROMY_Miyako_XPlane12_v0.2.0.zip` and place the `ROMY_Miyako` folder into `X-Plane 12/Custom Scenery/`. Ensure `SCENERY_PACK Custom Scenery/ROMY_Miyako/` appears above `*GLOBAL_AIRPORTS*` in `scenery_packs.ini`.
-- **Microsoft Flight Simulator 2024** — Quit MSFS and move the old `romy-miyako` outside Community. Extract `romy-miyako_MSFS2024_v0.4.0.zip` and copy only `romy-miyako` into Community. To revert, quit, remove the new folder and restore the backup.
+- **X-Plane 12**: Extract `ROMY_Miyako_XPlane12_v0.5.0.zip` and place the `ROMY_Miyako` folder into `X-Plane 12/Custom Scenery/`. Ensure `SCENERY_PACK Custom Scenery/ROMY_Miyako/` appears above `*GLOBAL_AIRPORTS*` in `scenery_packs.ini`.
+- **Microsoft Flight Simulator 2024** — Quit MSFS and move the old `romy-miyako` outside Community. Extract `romy-miyako_MSFS2024_v0.5.0.zip` and copy only `romy-miyako` into Community. To revert, quit, remove the new folder and restore the backup.
 - **Blender Source Files**: Extract `ROMY_Scenery_Blender_Sources_v0.2.0.zip` to open, inspect, edit, and re-export all 7 clean `.blend` models and PBR textures directly in Blender (relative texture paths verified with 0 missing images).
 
 ---
@@ -171,7 +178,7 @@ Run from the repository root. `tools/pipeline.py` runs using only the Python 3.1
 uv run --no-project python tools/pipeline.py check
 uv run --no-project python tools/pipeline.py plan
 
-# Fetch and verify distributed ROMY.blend (add --all to include videos, audio & v0.2.0 scenery ZIPs)
+# Fetch and verify distributed ROMY.blend (add --all to include videos, audio & all scenery ZIPs)
 uv run --no-project python tools/pipeline.py fetch
 uv run --no-project python tools/pipeline.py verify
 ```

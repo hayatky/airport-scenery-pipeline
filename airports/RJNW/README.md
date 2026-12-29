@@ -8,19 +8,24 @@
 
 [成果・PoC 報告書](POC_REPORT.md) · [画像ギャラリー](images/index.html)
 
-## v0.3.1 の導入方法
+## v0.5.0 の導入と確認範囲
 
-[GitHub Releases v0.3.1](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.1) から、使用するシミュレーター用の ZIP をダウンロードしてください。X-Plane 用には Global Airports から抽出・改変したデータが含まれます。Blender ソース、映像、楽曲は [v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) から入手できます。配布ファイル5件の SHA-256 は [airport.json](airport.json) に記載しています。
+[GitHub Releases v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) からシミュレーターに合う ZIP をダウンロードします。[登録ファイルの SHA-256](airport.json) を照合し、シミュレーターを終了して旧フォルダーを退避してください。同じ空港を置き換える他のアドオンは無効にします。
 
-v0.3.1 では両 ZIP に `LICENSING.md` を追加し、`README_INSTALL.txt` を更新しました。シミュレーターが読み込む X-Plane の66ファイルと MSFS の153ファイルは、実機で確認した v0.3.0 とすべて SHA-256 が一致しました。再梱包後の実機再試験は行っていません。
+- **X-Plane 12** では `RJNW_Noto_XPlane12_v0.5.0.zip` の `RJNW_Noto` を `Custom Scenery` 直下へコピーします。旅客棟前と4番通路下の舗装も使う場合は `RJNW_ApronGap` を別フォルダーのまま隣に置きます。一度起動して終了し、`Custom Scenery/scenery_packs.ini` で上から `RJNW_ApronGap`（任意）、`RJNW_Noto`、`*GLOBAL_AIRPORTS*` の順にします。
+- **MSFS 2024** では `rjnw-noto_MSFS2024_v0.5.0.zip` の `rjnw-noto` だけを使用中の Community 直下へコピーし、`Community/rjnw-noto/manifest.json` を確認して再起動します。試験済みパッケージを維持したため、内部の `package_version` は 0.3.1、`minimum_game_version` は 1.9.37 です。
 
-利用するシミュレーター用の ZIP を展開し、同じ空港を置き換える他のアドオンとの重複を避けてください。
+待合室の座席と床、天窓、外壁、シャッター、固定通路の丸管、手すり、柱脚と夜間の反射光を改修しました。X-Plane では不透明な部材に完全に埋まる旅客棟の面を省きました。
 
-- **X-Plane 12** を終了し、`RJNW_Noto_XPlane12_v0.3.1.zip` の `RJNW_Noto` を `Custom Scenery` に入れます。一度起動して終了し、`Custom Scenery/scenery_packs.ini` で `SCENERY_PACK Custom Scenery/RJNW_Noto/` を `SCENERY_PACK *GLOBAL_AIRPORTS*` より上に置きます。
-- **MSFS 2024** を終了し、`rjnw-noto_MSFS2024_v0.3.1.zip` の `rjnw-noto` を使用中の Community フォルダーに入れます。`Community/rjnw-noto/manifest.json` を確認して再起動します。
-- **Blender** で編集する場合は `RJNW_Scenery_Blender_Sources_v0.3.0.zip` をすべて展開します。各施設の `packed` はモデルと同じ階層に置きます。搭乗橋のアニメーションは `RJNW_Jetway_Rig.blend` で編集できます。
+X-Plane 12のH03本体単独で3番待合室、4番固定通路、柱脚、屋上、昼夜の外観、シャッター斜め移動の抜粋を確認。455〜545 mで建物全体の消失なし。遠距離の細部と全フレームのちらつきは未判定。任意の追加舗装はG03で確認し、H03との併用は未試験。本体66件と追加DSF 1件は各試験入力と相対パス、SHA-256が一致。
 
-## 施設と地形
+MSFS 2024のH03でSDKビルド2回のエラー・警告0件。昼夜の3番待合室、展望部、4番固定通路と支柱、シャッター斜め移動の抜粋を確認。昼の斜材の一部と夜の路面・シャッターは見えにくい。内蔵バージョン0.3.1を維持し、試験した153件と相対パス、SHA-256が一致。
+
+両シムとも搭乗橋の接続操作と再梱包後の実機試験は行っていない。
+
+[v0.3.0 の Blender ソース・映像・楽曲](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) と以下のモデル表・再生成手順は旧モデルの資料です。v0.5.0 の配布物の三角形数は [施設別の表](scenery/README.md) を参照してください。
+
+## 施設と地形（v0.3.0）
 
 AIP Japan の空港標点（WGS84、北緯37.2933333°、東経136.9622222°）、標高718 ft（約218.9 m）、滑走路07の真方位66.77°を基準にしました。地理院地図の航空写真から測った屋根の中心には数 m のずれがあり得ます。高さや一部施設の用途は推定です。
 
@@ -78,7 +83,7 @@ Windows、2560×1440、快晴、セスナ機の俯瞰視点で4秒待機後、12
 
 ## クレジットとライセンス
 
-のと里山空港 © hayatky。自作モデル、画像、文書、Python で合成した楽曲は CC BY-SA 4.0、自作コード（音楽の生成処理を含む）は GPL-3.0-or-later です。X-Plane Scenery Gateway に由来する改変後の `apt.dat` と DSF は GNU GPL 2.0 で提供します。対応するソースと変更記録は X-Plane 用 ZIP の `RJNW_Noto/Gateway-source/` にあります。
+のと里山空港 © hayatky。自作モデル、画像、文書、Python で合成した楽曲は CC BY-SA 4.0、自作コード（音楽の生成処理を含む）は GPL-3.0-or-later です。X-Plane Scenery Gateway に由来する改変後の `apt.dat` と追加舗装を含む両 DSF は GNU GPL 2.0 で提供します。対応するソースと変更記録は各フォルダーの `Gateway-source/` にあります。
 
 ```text
 1302 gw_credits konoesubaru1995, Nihal  Perera

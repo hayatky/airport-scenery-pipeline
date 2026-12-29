@@ -27,9 +27,10 @@ def test_cli_check_passes() -> None:
     assert "ROMY: 80 images and recorded checks OK" in result.stdout
 
 
-def test_cli_plan_outputs_valid_json() -> None:
+@pytest.mark.parametrize("icao", ["ROMY", "RJNW"])
+def test_cli_plan_outputs_valid_json(icao: str) -> None:
     result = subprocess.run(
-        [sys.executable, str(ROOT / "tools/pipeline.py"), "plan", "--airport", "ROMY"],
+        [sys.executable, str(ROOT / "tools/pipeline.py"), "plan", "--airport", icao],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -37,15 +38,22 @@ def test_cli_plan_outputs_valid_json() -> None:
     )
     assert result.returncode == 0, result.stderr
     data = json.loads(result.stdout)
-    assert data["airport"] == "ROMY"
-    assert data["pilot"]["name"] == "tower"
-    assert set(data["pilot"]["sections"]) == {"50", "54"}
-    releases = {"xplane12": "v0.2.0", "msfs2024": "v0.4.0"}
+    assert data["airport"] == icao
+    if icao == "ROMY":
+        assert data["pilot"]["name"] == "tower"
+        assert set(data["pilot"]["sections"]) == {"50", "54"}
+    else:
+        assert len(data["facilities"]) == 8
+    cfg = json.loads((ROOT / "airports" / icao / "airport.json").read_text())
     assert {t["id"] for t in data["targets"]} == {"xplane12", "msfs2024"}
     for target in data["targets"]:
         assert target["status"] == "verified"
         assert target["verified_in_sim"] is True
-        assert target["verified_release"] == releases[target["id"]]
+        assert target["verified_release"] == "v0.5.0"
+        suffix = f"_{target['id']}_{target['verified_release']}.zip".lower()
+        packages = [name for name in cfg["assets"] if name.lower().endswith(suffix)]
+        assert len(packages) == 1
+        assert cfg["asset_releases"][packages[0]] == target["verified_release"]
         assert target["scope"]
 
 

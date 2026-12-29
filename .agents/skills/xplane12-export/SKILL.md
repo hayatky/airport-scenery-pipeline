@@ -64,6 +64,8 @@ description: Convert a QA-passed clean scenery asset into an X-Plane 12 Custom S
 
 ### 4. 実機検証と記録
 
+処理負荷が増えた場合は[暖機と起動間のばらつき](../airport-scenery/references/terminal.md#fps-が落ちたように見える)を先に確認する。任意の舗装と本体を分けて評価する。
+
 [ゲートごとの接続と昼夜の比較](../../../docs/WORKFLOW.md#ゲートごとの接続と昼夜の比較)に従い、撮影用に機体を移動する前に各ゲートの初回接続を確認する。
 
 Windows の Steam では `steam.exe -applaunch 2014780` で起動する。

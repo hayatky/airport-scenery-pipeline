@@ -74,6 +74,18 @@ README やリリースページ用の比較画像・実機スクリーンショ�
    - 公開タグを新規クローンし、`uv run --no-project python tools/pipeline.py fetch --airport <ICAO> --all`、続いて `uv run --no-project python tools/pipeline.py verify --airport <ICAO> --all` を実行する。既存ファイルは再取得されないため、過去の映像・楽曲を含む全登録ファイルを取得でき、SHA-256 が一致したことを確認する。
    - 最後に `git status` が `working tree clean` であり、検証に使ったシミュレーターの残存プロセスが 0 件であることを確認する。
 
+### 試験用と配布用の ZIP の差分を調べる
+
+リポジトリのルートで実行する。両 ZIP 内の全ファイルをメモリに順次展開し、相対パスと SHA-256 を比較する。シムが読むファイルを自動で選別しない。
+
+```sh
+uv run --no-project python tools/compare_scenery_zips.py tested.zip release.zip
+```
+
+- 終了値 0 は全ファイル一致、1 は差分あり（文書だけの場合も含む）、2 は入力エラー。通常は一致数と追加・削除・変更したパスだけを表示する。全ハッシュは `--full` を付けて作業先に保存する。
+- 別に試験した任意パックを配布 ZIP にまとめた場合は `--extra-reference optional.zip` で比較元に追加できる。併用試験の代用にはならない。
+- 差分を確認し、導入文書・ライセンス・対応ソースと実行用ファイルを区別する。MSFS の manifest.json や layout.json は実行用。内部バージョンを変える場合は実機試験前に決める。保持する場合は公開タグとの違いを明記する。実行用が変わったら同一とせず影響範囲を再試験する。ZIP 自体のハッシュ、展開しての導入検査、権利確認は別に行う。
+
 ### Windows で検証記録を点検する
 
 `tools/doctor.py --json` でツールと GUI の状態を確認する。[共通ツールの手順](../../../docs/WORKFLOW.md)に従い、`python -m tools.sim_capture OUT --deploy SOURCE DEST` の結果、SDK ビルドと撮影の `verification.json` を確認する。ログ、画像、Global Airports の抽出結果は作業領域に留め、ドライランと実撮影の結果を区別する。

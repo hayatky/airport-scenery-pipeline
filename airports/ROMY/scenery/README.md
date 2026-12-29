@@ -1,5 +1,7 @@
 # ROMY の横展開計画
 
+[MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) — Gate 1〜3 の可動搭乗橋を A320neo V2 と 737 MAX 8 Passengers で確認しました。既定の経路網を加工した部分の再配布許諾は未確認です。[検証範囲と配布物の照合](jetway/MSFS_TRIAL.md)
+
 [rollout.json](rollout.json) は [inventory.json](../references/inventory.json) のメッシュを含む 51 件と、ROMY.blend で確認したカメラ・照明だけの 90（178 オブジェクト）を一度ずつ分類します。90 は各シムの環境に任せ、書き出しません。比率は参照モデルの三角形数に対する割合です。
 
 |層|件数|三角形数|比率|

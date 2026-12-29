@@ -11,8 +11,8 @@
     "msfs2024": {
       "status": "verified",
       "verified_in_sim": true,
-      "verified_release": "v0.2.0",
-      "scope": "MSFS 2024 1.9.36.0 で全7施設を統合した romy-miyako の昼夜表示を確認"
+      "verified_release": "v0.4.0",
+      "scope": "MSFS 2024 1.9.37.0 の試作6（タグなし）で2機種×3ゲートの接続・格納・再接続を確認。v0.4.0 は実行用143件のパスと SHA-256 が一致。再梱包後の実機再試験なし。着陸後の接続と AI 誘導は未確認。"
     }
   },
   "assets": {
@@ -23,7 +23,8 @@
     "movie/Coral-Air.wav": "5ec6d798139f177d12d6c1e94552a1f525d2a3a44c2c8edebd7131be70b032f2",
     "scenery/ROMY_Miyako_XPlane12_v0.2.0.zip": "59b7c62ac97ee988b77b0ad3286cdeb0a20ea842c7a8f13d0ba307f1d9769e84",
     "scenery/romy-miyako_MSFS2024_v0.2.0.zip": "c209e04ba723bf0a3d11f49790f9a802a6c4bae3877fe5e79375b29983751f7d",
-    "scenery/ROMY_Scenery_Blender_Sources_v0.2.0.zip": "33e42baf5d1657c745137294acc2f7dbc386cbe925a002e309a94ed0c910ee1d"
+    "scenery/ROMY_Scenery_Blender_Sources_v0.2.0.zip": "33e42baf5d1657c745137294acc2f7dbc386cbe925a002e309a94ed0c910ee1d",
+    "scenery/romy-miyako_MSFS2024_v0.4.0.zip": "2c0ff80ebfc969406d0cd082d1ce55d4fb5f4619637eb02d71696a9e13d2d616"
   },
   "pilot": {
     "name": "tower",
@@ -44,6 +45,7 @@
     "movie/Coral-Air.wav": "v0.1.1",
     "scenery/ROMY_Miyako_XPlane12_v0.2.0.zip": "v0.2.0",
     "scenery/romy-miyako_MSFS2024_v0.2.0.zip": "v0.2.0",
-    "scenery/ROMY_Scenery_Blender_Sources_v0.2.0.zip": "v0.2.0"
+    "scenery/ROMY_Scenery_Blender_Sources_v0.2.0.zip": "v0.2.0",
+    "scenery/romy-miyako_MSFS2024_v0.4.0.zip": "v0.4.0"
   }
 }

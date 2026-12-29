@@ -7,7 +7,7 @@ This project documents how we build editable Blender assets and test airport sce
 | Airport | What we tested | Downloads |
 | --- | --- | --- |
 | [Noto Satoyama (RJNW / NTQ)](airports/RJNW/README.en.md) | Eight facilities built from public references, including working jetways at stands 3 and 4 | [Simulator ZIPs v0.3.1](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.1) · [Blender sources, film and music v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) |
-| [Miyako (ROMY / MMY)](#miyako-installation) | Seven facilities rebuilt from a detailed reference model, with four levels of detail each | [Simulator ZIPs and Blender sources v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
+| [Miyako (ROMY / MMY)](#miyako-installation) | Seven facilities rebuilt from a detailed reference model, with four levels of detail each | [MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) · [Simulator ZIPs and Blender sources v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
 
 ## Noto Satoyama (RJNW)
 
@@ -18,6 +18,8 @@ The [simulator tests](airports/RJNW/POC_REPORT.en.md) used v0.3.0. Only the bund
 ![Noto terminal and apron in Blender, X-Plane 12 and MSFS 2024](airports/RJNW/scenery/images/compare_01_overview.jpg)
 
 ## Miyako (ROMY)
+
+[MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) — We tested the working jetways at Gates 1–3 with the A320neo V2 and 737 MAX 8 Passengers. Permission to redistribute the modified stock taxi network remains unconfirmed. [Terms and sources](LICENSING.md).
 
 We rebuilt the AI-assisted reference model (v0.1.0, about 20.85 million faces) as editable Blender assets for both simulators.
 
@@ -120,17 +122,17 @@ Measured on RTX 5090: **100.56 FPS day** (9.953 ms / 11,199 MiB VRAM) and **103.
 
 ### Next Roadmap Topics
 
-- **Animated Jetway PoC (ROMY)**: Phase P0 measurements confirmed both simulators define stock terminal gates as `Gate 1–3` ([details](airports/ROMY/scenery/README.md#phase-p0-の追補検証と監査2026-12-15)). Next steps align gate numbering/parking coordinates first, then test a single native animated jetway without breaking default airport definitions or AI taxi routing.
+- **Miyako jetways** — Test connections after landing and AI routing in MSFS 2024.
 - **Optional Visual Extensions**: Dynamic lights (apron floodlights and blinking tower obstruction beacons), custom ground markings, and library-instanced GSE/foliage props (Layers 2–3 in [rollout.json](airports/ROMY/scenery/rollout.json)).
 
 ---
 
 ## Miyako installation
 
-Download the ZIP archive for your simulator from [GitHub Releases v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0):
+[MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) · [X-Plane 12 / Blender v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0)
 
 - **X-Plane 12**: Extract `ROMY_Miyako_XPlane12_v0.2.0.zip` and place the `ROMY_Miyako` folder into `X-Plane 12/Custom Scenery/`. Ensure `SCENERY_PACK Custom Scenery/ROMY_Miyako/` appears above `*GLOBAL_AIRPORTS*` in `scenery_packs.ini`.
-- **Microsoft Flight Simulator 2024**: Extract `romy-miyako_MSFS2024_v0.2.0.zip` and place the `romy-miyako` folder into MSFS 2024's `Packages/Community/` directory. No stock packages need to be disabled.
+- **Microsoft Flight Simulator 2024** — Quit MSFS and move the old `romy-miyako` outside Community. Extract `romy-miyako_MSFS2024_v0.4.0.zip` and copy only `romy-miyako` into Community. To revert, quit, remove the new folder and restore the backup.
 - **Blender Source Files**: Extract `ROMY_Scenery_Blender_Sources_v0.2.0.zip` to open, inspect, edit, and re-export all 7 clean `.blend` models and PBR textures directly in Blender (relative texture paths verified with 0 missing images).
 
 ---

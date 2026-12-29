@@ -20,6 +20,16 @@ GitHub Releases を含む自作の Blender モデル、画像、映像、文書�
 
 [参考資料](airports/ROMY/references/SOURCES.md)の写真、地図、フォント、商標、各 SDK など第三者の権利は許諾対象外です。個々の資料や製品の利用条件をご確認ください。事実や数値そのものに新たな権利を主張しません。
 
+## 宮古空港 ROMY — MSFS 2024 v0.4.0 / Third-party data
+
+宮古空港の既定の誘導路点・接続関係・駐機場・名称情報を Microsoft Flight Simulator 2024 の SimConnect で取得し、3基の搭乗橋に合わせて駐機位置と進入経路を変更しました。既定の接続関係や灯火設定等を引き継いだ経路網が、SDK でコンパイルした `placement.bgl` に含まれます。取得時の JSON、既定の BGL、SDK 本体は同梱していません。
+
+**この加工済み経路網を再配布する個別の許諾は確認できていません。** 自作物のライセンスは第三者のデータ、商標やその他の第三者の権利には適用されません。再配布や転用の前に適用条件と必要な許諾を確認してください。本パッケージは非公式のアドオンです。
+
+The author obtained Miyako Airport’s default taxiway points, connections, parking and name information through SimConnect in Microsoft Flight Simulator 2024. Parking positions and approaches were adjusted for three jetways. The SDK-compiled `placement.bgl` includes the modified network, retaining default connections and lighting settings. The raw JSON, original simulator BGL and SDK are not included.
+
+**Specific permission to redistribute the modified network has not been confirmed.** The licenses for the author's own work do not cover third-party data, trademarks or other third-party rights. Check the applicable terms and permissions before reuse or redistribution. This is an unofficial add-on.
+
 ## X-Plane Scenery Gateway 由来データ（X-Plane 12 配布パック）
 
 X-Plane 12 用配布パック（例：`ROMY_Miyako_XPlane12_v0.2.0.zip`）に含まれる `Earth nav data/apt.dat` および `Earth nav data/+20+120/+24+125.dsf` のうち Global Airports から引き継いだ配置・ポリゴン（ROMY 305 件、既定搭乗橋と重複建物を除外）は、X-Plane 12 Global Airports / [X-Plane Scenery Gateway](https://gateway.x-plane.com/)（ROMY クレジット：`Nihal Perera`）の派生データです。これらは Global Airports 同梱の `README` / `COPYING` に従い **GNU GPL バージョン 2.0**（[全文](LICENSES/GPL-2.0.txt)）の下で再配布されます（対応する生成処理は `targets/xplane12/bundle.py` で公開しています）。パック内の自作 3D モデル（`objects/ROMY_*.obj`）および自作テクスチャ（`objects/T_ROMY_*.png`）には引き続き CC BY-SA 4.0 を適用します。

@@ -40,11 +40,12 @@ def test_cli_plan_outputs_valid_json() -> None:
     assert data["airport"] == "ROMY"
     assert data["pilot"]["name"] == "tower"
     assert set(data["pilot"]["sections"]) == {"50", "54"}
+    releases = {"xplane12": "v0.2.0", "msfs2024": "v0.4.0"}
     assert {t["id"] for t in data["targets"]} == {"xplane12", "msfs2024"}
     for target in data["targets"]:
         assert target["status"] == "verified"
         assert target["verified_in_sim"] is True
-        assert target["verified_release"] == "v0.2.0"
+        assert target["verified_release"] == releases[target["id"]]
         assert target["scope"]
 
 

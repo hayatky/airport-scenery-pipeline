@@ -1,5 +1,7 @@
 # 宮古空港　ROMY / MMY
 
+[MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) — Gate 1〜3 の可動搭乗橋を A320neo V2 と 737 MAX 8 Passengers で確認しました。既定の経路網を加工した部分の再配布許諾は未確認です。[検証範囲と配布物の照合](scenery/jetway/MSFS_TRIAL.md)
+
 宮古島の宮古空港を、空港の外から搭乗橋まで歩く視点と、滑走路から見渡す視点の両方で制作した Blender シーンです。2026年12月13日制作。公開資料を基にした再現で、時期の異なる写真と推定を含みます。
 
 [v0.2.0 両シム用シーナリー（X-Plane 12 / MSFS 2024）](scenery/README.md)　／　[80枚のギャラリー](images/index.html)　／　[編集用リファレンスモデル](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.1.0/ROMY.blend)　／　[出典と参照部位](references/SOURCES.md)　／　[制作・検証記録](references/REVIEW.md)

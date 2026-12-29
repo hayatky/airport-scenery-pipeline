@@ -7,7 +7,7 @@
 | 空港 | 制作・検証した内容 | ダウンロード |
 | --- | --- | --- |
 | [のと里山空港（RJNW / NTQ）](airports/RJNW/README.md) | 公開資料から8施設を制作し、スポット3・4で可動搭乗橋の接続を確認 | [シミュレーター用 ZIP v0.3.1](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.1) · [Blender ソース・映像・楽曲 v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) |
-| [宮古空港（ROMY / MMY）](#宮古空港の導入方法) | 高精細モデルから7施設を再構築し、各施設に4段階の LOD を設定 | [シミュレーター用 ZIP・Blender ソース v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
+| [宮古空港（ROMY / MMY）](#宮古空港の導入方法) | 高精細モデルから7施設を再構築し、各施設に4段階の LOD を設定 | [MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) · [シミュレーター用 ZIP・Blender ソース v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
 
 ## のと里山空港（RJNW）
 
@@ -18,6 +18,8 @@
 ![のと里山空港の旅客棟とエプロンを Blender、X-Plane 12、MSFS 2024 で比較](airports/RJNW/scenery/images/compare_01_overview.jpg)
 
 ## 宮古空港（ROMY）
+
+[MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) — Gate 1〜3 の可動搭乗橋を A320neo V2 と 737 MAX 8 Passengers で確認しました。既定の経路網を加工した部分の再配布許諾は未確認です。[出所と権利](LICENSING.md)をご確認ください。
 
 AI を活用して制作した高精細なリファレンスモデル（v0.1.0、約2,085万面）を基に、両シミュレーター向けに Blender で編集・保守できるアセットを制作しました。
 
@@ -120,17 +122,17 @@ RTX 5090 環境で昼 **100.56 FPS**（9.953 ms / VRAM 11,199 MiB）・夜 **103
 
 ### 今後の展開（次の検証テーマ）
 
-- **可動搭乗橋 PoC（ROMY）**：P0 実測により両シム既定は `Gate 1〜3` 構成であることを確認済み（[詳細](airports/ROMY/scenery/README.md#phase-p0-の追補検証と監査2026-12-15)）。既定駐機位置との対応方針を定めたうえで、空港定義・AI 経路を壊さないネイティブ可動搭乗橋 1 基から段階検証する。
+- **宮古空港の可動搭乗橋** — MSFS 2024 で着陸後の接続と AI 機の誘導を検証する。
 - **夜景・周辺充実（任意拡張）**：動的ライト（エプロン投光器・点滅航空障害灯）、カスタム路面マーキング、GSE・植生のライブラリインスタンシング配置（[rollout.json](airports/ROMY/scenery/rollout.json) の Layer 2〜3）。
 
 ---
 
 ## 宮古空港の導入方法
 
-[GitHub Releases v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) から対象シミュレーター用の ZIP をダウンロードして展開します。
+[MSFS 2024 v0.4.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.4.0) · [X-Plane 12 / Blender v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0)
 
 - **X-Plane 12**：`ROMY_Miyako_XPlane12_v0.2.0.zip` を展開し、`ROMY_Miyako` フォルダを `X-Plane 12/Custom Scenery/` へ配置します。`scenery_packs.ini` で `SCENERY_PACK Custom Scenery/ROMY_Miyako/` が `*GLOBAL_AIRPORTS*` より上にあることを確認してください。
-- **Microsoft Flight Simulator 2024**：`romy-miyako_MSFS2024_v0.2.0.zip` を展開し、`romy-miyako` フォルダを MSFS 2024 の `Packages/Community/` へ配置します。既定パッケージの無効化は不要です。
+- **Microsoft Flight Simulator 2024** — MSFS を終了し、既存の `romy-miyako` を Community の外へ退避します。`romy-miyako_MSFS2024_v0.4.0.zip` を展開し、`romy-miyako` だけを Community 直下に置きます。復元時は終了後に新しいフォルダーを外し、退避分を戻します。
 - **Blender 編集用ソース**：`ROMY_Scenery_Blender_Sources_v0.2.0.zip` を展開すると、全 7 施設のクリーンな `.blend` ファイルと PBR テクスチャ（相対パス参照・欠損 0 件確認済み）をそのまま Blender で開いて編集できます。
 
 ---

@@ -52,6 +52,8 @@ def check(work, bridge):
         (rest, 0, 0, 0, rest_ground),
         (*bridge.reach(4.99, 2.02, pivot_height).values(), ground),
         (*bridge.reach(*A320_L1).values(), nominal_ground),
+        # MAX 8 measured horizontal offset, nominal door height.
+        (*bridge.reach(12.15, 1.74).values(), nominal_ground),
         (rest - 0.36, 60, 0, 0, -0.2),
         ((rest + maximum) / 2, -30, -45, -2, 0.2),
         (maximum, -60, -95, 0, 0),
@@ -147,6 +149,16 @@ def check(work, bridge):
             for side, label in ((-1, "Left"), (1, "Right")):
                 lower = coords("Hood_" + label + "Lower", lod)
                 upper = coords("Hood_" + label + "Upper", lod)
+                # Preserve a clear pocket for the open forward door. Check
+                # actual evaluated surfaces, including the roof return.
+                inner = min(side * v.x for v in lower + upper)
+                if side == -1:
+                    assert 1.51 < inner < 1.53
+                    assert min(v.x for v in roof) < -1.60
+                    shell = coords("CabShell", lod)
+                    assert min(v.x for v in shell if v.y > contact - 0.01) < -1.69
+                else:
+                    assert 1.08 < inner < 1.10
                 # Check vertical overlap and seating within the fixed throat.
                 assert min(p.y for p in upper) < 12.605 + bridge.extra
                 assert min(p.y for p in lower) < 12.605 + bridge.extra

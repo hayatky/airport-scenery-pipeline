@@ -52,6 +52,9 @@ class CabPart(Parts):
 # The apron camera sees the open aircraft door inside the canopy. Keep the
 # bumper at Contact and surround the threshold with a rigid rubber throat
 # even when the simulator is still blending the six hood channels.
+# The open 737 MAX 8 L1 projects through the nose-side folds. Offset
+# the entire forward jamb along the fuselage, leaving Contact and IK intact.
+NOSE_EXTENSION = 0.43
 RIM = ((4.0, 13.09), (4.65, 13.08), (5.28, 13.19), (5.78, 13.43), (6.26, 13.86))
 
 
@@ -61,13 +64,23 @@ def canopy(parts, lod):
     if lod == 3:
         parts["Hood"].box(0, 12.68, 4, 2.49, 0.84, 2.53, "rubber")
         return
-    # Separate the sill from the circular deck where their top faces overlap.
+    # Extend the forward edge of the sill, bumper and jamb only. The
+    # circular cab and its side windows keep their original dimensions.
     for v in shell.points:
         if 12.23 < v.y < 12.97 and abs(abs(v.x) - 1.225) < 1e-5 and abs(v.z - 4) < 1e-5:
             v.z += 0.004
-    for s in (-1, 1):
-        shell.box(s * 1.16, 12.41, 4, 0.17, 0.39, 2.36, "rubber")
-    shell.box(0, 12.41, 6.27, 2.49, 0.39, 0.18, "rubber")
+        sill = v.y > 12.23 and abs(v.x + 1.225) < 1e-5
+        bumper = v.y > 12.91 and abs(v.x + 1.275) < 1e-5
+        jamb = 12.12 < v.y < 12.34 and abs(v.x + 1.415) < 1e-5
+        if jamb:
+            v.x = -1.415 - max(0, NOSE_EXTENSION - 0.14)
+        elif sill or bumper:
+            v.x -= NOSE_EXTENSION
+    for x in (-1.16 - NOSE_EXTENSION, 1.16):
+        shell.box(x, 12.41, 4, 0.17, 0.39, 2.36, "rubber")
+    shell.box(
+        -NOSE_EXTENSION / 2, 12.41, 6.27, 2.51 + NOSE_EXTENSION, 0.40, 0.18, "rubber"
+    )
     folds = (10, 6, 3)[lod]
     # Overlap the lower and upper leaves around the bend axis. The rear
     # slides inside the fixed throat rather than pulling away under rotation.
@@ -97,6 +110,8 @@ def canopy(parts, lod):
                         if side
                         else a * (1 + d / 1.18)
                     )
+                    if side == -1 or (not side and a == -1.18):
+                        x -= NOSE_EXTENSION
                     z = a if side else 6.21 + d + b
                     if side and a == RIM[-1][0]:
                         z = 6.04 + 0.245 * t + d
@@ -104,10 +119,8 @@ def canopy(parts, lod):
                 rings.append(ring)
             hood.loft(rings, "rubber")
     # The top slides and rises independently of both side hinges.
-    for side in (-1, 1):
-        parts["Hood_Roof"].box(
-            side * 1.105, 13.095, 5.975, 0.117, 1.51, 0.305, "rubber"
-        )
+    for x in (-1.105 - NOSE_EXTENSION, 1.105):
+        parts["Hood_Roof"].box(x, 13.095, 5.975, 0.117, 1.51, 0.305, "rubber")
 
 
 def attach_hood(obj, rig, extra):

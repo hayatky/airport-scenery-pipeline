@@ -7,6 +7,8 @@ description: Convert a QA-passed clean scenery asset into an MSFS 2024 Community
 
 `scenery-asset-qa` に合格したクリーンアセットから、Microsoft Flight Simulator 2024 向けの glTF + LOD XML・COMP テクスチャ・SDK プロジェクト構成を作成し、Windows PC の MSFS 2024 SDK でビルド・実機検証する手順です。
 
+可動搭乗橋を扱う場合だけ、配置を決める前に[駐機場の参照・接続試験・蛇腹の表示確認](references/jetways.md)を読む。
+
 ## 前提と環境
 
 - 入力：`docs/ASSET_SPEC.md` 準拠のクリーンソース（`.blend` および共通 PBR テクスチャ）

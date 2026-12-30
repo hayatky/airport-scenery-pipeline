@@ -1,0 +1,18 @@
+{
+  "asset": "RJSM_LowWing",
+  "guid": "58a98106-7d9e-4ebf-85bf-40a0a4551ad8",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "has_glass": false,
+  "min_size": [28, 12, 3, 0],
+  "materials": {"Opaque": "T_RJSM_LowWing_Opaque"},
+  "lod_materials": [["Opaque"], ["Opaque"], ["Opaque"], ["Opaque"]],
+  "placement": {
+    "lat": 40.69901456,
+    "lon": 141.38825559,
+    "heading": 42,
+    "approximate": true
+  },
+  "verified_in_sim": false
+}

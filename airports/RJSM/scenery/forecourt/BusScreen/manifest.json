@@ -1,0 +1,38 @@
+{
+  "asset": "RJSM_BusScreen",
+  "guid": "82742645-8217-4fd7-91d7-534861a0fece",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "min_size": [
+    21,
+    9,
+    3,
+    0
+  ],
+  "materials": {
+    "Opaque": "T_RJSM_BusScreen_Opaque"
+  },
+  "lod_materials": [
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
+  "placement": {
+    "lat": 40.696321746,
+    "lon": 141.388246833,
+    "heading": 5,
+    "approximate": true
+  },
+  "verified_in_sim": false,
+  "msfs_night_emissive_scale": 4
+}

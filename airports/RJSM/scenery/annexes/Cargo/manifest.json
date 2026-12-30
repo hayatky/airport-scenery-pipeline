@@ -1,0 +1,41 @@
+{
+  "asset": "RJSM_Cargo",
+  "guid": "2522ec09-254b-4364-9f8c-e4a581d970b9",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "min_size": [
+    30,
+    12,
+    4,
+    0
+  ],
+  "materials": {
+    "Opaque": "T_RJSM_Cargo_Opaque",
+    "Glass": "T_RJSM_Cargo_Glass"
+  },
+  "lod_materials": [
+    [
+      "Opaque",
+      "Glass"
+    ],
+    [
+      "Opaque",
+      "Glass"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
+  "placement": {
+    "lat": 40.6964252,
+    "lon": 141.3890391,
+    "heading": 5,
+    "approximate": true
+  },
+  "verified_in_sim": false,
+  "msfs_night_emissive_scale": 4
+}

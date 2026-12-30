@@ -1,0 +1,14 @@
+A
+800
+DSF2TEXT
+DIVISIONS 64
+
+PROPERTY sim/planet earth
+PROPERTY sim/overlay 1
+PROPERTY sim/west 141
+PROPERTY sim/east 142
+PROPERTY sim/south 40
+PROPERTY sim/north 41
+PROPERTY sim/require_object 1/0
+OBJECT_DEF objects/RJSM_BusPost_Opaque.obj
+OBJECT 0 141.388204594 40.696290118 5

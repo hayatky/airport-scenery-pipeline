@@ -1,0 +1,14 @@
+{
+  "survey": {
+    "source": "GSI 5 m laser DEM 2026-12-30. Columns x, rows y, metres in terminal frame. Heights MSL.",
+    "x": [-120,-60,0,36],
+    "y": [-90,-74,-58,-42,-33,-24,-15,0,100],
+    "heights": [[30.2,28.4,27.3,28],[29.8,28.6,27.7,27.5],[29.4,28.6,27.9,27.8],[29.1,28.5,28.1,28.1],[29.1,28.5,28.5,28.3],[29.1,28.6,28.6,28.4],[28.8,28.5,28.7,28.5],[28.5,28.5,28.5,28.5],[28.5,28.5,28.5,28.5]],
+    "assumptions": "Rows y=0 and y=100 extended at centre height across all columns. Outside grid clamp to edge. Preview only."
+  },
+  "stops_y_m": {"1":[56,59],"2":[54,57],"3":[56,59]},
+  "crossings_x_m": {"departure":-16,"arrival":16},
+  "parking_rows": [[-125,-38,43],[-125,-49,43],[-125,-54.3,43],[-125,-65.3,43],[-125,-70.6,43],[-125,-81.1,40],[5,-38,3],[19,-38,9],[-12,-49,16]],
+  "curb_height_m": 0.135,
+  "notes": "Trial dimensions only. All centre lines, stops, exclusion paint and crossings are separate layers. No operational use."
+}

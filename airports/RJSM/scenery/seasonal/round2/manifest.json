@@ -1,0 +1,38 @@
+{
+  "asset": "RJSM_DeckThaw",
+  "guid": "e370d357-9a6e-400d-9dd9-7161faacb04e",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "min_size": [
+    32,
+    14,
+    4,
+    0
+  ],
+  "materials": {
+    "Opaque": "T_RJSM_DeckThaw_Opaque"
+  },
+  "lod_materials": [
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
+  "placement": {
+    "lat": 40.696502,
+    "lon": 141.387777,
+    "heading": 5,
+    "approximate": true
+  },
+  "verified_in_sim": false,
+  "preview_only": true, "deck_origin_z_m": 8.287
+}

@@ -1,0 +1,41 @@
+{
+  "asset": "RJSM_WestUtility",
+  "guid": "0cb9633a-c133-4e0a-a593-5edacc0801b0",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "min_size": [
+    30,
+    12,
+    4,
+    0
+  ],
+  "materials": {
+    "Opaque": "T_RJSM_WestUtility_Opaque",
+    "Glass": "T_RJSM_WestUtility_Glass"
+  },
+  "lod_materials": [
+    [
+      "Opaque",
+      "Glass"
+    ],
+    [
+      "Opaque",
+      "Glass"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
+  "placement": {
+    "lat": 40.6968048,
+    "lon": 141.3855372,
+    "heading": 5,
+    "approximate": true
+  },
+  "verified_in_sim": false,
+  "msfs_night_emissive_scale": 4
+}

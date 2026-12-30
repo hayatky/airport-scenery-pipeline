@@ -1,0 +1,55 @@
+{
+  "candidate": "u",
+  "asset": "RJSM_Terminal",
+  "verified_in_sim": false,
+  "verified_in_sdk": false,
+  "sha256": "24b00f31723dc9bac3d8d09bc6d37d9ce5586342fab279fd9caaaf1b5e6a9f55",
+  "blender": "5.3.1",
+  "profile_family": "showcase_terminal",
+  "triangles": [
+    113062,
+    34030,
+    4914,
+    594
+  ],
+  "materials": [
+    2,
+    2,
+    2,
+    1
+  ],
+  "strict_inspect_asset": true,
+  "strict_inspect_edited_copy": true,
+  "standard_gltf_edited_and_original": true,
+  "ground_F02": {
+    "regions": 4,
+    "max_xy_error_m_less_than": 1e-05,
+    "min_column_dx_m_rounded": [
+      0.225,
+      1.275
+    ],
+    "join_yz_m": [
+      -20.864,
+      0.13
+    ]
+  },
+  "evidence_relative_to_work_terminal": [
+    "u/inspect.json",
+    "edit-u/inspect.json",
+    "u-report.json",
+    "u/walk.json",
+    "u/clearance.json",
+    "u/SHA256SUMS",
+    "u/coordinates.log",
+    "u/budget.json",
+    "u/day.jpg",
+    "u/night.jpg",
+    "u/emission.jpg",
+    "u/lod.jpg",
+    "u/review.jpg"
+  ],
+  "regeneration_matches": {
+    "textures": 10,
+    "gltf_binary_buffers": 4
+  }
+}

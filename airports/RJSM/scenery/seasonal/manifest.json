@@ -1,0 +1,38 @@
+{
+  "asset": "RJSM_SnowStudy",
+  "guid": "3f5f1281-5dbb-40b9-830d-3b89c096dba5",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "min_size": [
+    32,
+    14,
+    4,
+    0
+  ],
+  "materials": {
+    "Opaque": "T_RJSM_SnowStudy_Opaque"
+  },
+  "lod_materials": [
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
+  "placement": {
+    "lat": 40.696502,
+    "lon": 141.387777,
+    "heading": 5,
+    "approximate": true
+  },
+  "verified_in_sim": false,
+  "msfs_night_emissive_scale": 4
+}

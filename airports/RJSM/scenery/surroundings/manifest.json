@@ -1,0 +1,38 @@
+{
+  "asset": "RJSM_Roofline",
+  "guid": "21c122e9-cd31-4c8d-a41c-386d2e7e635d",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "min_size": [
+    32,
+    14,
+    4,
+    0
+  ],
+  "materials": {
+    "Opaque": "T_RJSM_Roofline_Opaque"
+  },
+  "lod_materials": [
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
+  "placement": {
+    "lat": 40.69934067,
+    "lon": 141.38863027,
+    "heading": 312,
+    "approximate": true
+  },
+  "verified_in_sim": false,
+  "msfs_night_emissive_scale": 4
+}

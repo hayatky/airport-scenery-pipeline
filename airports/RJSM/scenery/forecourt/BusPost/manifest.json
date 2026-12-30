@@ -1,0 +1,38 @@
+{
+  "asset": "RJSM_BusPost",
+  "guid": "a56414a9-bfc9-4125-b1df-e47135888363",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "min_size": [
+    21,
+    9,
+    3,
+    0
+  ],
+  "materials": {
+    "Opaque": "T_RJSM_BusPost_Opaque"
+  },
+  "lod_materials": [
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
+  "placement": {
+    "lat": 40.696290118,
+    "lon": 141.388204594,
+    "heading": 5,
+    "approximate": true
+  },
+  "verified_in_sim": false,
+  "msfs_night_emissive_scale": 4
+}

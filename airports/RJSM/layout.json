@@ -1,0 +1,75 @@
+{
+  "icao": "RJSM",
+  "origin": {"lat": 40.703055556, "lon": 141.368333333, "elevation_m": 36.2712, "source": "AIP Japan RJSM AD 2.2 ARP 404211N 1412206E, AD ELEV 119 ft"},
+  "axes": "WGS84, metres, +X east +Y true north +Z up. Ground z=0 is a preview plane only.",
+  "terminal": {
+    "origin_enu_m": [1644, -728, 0],
+    "lat": 40.696502, "lon": 141.387777,
+    "heading_deg": 5,
+    "axes": "+Y apron (005 true), +X east end (095 true), -Y curb, +Z up. Main block footprint centre at grade.",
+    "width_m": 50, "depth_m": 30, "height_m": 12,
+    "foundation_z_m": -0.8,
+    "jetway": {
+      "opening_local_m": [22, 15, 4.5],
+      "pivot_local_m": [22, 45, 4.5],
+      "stand": 2,
+      "status": "One fixed link near east corner; floor and pivot height assumed. Stand association provisional."
+    },
+    "source": "GSI seamlessphoto z18/234027/98576, roof about 110 x 66 px at 0.453 m/px, link ~66 px. Horizontal estimates, height assumed. Canopy excluded."
+  },
+  "ground": {
+    "datum": "Plan XY in metres from ARP. Preview z=0 is local grade. Use site terrain, never AD ELEV as terminal floor.",
+    "terminal_dem_m": {
+      "source": "GSI 5m laser, 2026-12-30 query at terminal lat/lon and local XY",
+      "samples_local_xy_msl_m": [[0,0,28.5],[-25,-15,28.6],[25,-15,28.5],[25,15,28.5],[-25,15,28.4],[0,-15,28.7],[22,15,28.5],[22,45,28.5],[0,100,28.5],[0,-100,27.1]]
+    },
+    "runway": {
+      "source": "RJSM AD 2.12 2025-07-10. Positions lat, lon, threshold elevation ft. CAB parking outline 2024-10 lists length as 3050 m.",
+      "10": [40.7044419444,141.3503780556,114],
+      "28": [40.7019983333,141.3863472222,94],
+      "length_m": 3047, "width_m": 45,
+      "surface": "asphalt concrete"
+    },
+    "taxiways": [
+      {"id":"A","width_m":23,"xy":[[-1505,-147],[-985,-195],[-127,-270],[835,-357],[1485,-414]]},
+      {"id":"B","width_m":23,"xy":[[-1500,351],[-1010,308],[100,209],[952,132],[1505,83]]},
+      {"id":"A5","width_m":55,"xy":[[1510,-116],[1505,-171],[1492,-220],[1481,-365],[1485,-414]]},
+      {"id":"A3","width_m":23,"xy":[[105,9],[-127,-270]]},
+      {"id":"A2","width_m":66,"xy":[[-1040,111],[-985,-195]]},
+      {"id":"A1","width_m":96,"xy":[[-1517,154],[-1505,-147]]},
+      {"id":"B1","width_m":91,"xy":[[-1517,154],[-1500,351]]},
+      {"id":"B2","width_m":23,"xy":[[-1040,111],[-1010,308]]},
+      {"id":"B3","width_m":23,"xy":[[105,9],[100,209]]},
+      {"id":"B5","width_m":23,"xy":[[1510,-116],[1505,83]]},
+      {"id":"A8","width_m":23,"xy":[[1485,-414],[1498,-429],[1517,-450],[1585,-528],[1597,-541],[1612,-552],[1633,-558]]}
+    ],
+    "taxiway_status": "Indicative centre lines only. A8 asphalt concrete, A/B concrete. Cross connections schematic; chart widths are not continuous paving outlines. Width AD 2.8, course from GSI and ADC, no routing.",
+    "apron": {
+      "source": "APDC 2018-12-06 and TCAB 2024-10, cement concrete. SW and centre lines estimated from GSI. Not parking start positions.",
+      "southwest_local_m": [-96,50], "width_m": 180, "depth_m": 130,
+      "stands_local_x_m": {"3":-55,"2":6,"1":66},
+      "pavement_local_m": [[-96,31],[96,31],[96,180],[-96,180]]
+    },
+    "roads": [
+      {"id":"curb_loop","width_m":11,"xy":[[1615,-817],[1502,-808],[1490,-801],[1489,-757],[1493,-747],[1504,-741],[1694,-758],[1700,-764],[1698,-788],[1690,-795],[1615,-817]]},
+      {"id":"entrance","width_m":7,"xy":[[1615,-817],[1614,-848],[1619,-896],[1622,-927]]},
+      {"id":"approach","width_m":14,"xy":[[1477,-950],[1576,-936],[1622,-927],[1730,-888],[1800,-860]]},
+      {"id":"east","width_m":7,"xy":[[1694,-758],[1733,-762],[1753,-790],[1768,-846],[1772,-871]]}
+    ],
+    "parking": [
+      {"id":"P1","xy":[[1511,-750],[1686,-765],[1685,-788],[1620,-810],[1504,-800],[1505,-757]],"cars":283,"bus":5,"accessible":5},
+      {"id":"P2","xy":[[1627,-839],[1746,-793],[1764,-860],[1645,-907]],"cars_approx":200}
+    ],
+    "frontage": [
+      {"id":"west","xy":[[1476,-687],[1547,-694],[1545,-714],[1474,-707]]},
+      {"id":"east","xy":[[1719,-727],[1776,-732],[1774,-750],[1717,-745]]}
+    ],
+    "context": [
+      {"id":"north","xy":[[-1430,410],[-1230,1160],[120,1020],[1210,682],[975,333]]},
+      {"id":"south","xy":[[-1310,-300],[850,-492],[1200,-674],[-1180,-533]]},
+      {"id":"woods","xy":[[-2400,950],[-1920,1200],[-1660,920],[-1630,-175],[-2040,-260]]},
+      {"id":"lake","xy":[[-2730,1210],[-2320,1210],[-2510,850],[-2730,530]]}
+    ],
+    "status": "GSI photo interpretation; roads, parking, frontage and broad landscape zones approximate. Parking counts are nominal. No security or internal layout."
+  }
+}

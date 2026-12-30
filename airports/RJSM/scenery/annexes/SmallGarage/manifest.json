@@ -1,0 +1,41 @@
+{
+  "asset": "RJSM_SmallGarage",
+  "guid": "8b566c87-09d1-4665-b754-419ff55debfd",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "min_size": [
+    30,
+    12,
+    4,
+    0
+  ],
+  "materials": {
+    "Opaque": "T_RJSM_SmallGarage_Opaque",
+    "Glass": "T_RJSM_SmallGarage_Glass"
+  },
+  "lod_materials": [
+    [
+      "Opaque",
+      "Glass"
+    ],
+    [
+      "Opaque",
+      "Glass"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
+  "placement": {
+    "lat": 40.69669388,
+    "lon": 141.38659227,
+    "heading": 5,
+    "approximate": true
+  },
+  "verified_in_sim": false,
+  "msfs_night_emissive_scale": 4
+}

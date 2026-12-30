@@ -1,0 +1,38 @@
+{
+  "asset": "RJSM_BusRoof",
+  "guid": "49147f70-7859-491a-aeeb-e13b721fbc28",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "min_size": [
+    21,
+    9,
+    3,
+    0
+  ],
+  "materials": {
+    "Opaque": "T_RJSM_BusRoof_Opaque"
+  },
+  "lod_materials": [
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
+  "placement": {
+    "lat": 40.696296,
+    "lon": 141.388243873,
+    "heading": 5,
+    "approximate": true
+  },
+  "verified_in_sim": false,
+  "msfs_night_emissive_scale": 4
+}

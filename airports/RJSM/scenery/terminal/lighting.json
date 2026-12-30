@@ -1,0 +1,11 @@
+{
+  "reference": "RJSM terminal, local metres, down -Z, estimated LOD0 fixture centres",
+  "verified_in_sim": false,
+  "ground_overlay": false,
+  "light_objects": false,
+  "rows": [
+    {"name":"CanopyStrip", "x":[17.51,12.39,7.27,2.15,-2.97,-8.09], "y":20.84, "z":3.566},
+    {"name":"WestStrip", "x":[-12.86,-17.34,-21.82], "y":20.78, "z":3.55},
+    {"name":"StreetLight", "x":[-30,-22.5,-15,-7.5,0,7.5,15,22.5,30], "y":-18.6, "z":2.89}
+  ]
+}

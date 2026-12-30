@@ -1,0 +1,13 @@
+{
+  "asset": "RJSM_Terminal",
+  "guid": "0ea66e32-c756-4777-b586-12af9d9945f6",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "showcase_terminal",
+  "min_size": [35, 15, 4, 0],
+  "materials": {"Trim": "T_RJSM_Terminal_Trim", "Glass": "T_RJSM_Terminal_Glass"},
+  "lod_materials": [["Trim","Glass"],["Trim","Glass"],["Trim","Glass"],["Trim"]],
+  "placement": {"lat": 40.696502, "lon": 141.387777, "heading": 5, "approximate": true},
+  "msfs_night_emissive_scale": 10,
+  "verified_in_sim": false
+}

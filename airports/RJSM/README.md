@@ -6,6 +6,18 @@
 
 ## 再開するとき
 
+### 第5回　周辺景観の追加候補
+
+2026年12月31日07:07〜14:24 JST、実機確認と復元まで7時間17分。並行作業は重複計上せず、以後は集計です。民間区画169fd1aを維持し、XP12はArc D・Gable D・East C、MSFSはArc B・West Bで統合試験を行いました。[代表画像](work/base05/ground/local-only/board01/index.md)は静止画です。[10・28から駐機位置までの連続試験](work/base05/ground/integrated.md)は操作支援で両シムとも実施しました。地表は[両シムとも既定を維持](scenery/ground/base05/README.md)します。
+
+[昼飛行の抜粋・基地地区ZIP単独の確認範囲](work/base05/ground/day13.md)を記録しました。単独のXP03・MS02は薄暮の移動撮影までで、飛行は民間との統合構成です。XP広角FPSの初回低下は4起動で再現せず、MSの主塔は水色棟が残り不採用です。MSのBowは統合時に表示され、起動差は原因未確定です。[採否表](work/base05/ground/coverage.md)で未確認事項を確認してください。追加候補は既存の民間ZIPに含みません。
+
+**夜間28・初回**　[初回の記録](work/base05/ground/night01.md) ｜ [夜間比較画像](work/base05/ground/local-only/night01/RJSM-night28-first.jpg)。XPはGate 2で既存機と重なり、正常駐機は不成立です。橋は操作していません。MSFSは支援復旧で2回中断し、再配置せずGate 1に到達しました。既定橋の自動接続と操作後の退避を確認しました。
+
+**夜間28・再試験**　[比較画像](work/base05/ground/local-only/night02/RJSM-night28-retry.jpg) ｜ [記録と判定範囲](work/base05/ground/night02.md)。XPはGate 2の約82 m手前で中断し、再開後は重複なく駐機しました。橋は3回目で伸長、4回目で退避しました。MSFSは進入からGate 1停止まで無中断で、既定橋の自動接続と退避を確認しました。両シムとも再配置はありません。
+
+**次回の再開地点**　[公開候補3件のSHA-256](work/base05/final/SHA256SUMS)と[全域採否](work/base05/ground/coverage.md)から再開します。[XP03](work/base05/final/RJSM-base-xp.zip)はArc D・Gable D・East C、[MS02](work/base05/final/RJSM-base-msfs.zip)はArc B・West B、[編集用Blender](work/base05/final/RJSM-base-Blender.zip)はこの5例のみです。民間ZIPとは別で、未公開です。次の実機確認はGate 2の空きと記録処理を事前に確認し、XP夜間28の無中断到着を優先します。
+
 ### 第4回の公開準備
 
 2026年12月30日21:40 JSTに開始し、31日00:28時点で実績は約2時間48分です。最終差分監査を含めると約2時間50分の見込みです。並行作業の重複計上、レンダー待ちの控除はありません。00:23:55に両シムの停止と復元を確認しました。正式公開・配布登録はしていません。

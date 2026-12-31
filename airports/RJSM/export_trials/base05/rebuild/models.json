@@ -1,0 +1,304 @@
+{
+  "arc-d": {
+    "blend_sha256": "deb77e5ae14f6ada3e921de2a3a3dd52cc70efff8609815bc222b9d47f5c7aef",
+    "textures": {
+      "T_RJSM_B05MainArc_Opaque_BaseColor.png": "2bce939dc78cbcd4a0503529eb71f8088c211dc322f8cfaf20d6aba0aadf3b42",
+      "T_RJSM_B05MainArc_Opaque_Emissive.png": "d69112264db6c2c1b6f6bc930b7d7cf38c27a4fead1b5000259265c5405c66ef",
+      "T_RJSM_B05MainArc_Opaque_Metallic.png": "6a8b242822aab6d0244c793f3ea37db504cc788d64a5b98e977dbb0cdda8f8b7",
+      "T_RJSM_B05MainArc_Opaque_Normal.png": "cb81adaf396253742fbe6aa93168bd7bacff2d976365e2d2f6bc014947984875",
+      "T_RJSM_B05MainArc_Opaque_Roughness.png": "af85e4a826da41dff94400477932286709e5669106e59bc5409f5015fa31e6ff"
+    },
+    "manifest": {
+      "asset": "RJSM_B05MainArc",
+      "guid": "9de4f0a3-85e3-4b75-9427-2889f9950f0f",
+      "profile": "building",
+      "materials": {
+        "Opaque": "T_RJSM_B05MainArc_Opaque"
+      },
+      "min_size": [
+        32,
+        14,
+        4,
+        0
+      ],
+      "lod_materials": [
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ]
+      ],
+      "msfs_night_emissive_scale": 4,
+      "placement": {
+        "lat": 40.69898524,
+        "lon": 141.37096018,
+        "heading": 5
+      },
+      "instances": [
+        {
+          "lat": 40.69898524,
+          "lon": 141.37096018,
+          "heading": 5
+        }
+      ],
+      "verified_in_sim": false
+    },
+    "probe": {
+      "RJSM_B05MainArc_LOD0.bin": "3fdc615a07dba2ff86d37ae21c20ba8ba3ce718c2a09e27ba78276dc92417ba3",
+      "RJSM_B05MainArc_LOD1.bin": "edf66e773557466fb3067dcb9d7231d2f2eb50302fa4cfe74d007905f9580b7d",
+      "RJSM_B05MainArc_LOD2.bin": "7d1c592b4c7a623b6abe8ab6e7bda8fca9609c3b2e4da86d239f7599beb41ed7",
+      "RJSM_B05MainArc_LOD3.bin": "83e785cd7034ec4127140514c518acc0e3f48844ff7a429c60c85227bef9cc11"
+    }
+  },
+  "gable-d": {
+    "blend_sha256": "1f815bfbf68b72b768fb6080600388833548831a7eebc82bd9a23faef2c67a20",
+    "textures": {
+      "T_RJSM_B05MainGable_Opaque_BaseColor.png": "6b510bde16acfe812361d40561a9055eb5fa64dd59962b1ba2acac25290955bb",
+      "T_RJSM_B05MainGable_Opaque_Emissive.png": "d69112264db6c2c1b6f6bc930b7d7cf38c27a4fead1b5000259265c5405c66ef",
+      "T_RJSM_B05MainGable_Opaque_Metallic.png": "6a8b242822aab6d0244c793f3ea37db504cc788d64a5b98e977dbb0cdda8f8b7",
+      "T_RJSM_B05MainGable_Opaque_Normal.png": "cb81adaf396253742fbe6aa93168bd7bacff2d976365e2d2f6bc014947984875",
+      "T_RJSM_B05MainGable_Opaque_Roughness.png": "af85e4a826da41dff94400477932286709e5669106e59bc5409f5015fa31e6ff"
+    },
+    "manifest": {
+      "asset": "RJSM_B05MainGable",
+      "guid": "2c84de5a-4a71-4596-98b6-e68f443998e1",
+      "profile": "building",
+      "materials": {
+        "Opaque": "T_RJSM_B05MainGable_Opaque"
+      },
+      "min_size": [
+        32,
+        14,
+        4,
+        0
+      ],
+      "lod_materials": [
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ]
+      ],
+      "msfs_night_emissive_scale": 4,
+      "placement": {
+        "lat": 40.69976869,
+        "lon": 141.36080777,
+        "heading": 5
+      },
+      "instances": [
+        {
+          "lat": 40.69976869,
+          "lon": 141.36080777,
+          "heading": 5
+        }
+      ],
+      "verified_in_sim": false
+    },
+    "probe": {
+      "RJSM_B05MainGable_LOD0.bin": "2ca1212528fad1e8701d85d6c0f4a5e730cd94ae66a8e382f20b1c4b5caf4af2",
+      "RJSM_B05MainGable_LOD1.bin": "84a4b6e2e4bef6346a6be3858bfb874bd1c0efdd19f7942935ec80b5c0e60bbd",
+      "RJSM_B05MainGable_LOD2.bin": "b4b1d926d57ad289e16dd98631e2488c1936792a86b3f0300ceb774e706f67b3",
+      "RJSM_B05MainGable_LOD3.bin": "f339a497b7dace26683a936fc70a71adfe948ff7d056ade12553f4c75f0c7583"
+    }
+  },
+  "east-c": {
+    "blend_sha256": "9e2f867f567dafe5c70c8c8a8caef2b4e02be9bcfc2c8d4e591da52440f02bef",
+    "textures": {
+      "T_RJSM_B05MainEast_Opaque_BaseColor.png": "ddb2b93ee262f51906a96f7651a2a5c390c361b05fa7ff99b6ed97ba0e15303f",
+      "T_RJSM_B05MainEast_Opaque_Emissive.png": "d69112264db6c2c1b6f6bc930b7d7cf38c27a4fead1b5000259265c5405c66ef",
+      "T_RJSM_B05MainEast_Opaque_Metallic.png": "6a8b242822aab6d0244c793f3ea37db504cc788d64a5b98e977dbb0cdda8f8b7",
+      "T_RJSM_B05MainEast_Opaque_Normal.png": "cb81adaf396253742fbe6aa93168bd7bacff2d976365e2d2f6bc014947984875",
+      "T_RJSM_B05MainEast_Opaque_Roughness.png": "af85e4a826da41dff94400477932286709e5669106e59bc5409f5015fa31e6ff"
+    },
+    "manifest": {
+      "asset": "RJSM_B05MainEast",
+      "guid": "7dc695d8-bb2b-4da7-8270-735f9c1b79fe",
+      "profile": "building",
+      "materials": {
+        "Opaque": "T_RJSM_B05MainEast_Opaque"
+      },
+      "min_size": [
+        32,
+        14,
+        4,
+        0
+      ],
+      "lod_materials": [
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ]
+      ],
+      "msfs_night_emissive_scale": 4,
+      "placement": {
+        "lat": 40.698706092,
+        "lon": 141.37707769,
+        "heading": 5
+      },
+      "instances": [
+        {
+          "lat": 40.698706092,
+          "lon": 141.37707769,
+          "heading": 5
+        }
+      ],
+      "verified_in_sim": false
+    },
+    "probe": {
+      "RJSM_B05MainEast_LOD0.bin": "176bc4c9ea94a807322b04a7fe0539bc93e29d0e76551756c9c5cdbdeded294b",
+      "RJSM_B05MainEast_LOD1.bin": "d701229abac1427a83846e95c7990666c6eb23916823cb242a53e22d2eedb959",
+      "RJSM_B05MainEast_LOD2.bin": "35b701781d67b00560490c6daf5a3308d5754849a84633e585894a7a3f3790a9",
+      "RJSM_B05MainEast_LOD3.bin": "24bb33d329b19270553f5c29c6c7dacca0288476aa2648ec52a59ea95a0b0e91"
+    }
+  },
+  "arc-b": {
+    "blend_sha256": "040d148ef53bc96da242c87b0728e8cd778e2b75da65ef36e652719dbbac461d",
+    "textures": {
+      "T_RJSM_B05MainArc_Opaque_BaseColor.png": "2bce939dc78cbcd4a0503529eb71f8088c211dc322f8cfaf20d6aba0aadf3b42",
+      "T_RJSM_B05MainArc_Opaque_Emissive.png": "d69112264db6c2c1b6f6bc930b7d7cf38c27a4fead1b5000259265c5405c66ef",
+      "T_RJSM_B05MainArc_Opaque_Metallic.png": "6a8b242822aab6d0244c793f3ea37db504cc788d64a5b98e977dbb0cdda8f8b7",
+      "T_RJSM_B05MainArc_Opaque_Normal.png": "cb81adaf396253742fbe6aa93168bd7bacff2d976365e2d2f6bc014947984875",
+      "T_RJSM_B05MainArc_Opaque_Roughness.png": "af85e4a826da41dff94400477932286709e5669106e59bc5409f5015fa31e6ff"
+    },
+    "packed": {
+      "T_RJSM_B05MainArc_Opaque_ALBD.png": "ff4fa45c82065f9871f2b22a335f78d563ea842a9a7c7a87a97e75c3feb23129",
+      "T_RJSM_B05MainArc_Opaque_COMP.png": "cccd6d9a41d2d32da66bf1ed42f22b942c5e0e22ef13570851673177dd41a0c1",
+      "T_RJSM_B05MainArc_Opaque_EMIS.png": "d69112264db6c2c1b6f6bc930b7d7cf38c27a4fead1b5000259265c5405c66ef",
+      "T_RJSM_B05MainArc_Opaque_NORM.png": "34b0b7731359da0065b4ebb709573585429c5b7ab66d64724d170a219ec3d867"
+    },
+    "manifest": {
+      "asset": "RJSM_B05MainArc",
+      "guid": "9de4f0a3-85e3-4b75-9427-2889f9950f0f",
+      "profile": "building",
+      "materials": {
+        "Opaque": "T_RJSM_B05MainArc_Opaque"
+      },
+      "min_size": [
+        32,
+        14,
+        4,
+        0
+      ],
+      "lod_materials": [
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ]
+      ],
+      "msfs_night_emissive_scale": 4,
+      "placement": {
+        "lat": 40.69898524,
+        "lon": 141.37096018,
+        "heading": 5
+      },
+      "instances": [
+        {
+          "lat": 40.69898524,
+          "lon": 141.37096018,
+          "heading": 5
+        }
+      ],
+      "verified_in_sim": false
+    },
+    "probe": {
+      "RJSM_B05MainArc_LOD0.bin": "aec9d5bd9e9ded57b77f942bbddf8b71a5c6d2b88a18600ea52cccdd620b3adb",
+      "RJSM_B05MainArc_LOD1.bin": "b476b4c7eb76ef42ffd2d8654536a331a6d2a2dd145806cef2248e5c3229dac9",
+      "RJSM_B05MainArc_LOD2.bin": "d881dd7922f0d3ad1ca704e74a4261bdbc0a5ffe01bf69f412eeae9d8dd959b4",
+      "RJSM_B05MainArc_LOD3.bin": "83e785cd7034ec4127140514c518acc0e3f48844ff7a429c60c85227bef9cc11"
+    }
+  },
+  "west-b": {
+    "blend_sha256": "50fce9ba282866d082d088716a203e0f28abc3a0b16435f55a8292994120737a",
+    "textures": {
+      "T_RJSM_B05ContextWest_Opaque_BaseColor.png": "563a1925c118057492768c5e96bd5431c78e14a513c22aa8ede2d89311dc8f8c",
+      "T_RJSM_B05ContextWest_Opaque_Emissive.png": "d69112264db6c2c1b6f6bc930b7d7cf38c27a4fead1b5000259265c5405c66ef",
+      "T_RJSM_B05ContextWest_Opaque_Metallic.png": "20eb515d51756a69c67f5728b5aa4d3ea046f35e62e3e15eb40cc87cd1b87ef2",
+      "T_RJSM_B05ContextWest_Opaque_Normal.png": "afe4ab497f0083b64e8b6346d15ca12366b7eb82c4a7324c7549c20118f6aa3e",
+      "T_RJSM_B05ContextWest_Opaque_Roughness.png": "38ea1f3e731fd03e27c92975911cdd7f81bcdef682772be9473db268fc20125d"
+    },
+    "packed": {
+      "T_RJSM_B05ContextWest_Opaque_ALBD.png": "6a2692040cf1c2b06d9f6c18606e4fcba99386e010ae6086c49124a62246aa98",
+      "T_RJSM_B05ContextWest_Opaque_COMP.png": "07987468925c7879efd644650bc93ead79e5c8481db3006eb4d730ce82b710b9",
+      "T_RJSM_B05ContextWest_Opaque_EMIS.png": "d69112264db6c2c1b6f6bc930b7d7cf38c27a4fead1b5000259265c5405c66ef",
+      "T_RJSM_B05ContextWest_Opaque_NORM.png": "ec022faa1beeb56c9b4d06fd78bb17ee3bccae79d5f88a4e2cbfd1392f752b9d"
+    },
+    "manifest": {
+      "asset": "RJSM_B05ContextWest",
+      "guid": "eb3f81f0-5844-472c-a405-a4f118a403ae",
+      "profile": "building",
+      "materials": {
+        "Opaque": "T_RJSM_B05ContextWest_Opaque"
+      },
+      "min_size": [
+        30,
+        14,
+        4,
+        0
+      ],
+      "lod_materials": [
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ],
+        [
+          "Opaque"
+        ]
+      ],
+      "has_glass": false,
+      "placement": {
+        "lat": 40.69992141,
+        "lon": 141.35909244,
+        "heading": 5
+      },
+      "instances": [
+        {
+          "lat": 40.69992141,
+          "lon": 141.35909244,
+          "heading": 5
+        }
+      ],
+      "verified_in_sim": false
+    },
+    "probe": {
+      "RJSM_B05ContextWest_LOD0.bin": "c6ca1729f0173c3b675f7b1be7b01e91d160d4373c0590273aa090fa69f33f06",
+      "RJSM_B05ContextWest_LOD1.bin": "dfd6f40d76554875ff3270d74c2187a12301ff1e70d9a979d45636790dbc88cb",
+      "RJSM_B05ContextWest_LOD2.bin": "d26ae274bb9aa96561de58a86773db711fddd70be5435116e3ebcb0d685bbfb0",
+      "RJSM_B05ContextWest_LOD3.bin": "1622ffd2f332cb30e356981c2a03ca4633e581e517940fca032444ec42f669cc"
+    }
+  }
+}

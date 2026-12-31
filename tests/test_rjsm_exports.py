@@ -114,3 +114,28 @@ def test_bare_access_requires_shared_lamp_but_not_removed_models():
     assert placements == [(rows[1], scene[1])]
     with pytest.raises(ValueError, match="Lamp"):
         list(select_furniture(rows, scene, {}, True, set()))
+
+
+def test_base_overlay_private_references(monkeypatch):
+    from pathlib import Path
+
+    from airports.RJSM.export_trials.base05 import integrate
+
+    monkeypatch.setattr(integrate.getpass, "getuser", lambda: "fictional_pilot")
+    monkeypatch.setattr(Path, "home", lambda: Path("dummy_profile"))
+    for sample in (
+        "author FICTIONAL_PILOT",
+        "saved by dummy_profile",
+        "/Users/demo/scratch",
+        "/home/demo/export",
+        "/Volumes/mock/overlay",
+        "D:/test/model",
+        r"C:\Temp\mesh",
+        r"\\sample-host\share\model",
+        "file:///example/overlay",
+    ):
+        for encoding in ("utf-8", "utf-16le"):
+            with pytest.raises(ValueError) as exc:
+                integrate.check_payload(sample.encode(encoding))
+            assert sample not in str(exc.value)
+    integrate.check_payload(b"OBJECT_DEF objects/RJSM_B05MainArc_Opaque.obj")

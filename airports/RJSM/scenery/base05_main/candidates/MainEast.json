@@ -1,0 +1,33 @@
+{
+  "asset": "RJSM_B05MainEast",
+  "guid": "7dc695d8-bb2b-4da7-8270-735f9c1b79fe",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "min_size": [
+    32,
+    14,
+    4,
+    0
+  ],
+  "materials": {
+    "Opaque": "T_RJSM_B05MainEast_Opaque"
+  },
+  "lod_materials": [
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
+  "verified_in_sim": false,
+  "msfs_night_emissive_scale": 4,
+  "study_only": true
+}

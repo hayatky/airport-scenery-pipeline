@@ -1,0 +1,38 @@
+{
+  "asset": "RJSM_B05MainGable",
+  "guid": "2c84de5a-4a71-4596-98b6-e68f443998e1",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "min_size": [
+    32,
+    14,
+    4,
+    0
+  ],
+  "materials": {
+    "Opaque": "T_RJSM_B05MainGable_Opaque"
+  },
+  "lod_materials": [
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
+  "verified_in_sim": false,
+  "msfs_night_emissive_scale": 4,
+  "placement": {
+    "lat": 40.69976869,
+    "lon": 141.36080777,
+    "heading": 5,
+    "approximate": true
+  }
+}

@@ -374,3 +374,146 @@ MSFSはSign05 A、XPはlit03を含むNoto04、編集用はrc05を選択した。
 shasum -a 256 RJSM-Blender.zip RJSM-msfs.zip RJSM-xp.zip > SHA256SUMS
 shasum -a 256 -c SHA256SUMS
 ~~~
+
+## Base05　民間5パックとMSFS民間パッケージを維持する比較試験
+
+追加外観の配置は初期無効。候補ごとの試験指定だけを読み、既定の上に重ねない。民間の固定ZIPは変更しない。以下はリポジトリ直下から実行し、出力先は未使用の名前にする。CIVIL は民間45モデルの XML がある modelLib、BLENDER は Blender 5.3.1、DSFTOOL は DSFTool 2.4.0-b1。公式変換用には保存し直していない Blender 4.5.17 入力を渡す。
+
+~~~sh
+R=airports/RJSM
+O=$R/work/base05/export
+M=airports.RJSM.export_trials.base05
+uv run python -m "$M.build" "$O/arc02.json" "$O/arc02-new" "$CIVIL" "$BLENDER" "$DSFTOOL"
+uv run python -m "$M.arc" "$O/arc02-new" "$O/query02" "$REPORT" "$DSFTOOL" "$O/xp-arc01-new"
+~~~
+
+arc02.json は以下の形式。試験指定は export からの相対パス。main02 は MainArc と MainBow、vault02 は MainVault、context02 は context/ready02 の ContextCourt を各モデル1項目で指定する。main01 と context01 は ready01 の方向・変換検査用。MSFS単独は `uv run python -m "$M.ms_only" "$O/main02" "$O/ms-main02-new"` とし、出力の windows.md を使う。SDK検査と実機採用は別に判断する。
+
+~~~json
+{"package":"rjsm-b05-arc02","models":[{"ids":["RJSM_B05MainArc"],"source":"../main/ready02/RJSM_B05MainArc","manifest":"../main/ready02/RJSM_B05MainArc/manifest.json","placements":"../main/placements.json"}]}
+~~~
+
+query02 は survey.py、limit.py と selection.json（layout.json の origin と main、context の placements.json を順に連結した rows）。REPORT は Windows で停止中に全下位タイルを Global Airports、標準地形の順で limit.py に渡した結果。下位構成が変わったら再評価する。既定行・素材を同梱しない。[XPの除外仕様](https://developer.x-plane.com/article/dsf-usage-in-x-plane/)に沿い、対象の1頂点を含む矩形を単精度でも確認する。隣のファサードは別部品でも視覚的に連動し得る。[試験手順](export_trials/base05/arc.md)のAで主部のみの消失を確認するまでBを入れない。いずれも民間5件の下、Global Airportsの上。通常の build 出力に除外はないため、そのまま導入しない。
+
+SouthTone はXP不採用。MSFSだけの検討には ground/a/msfs を新規先へコピーし、同梱 export_projected.py の --probe と公式変換を分ける。それぞれ `uv run python -m "$M.ground" "$COPY" "$GLTF"` で元GLB・ALBD・変換先の透過を確認。建物との同梱なし。
+
+MainGable は上の arc02.json のモデル名を RJSM_B05MainGable、パッケージを rjsm-b05-gable01、入力を ../main/survey/ready01/RJSM_B05MainGable、配置を ../main/survey/placements.json に変更して独立に build する。続いて `uv run python -m "$M.gable" "$O/gable01" "$O/../main/survey/placements.json" "$O/gable01-offline"`。XP は全下位照合だけ、MSFS は公式変換・SDK検査だけに使用する。
+
+### Base05 南側の比較
+
+arc02.json の ready02 とパッケージ末尾の arc02 をそれぞれ ready03・arc03、ready04・arc04 に置換して別の新規先へ build する。以下の各出力先は未使用時のみ指定する。
+
+~~~sh
+uv run python -m "$M.arc03" "$O/xp-arc01" "$O/arc03" "$O/xp-arc03" "$O/ms-arc03"
+uv run python -m "$M.arc04" "$O/xp-arc03" "$O/arc04" "$O/xp-arc04"
+uv run python -m "$M.ms_arc" "$O/arc03" "$O/ms-arc-ab02"
+~~~
+
+XPは同名排他、Dは xp-arc04/handoff のみ渡す。MSFSは[専用手順](export_trials/base05/ms_arc.md)でAを先に確認。中央40×20 mの3建物属性に限定し、AはModelLibなし・KTX2 0件を検査する。Bは同じPolygonとArc03 1件。北、SouthToneを含めない。Gableは gable01-offline の試験指定と limit.py、survey.py を使い、停止中に gable_reason.py へ同一の全下位ダンプを順に渡す。誤差幅を除外指定に転用しない。
+
+ContextWest は context/west/ready01/RJSM_B05ContextWest と context/west/west.json を独立指定し、rjsm-b05-west01 として build する。続いて `uv run python -m "$M.ms_arc" --west "$O/west01" "$O/ms-west01"` で[公式変換と排他試験の入力](export_trials/base05/ms_west.md)を生成する。Aは中央20×10 mだけ、Bは同じ除外と1棟。Arc、Gable、XP、地表の追加分を含めない。
+
+Gable は `uv run python -m "$M.ms_arc" --gable "$O/gable01" "$O/ms-gable-ab01"`。Westと別に生成し、同時に試さない。XPは `uv run python -m "$M.xp_single" "$O/gable01" "$O/gable-query02" "$REASON" "$DSFTOOL" "$O/xp-gable-a01"` で保留先を作る。REASON は windows-gable-query02 の reason.txt。実行対象は別先 xp-gable-a02 の同一A.zipだけ。check_gable.py で展開先・導入先のDSFと下位2タイルの診断2件を照合する。
+
+MainEast は main/east/ready01 と main/east/placements.json を指定し、パッケージ名 rjsm-b05-east01、build の --smoke 限定。検討用manifestには配置がないため東北位置をARPから換算し、作業先だけに記入。east-query01 の east_query.py で全下位を読み、出力を確認後、xp_single に east01、east-query01、結果テキスト、DSFTool、新規先の順で渡す。合成入力の出力は導入不可。[比較視点](export_trials/base05/east.md)を参照。
+
+ContextLight は context/ne/ready01/RJSM_B05ContextLight と context/ne/light.json を使用し、パッケージ名を rjsm-b05-light01 に限定する。build の引数は試験JSON、新規出力先、民間modelLib、Blenderの順。DSFToolは不要。MSFSだけの handoff で[公式変換とSDK検査](export_trials/base05/light.md)を行う。[追加写真の6視点](export_trials/base05/light_views.json)は既定の重複・道路・林・舗装を確認するための目標値であり、配置保留中は民間のみで使う。
+
+### Base05　09:09以降の再開
+
+XPは xp-gable-b01 のBのみ、xp-east-ab01 のAとBをそれぞれ独立に扱う。xp_single のGable B用引数は gable01、xp-gable-a02、windows-gable-query02/reason.txt、DSFTool、新規作業先。Eastは east01、east-query01、windows-east-query01/result.txt、DSFTool、新規作業先。実測の出力が変われば再審査する。各引渡し先の check_single.py にモード、展開先、全下位ダンプを渡して展開先と導入先を照合し、東のBはAで周辺が残った場合だけ比較する。合成入力の結果は使用しない。
+
+MSFS Gable Aは取得済みのSDK・試験時の配置BGLハッシュが一致した。これはビルドしたファイルの同一性を示す。[SDKのPolygon属性](https://docs.flightsimulator.com/msfs2024/flighting/content-configuration/environment/scenery-objects/scenery-xml-properties/)では航空画像由来の自動生成、OSM、北米のMicrosoftデータを区別する。Arc・Westと同じ3属性を指定しても既定の種類と判定位置は判明しない。既定維持を優先し、識別可能な既存資料が得られるまでTIN・ライブラリ除外や拡大を行わない。水色棟は既知の地上点4点以上と独立照合点、両側斜視などで地面上の位置を絞れる場合に再検討する。総誤差2 m以内は検討の目安。既定機能の変更は対象外。
+
+### Gable Cと診断専用の入力
+
+Gable Cは main/quality/input-seam/RJSM_B05MainGable と main/survey/placements.json を rjsm-b05-gablec で build する。続いて `uv run python -m "$M.gable_c" "$O/gablec" "$O/xp-gable-b01" "$O/xp-gable-c01"`。CのDSFは試験済みBと同じ。屋根の継ぎ目以外の三角形と画像の差は拒否する。渡すのは handoff のみ。
+
+MSのBow対照は試験済みBのProject.xml、PackageDefinitions、ModelLibを複製し、配置1件だけを除いた独立の比較。ms-bow-control01 の bow_control.py は既存Bのprojectと新規先を引数に実行し、SDK後は同じ引数に verify を追加する。定義・ライブラリ・除外Polygonの差、SDK警告、不要モデル省略時は比較不可。Bと同名のため同時に置かない。
+
+目印は通常出力対象外。自作の2色の平板のみ。引数Wは未使用の作業先。診断用パッケージと計測記録を配布に含めない。
+
+~~~sh
+S="$R/export_trials/base05"
+uv run --with pyproj python -m "$M.marker.build" "$W" "$CIVIL"
+uv run --isolated --no-project --python 3.11 --with bpy==4.5.17 --with 'numpy<2' python "$S/marker/mesh.py" "$W/ms"
+for k in F T; do
+  p="$W/ms/RJSM_DiagnosticOnly_$k/RJSM_DiagnosticOnly_$k.blend"
+  "$BLENDER" -b --factory-startup --python-exit-code 1 "$p" -P tools/inspect_asset.py -- --all-lods --profile-family building --strict-warnings --output "$W-$k.json"
+  "$BLENDER" -b --factory-startup --python-exit-code 1 "$p" -P "$R/export_probe.py"
+done
+uv run python -m "$M.marker.finish" "$W" "$O/ms-markers-only01"
+~~~
+
+[撮影と位置合わせ](export_trials/base05/marker/windows.md)は目印だけで実施し、屋根と地面を混ぜない。独立検査点の残差が小さくても、地形の差や遮蔽が未解決なら追加除外に使わない。
+
+### XP基地追加分の選択と再生成
+
+[統合手順](export_trials/base05/integrate.md)で入力に `airports/RJSM/work/base05/export`、出力に未使用のパスを指定する。Arc Dのみを基本とし、`--gable`、`--east` は個別に保留を解除した際の選択肢。追加分は `Custom Scenery/RJSM_B05_Base` の1件。民間5件の下、Global Airportsの上。民間は別途維持し、個別試験との併用は不可。検査用入力と下位照合処理はZIPの外に分離。下位タイル自体は保存・同梱しない。
+
+ローカルの `integration01/arc/base.zip` は5件（SHA-256 `54daf215e8069bfdec61f6b108f09218363fd21296588101cc4093b6728d4957`）、`full/base.zip` は暫定3棟13件（`23074c13aaa9e84bcc9947f5f8ae42dcc9dba2260316e04f33e51bfc5eadb7b9`）。採用判断前の比較用。灯柱の検査には別の `xp-gable-lamps01` をWindows内のみで使用する。
+
+### 基地追加分の更新候補
+
+- XPは前記の統合コマンドに `--updated --gable --east` を付ける。[手順](export_trials/base05/updated.md)の3棟はArc D、Gable D、East C。xp-integrated02 の base.zip は13件、SHA-256 `e8eccfd449e89be25402ed80c68db08b82ff412134092de143a1e41d5baa82bb`。下位ダンプは現地のみ。Gable D単独の追加4視点は初回引渡しで高さが欠落し、Windowsで上20 m、下5 mを補完。再生成処理を修正したためviews.jsonと一覧は当初と異なる。固定候補は維持。
+- MSは `uv run --with pyproj python -m "$M.ms_pair_prep" "$O" "$fresh" pair` でArc BとWest Bの配置を組む。[統合手順](export_trials/base05/pair.md)の引数は公式変換を終えた各Bのproject。2棟分34ファイルの許可リスト以外を拒否。試験名ms-pair01。目印・水色棟とは排他。
+- 同コマンドの末尾を `blue` とし、別の新規先に[水色棟の除外A](export_trials/base05/blue.md)を作る。ms-blue-a02はシム内の目印原点からローカル(+2.2, −2.1) mを中心とする1 m四方。左右斜視で各3点の基部を結ぶ三角形に全頂点が入る。私用の計測値はwork/base05/export/local-only/fit01。Aの残留・周囲への影響・不明時は中止し拡大しない。
+- [主塔の変換確認](export_trials/base05/tower.md)は `uv run python -m "$M.build" "$O/tower01.json" "$fresh" "$CIVIL" "$BLENDER"`。ms-tower-convert01はready01とmain/tower/marker/placements.jsonを使用。Aを含まず、公式変換を確認するためだけの入力。置換の実機試験は別判断。
+
+### 基地地区の実行用試験ZIP
+
+文書担当の `work/base05/docs/stage.py` で日英README、NOTICE、LICENSE、LICENSING、CC BY-SA本文だけを加える。リポジトリ直下から新規先を指定する。
+
+~~~sh
+R=airports/RJSM
+O=$R/work/base05/export
+M=airports.RJSM.export_trials.base05
+uv run python -m "$M.trial_zip" xp "$O/xp-integrated02/base.zip" "$O/xp-integrated02/base-files.json" "$R/work/base05/docs" "$R/work/release04/final/RJSM-xp.zip" "$O/zip-xp-new"
+uv run python -m "$M.trial_zip" msfs "$MS_RUNTIME" "$MS_VERIFY" "$R/work/base05/docs" "$R/work/release04/final/RJSM-msfs.zip" "$O/zip-ms-new"
+~~~
+
+XPの初回試験用 `zip-xp01/RJSM-base-xp.zip` はSHA-256 `0225c2f3248c5026a6f91da65a5d1ff71d17d7088ed047875d9c9cf9f554d9f0`。元の実行13件と文書6件。導入対象は `Custom Scenery/RJSM_B05_Base` だけ。民間5件の直下、Global Airportsの上に置き、撤去時はこの1件と対応するiniの行だけを外す。
+
+MS_RUNTIME はWindowsで統合試験に使った `project/Packages/rjsm-b05-pair` をフォルダーごとZIP直下に置いたもの。MS_VERIFY は同じビルドの `project/verification.json` をZIP外から渡す。Windows側は撤去前の導入先22件の相対パスとSHAがこのSDK記録に一致したこと、目印・単独・除外のみの各パックと併用していないことを別途記録する。SDK2回一致・警告エラー0・KTX2 8件、2棟に限定した22件の名前と全SHA、layoutのサイズを照合する。不一致の場合は再梱包せず再確認する。Communityには民間の隣へ当該フォルダーのみ追加し、撤去時はこの1件だけ外す。
+
+両形式とも比較結果はcomparison.jsonとfiles.sha256。空展開と一時フォルダーでの民間との併用・撤去を検査する。実機結果、導入済みファイルの照合、復元記録は別に確認する。実行用ZIPに検査ツール・現地ダンプ・計測結果は入れない。
+
+説明書だけを更新する場合は新しい出力先と `--previous "$O/zip-xp01/RJSM-base-xp.zip"` を指定する。新旧ZIPで日英READMEの両方だけが変わった場合に限り出力する。一時フォルダー内で同名と大文字小文字だけ異なる既存フォルダーの両方に対してコピーを拒否し、既存内容に変更がないことも検査する。実際の手動導入では既存フォルダーを退避してから追加する。
+
+文書監査後のXP試験用は `work/base05/export/zip-xp02/RJSM-base-xp.zip`（SHA-256 `8b7a11b507bdad21706990e04b9d5750aa03e988afbffe5eed98d8fce324e351`）。旧zip-xp01を保持し、日英READMEだけを変更。Arc D・Gable D・East Cの構成が変わるときは両言語の収録一覧も見直す。
+
+### 過去の試験作業先に依存しない再構築
+
+[再構築手順](export_trials/base05/rebuild/README.md)と [reconstruct.py](export_trials/base05/reconstruct.py) を参照。XPは単棟の中間ZIPと現地照合結果、MSは旧SDKプロジェクト2件を使わず、選択したモデルのblendとtexturesから組む。文書生成は `scenery/base05_context/packaging` を使用。旧手順は当時の試験を比較するときだけ参照する。
+
+固定入力と制作担当の再生成入力の両方からXPの実行13件とZIP全体が一致した。固定入力から最新文書で作った試験ZIPもzip-xp02と一致。MSは固定入力から公式変換前の24件が一致。再生成モデルではblend自体の2件のみ異なり、その他22件・標準glTFの8個のLODバイナリ・配置とGUID・プロジェクト定義が一致。再生成入力のWindows公式変換・SDKビルド・実機同一性は未確認。
+
+### 統合実機確認後の文書付き試験ZIP
+
+- XPは `work/base05/export/zip-xp03/RJSM-base-xp.zip`、SHA-256 `5a44947eb5638c32523237ae180eac4ee1219a19b8c9a6e9ddeba13656095961`。旧zip-xp02から日英READMEだけ変更。実行13件はxp-integrated02と一致。
+- MSは `work/base05/export/zip-ms02/RJSM-base-msfs.zip`、SHA-256 `703ef2bcd6d7fe9a455d6402124f542649cfa02f28cc93dd95828307b385dc8b`。旧zip-ms01から日英READMEだけ変更。windows-ms-pair01-testedの実機撤去時ZIP（`decad24f27935b7dfe2253f8ca043edb90857f7a4a5764adc2736265df0b680f`）、runtime.sha256、verification.jsonと実行22件が一致。再生成SDK出力に差し替えていない。
+- NASのbase05-zip-xp03とbase05-zip-ms02には各ZIP、全件・実行分のSHA、比較記録、[単独確認手順](export_trials/base05/standalone.md)を分離。今回の実機結果は民間と併用。単独導入は別試験。
+
+#### Arc COMP画像の監査記録
+
+`T_RJSM_B05MAINARC_OPAQUE_COMP.PNG.KTX2`（SHA-256 `ab9fac495fd7c51d9a93c3c8cb011c1b3a65839b61ab5dd0d74f07929a109a05`）で、端末のアカウント名と大文字小文字を区別しない4バイト一致が1件あった。KTX2の形式133、1024角、BC1、11段。ヘッダとメタデータは先頭から584バイト、レベル0はオフセット175368から524288バイト。該当位置367605〜367608（0起算）は圧縮画素内であり、文字列の記録領域にはない。実行ファイルには手を加えず、検査時のみ上記の相対パスかつSHAが一致したファイルの当該4バイトに限定して個人名の照合から外した。全段の境界とサイズ、パス・連絡先は全域、メタデータは通常どおり照合。ファイル末尾1バイト変更、別名、メタデータへの端末パス挿入はすべて拒否を確認。ほかの画像には適用しない。
+
+水色棟Aの旧ms-blue-a02はArcの名前だけを許可する検査で初回ビルド後に停止。導入なし。ms-blue-a03ではプロジェクトと配置を維持し、ビルド前と生成後とも対象名だけ許可。旧Arc・統合の拒否は合成確認。実機は別判断。
+
+### 単独試験後の構成固定（2026-12-31 13:07 JST）
+
+XPはzip-xp03の実行13件、MSはzip-ms02の実行22件を使用する。両方で民間との併用および基地だけの導入・撤去を確認した。XPの民間のみと併用のABBA比較はGate 2 +1.44%、28俯瞰 +1.13%、南 −2.56%。各2起動、交通未固定で旧28俯瞰の低下は再現しなかった。MS水色棟Aは対象が残り終了。主塔、追加除外、目印は実行構成に入れない。[実機条件と限界](scenery/TEST_MATRIX.md)を参照。単独実機確認は文書更新前のZIPで実施した。
+
+最終3点は `work/base05/final/` に保存。`shasum -a 256 -c SHA256SUMS` で全件一致。実行用は各試験ZIPから日英READMEのみ更新。比較記録は `work/base05/export/{final-xp01,final-msfs01}/comparison.json`。
+
+```text
+5744159eca95b99a44886045ff518e595496160e254134cf3cf299eda35fe6bb  RJSM-base-Blender.zip
+bafd06b304dae43bb9c988f625f47e641919349d1dbefe11d13d580b0542af3c  RJSM-base-msfs.zip
+910af384dfc6f81f841489b84901a956da48fd614468dcfe396a5287ad774fb0  RJSM-base-xp.zip
+```
+
+### 2026-12-31 夜間の滑走路28到着（民間併用）
+
+XP03＋民間の初回はGate 2で他機と重なり、駐車保持不成立。再試験は記録支援の障害で一時停止し、空きを確認後に同地点から再開。停止直前にも一時停止があり、連続到着の実績には含めない。操縦・制動支援解除後に駐車ブレーキを300シム秒超保持。既定橋は3回目に自機まで伸び、4回目に退避した。操作回数は当該試験の観察値。
+
+MS02＋民間は初回の記録・制御中断を経て、再試験では操縦支援下で進入からGate 1停止まで847.407秒間中断なし。既定橋の自機への自動接続と退避を両回確認。両シムとも扉との密着と微細なちらつきは未判定。[試験条件と復元記録](scenery/TEST_MATRIX.md)を参照。既存ZIPに変更なし。

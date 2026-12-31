@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<FSData version="9.0">
+  <Polygon version="0.5.0" altitude="0">
+    <Attribute name="UniqueGUID" guid="{359C73E8-06BE-4FB2-ABCB-EC942F7761D0}" type="GUID" value="{D716DD5B-82E7-52C0-BCA3-3DAF9F6EE380}" />
+    <Attribute name="ExcludeDetectedBuildings" guid="{5C1A2387-1F07-47DF-A569-962CF6258E55}" type="UINT8" value="1" />
+    <Attribute name="ExcludeOSMBuildings" guid="{F3C2635D-9F2F-458F-8663-90B3837BED09}" type="UINT8" value="1" />
+    <Attribute name="ExcludeMSBuildings" guid="{F78A3074-8AD5-4B8B-92C4-C1C948BB7AA5}" type="UINT8" value="1" />
+    <Vertex lat="40.698911228" lon="141.370714115" />
+    <Vertex lat="40.698879835" lon="141.371185619" />
+    <Vertex lat="40.699059252" lon="141.371206245" />
+    <Vertex lat="40.699090645" lon="141.370734741" />
+  </Polygon>
+  <SceneryObject lat="40.69898524" lon="141.37096018" alt="0" pitch="0" bank="0" heading="185" altitudeIsAgl="TRUE" imageComplexity="VERY_SPARSE">
+    <LibraryObject name="{9DE4F0A3-85E3-4B75-9427-2889F9950F0F}" scale="1.0" />
+  </SceneryObject>
+  <Polygon version="0.5.0" altitude="0">
+    <Attribute name="UniqueGUID" guid="{359C73E8-06BE-4FB2-ABCB-EC942F7761D0}" type="GUID" value="{4B0F376D-DE7B-5DFA-8E3B-93CAE472FFFE}" />
+    <Attribute name="ExcludeDetectedBuildings" guid="{5C1A2387-1F07-47DF-A569-962CF6258E55}" type="UINT8" value="1" />
+    <Attribute name="ExcludeOSMBuildings" guid="{F3C2635D-9F2F-458F-8663-90B3837BED09}" type="UINT8" value="1" />
+    <Attribute name="ExcludeMSBuildings" guid="{F78A3074-8AD5-4B8B-92C4-C1C948BB7AA5}" type="UINT8" value="1" />
+    <Vertex lat="40.699884404" lon="141.358969408" />
+    <Vertex lat="40.699868708" lon="141.359205159" />
+    <Vertex lat="40.699958416" lon="141.359215473" />
+    <Vertex lat="40.699974113" lon="141.358979721" />
+  </Polygon>
+  <SceneryObject lat="40.69992141" lon="141.35909244" alt="0" pitch="0" bank="0" heading="185" altitudeIsAgl="TRUE" imageComplexity="VERY_SPARSE">
+    <LibraryObject name="{EB3F81F0-5844-472C-A405-A4F118A403AE}" scale="1.0" />
+  </SceneryObject>
+</FSData>

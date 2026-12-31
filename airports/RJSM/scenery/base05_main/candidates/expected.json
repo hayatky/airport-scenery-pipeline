@@ -1,0 +1,122 @@
+{
+  "XP-Arc-D": {
+    "manifest": "b2ac29cd71225c968ea73ea3ec67b1d1032821386713504dea19038c20284199",
+    "10_LOD0": {
+      "mesh": "9f5e1f9401a63125d6c2bf887136b67e66139d2b07cc2de8bb45fcd2bcf8af2d",
+      "uv": "50a43e4b63aaca7a16cb2ae30328f6f49a4d79ef7c1daba51b41f4ccc890f043"
+    },
+    "20_LOD1": {
+      "mesh": "1057015f3dea007536e21f571f3281c5861a6a1734a577acb8746f36899030c2",
+      "uv": "6a0d43f0c63f05df32b5b4788f8a612a2b137d073a930e18945190a90cb7d349"
+    },
+    "30_LOD2": {
+      "mesh": "5ef004ffebfd6af95b3ccd73fdd62d98145cde93a964eddeeec4a961cbb06c35",
+      "uv": "703a4411837d65c46998d789898e7de43a59ae7fbc330f0ed5df237690d14f61"
+    },
+    "40_LOD3": {
+      "mesh": "6175a02445ac989e07563fdac811ebe26f3fa6d65244835967df24cd89c0389c",
+      "uv": "a11d9341c8d1c20a2d7b4f8a221698ede91f218c2e692bb715572c9a53b93fc1"
+    },
+    "T_RJSM_B05MainArc_Opaque_BaseColor.png": "2bce939dc78cbcd4a0503529eb71f8088c211dc322f8cfaf20d6aba0aadf3b42",
+    "T_RJSM_B05MainArc_Opaque_Emissive.png": "d69112264db6c2c1b6f6bc930b7d7cf38c27a4fead1b5000259265c5405c66ef",
+    "T_RJSM_B05MainArc_Opaque_Metallic.png": "6a8b242822aab6d0244c793f3ea37db504cc788d64a5b98e977dbb0cdda8f8b7",
+    "T_RJSM_B05MainArc_Opaque_Normal.png": "cb81adaf396253742fbe6aa93168bd7bacff2d976365e2d2f6bc014947984875",
+    "T_RJSM_B05MainArc_Opaque_Roughness.png": "af85e4a826da41dff94400477932286709e5669106e59bc5409f5015fa31e6ff"
+  },
+  "XP-Gable-D": {
+    "manifest": "421b0469218ca7972238f946c117630c83c06a120625135f13dcd950e04bdae6",
+    "10_LOD0": {
+      "mesh": "fd07ced70fba368a5738a2226c0bca392f721614f41d7b8fa44dd4d4c6891684",
+      "uv": "fa93b3fb7f4dfc215e613bcdae742dacef0d793cc8db88124cf7197f00e22a86"
+    },
+    "20_LOD1": {
+      "mesh": "d4b9cf82af38f72ba76161b0abbae7f298f8ab5b8c606669f7427a380d0f08f5",
+      "uv": "3a8a7b2659803859e63ef044ea0ae0ff92b80188bccde01d207d658a6cd3d1c7"
+    },
+    "30_LOD2": {
+      "mesh": "08960a797996c0a0e6c5cf7f77c7b1b0ac79109d5e22c97690024addcd7c27e1",
+      "uv": "1f65ae2ff05ba2838c21ceabf3a37cc3f229546e43d15b9b6dd37165324f01ac"
+    },
+    "40_LOD3": {
+      "mesh": "ff2de5d4dec64b3d687f8b8af0a1b1dfca8bb2c6aa09dcc11c85a3bae3c7d335",
+      "uv": "e66d97dbc1a538eb087bef1194911d1627f79517cd991c307c3a0a33044310ae"
+    },
+    "T_RJSM_B05MainGable_Opaque_BaseColor.png": "6b510bde16acfe812361d40561a9055eb5fa64dd59962b1ba2acac25290955bb",
+    "T_RJSM_B05MainGable_Opaque_Emissive.png": "d69112264db6c2c1b6f6bc930b7d7cf38c27a4fead1b5000259265c5405c66ef",
+    "T_RJSM_B05MainGable_Opaque_Metallic.png": "6a8b242822aab6d0244c793f3ea37db504cc788d64a5b98e977dbb0cdda8f8b7",
+    "T_RJSM_B05MainGable_Opaque_Normal.png": "cb81adaf396253742fbe6aa93168bd7bacff2d976365e2d2f6bc014947984875",
+    "T_RJSM_B05MainGable_Opaque_Roughness.png": "af85e4a826da41dff94400477932286709e5669106e59bc5409f5015fa31e6ff"
+  },
+  "XP-East-C": {
+    "manifest": "ccc0021c1aa93e79b07ccb2949287407c61cab51b463c3fa388abac9fee2d584",
+    "10_LOD0": {
+      "mesh": "2218313cc507d188b5609b5f9e7fab98fc420b357c665689e4a6a4dd7bc9448b",
+      "uv": "799925459c52b8e07cf82c67f544459970aa431b26a7e5f699c3a0974523a0fb"
+    },
+    "20_LOD1": {
+      "mesh": "c35db8465c8d5dcf4ff067b3977126ab14f346be44944d104cf3c3cf0fdf6c2f",
+      "uv": "d2a87f4540ae7e9d8b45ce981449fd4f832f3e85dc62e566675f43a47fc56b04"
+    },
+    "30_LOD2": {
+      "mesh": "68a622c318fadd2899afb984505e81f6775044ebd8d830c8160c370fa8dcf8e6",
+      "uv": "55cc229bdc0b715b2f09b99dd02fd703852e7df37978f8d7d478c0c19849d650"
+    },
+    "40_LOD3": {
+      "mesh": "2c2fc1b8943aebb65d08ffb7ab71509df5c454a7c352d594601535aee6725f2f",
+      "uv": "738aa204e3da3d41b9325b64775c6d567aa04bb3ae1c35e47bf469093ffd1f96"
+    },
+    "T_RJSM_B05MainEast_Opaque_BaseColor.png": "ddb2b93ee262f51906a96f7651a2a5c390c361b05fa7ff99b6ed97ba0e15303f",
+    "T_RJSM_B05MainEast_Opaque_Emissive.png": "d69112264db6c2c1b6f6bc930b7d7cf38c27a4fead1b5000259265c5405c66ef",
+    "T_RJSM_B05MainEast_Opaque_Metallic.png": "6a8b242822aab6d0244c793f3ea37db504cc788d64a5b98e977dbb0cdda8f8b7",
+    "T_RJSM_B05MainEast_Opaque_Normal.png": "cb81adaf396253742fbe6aa93168bd7bacff2d976365e2d2f6bc014947984875",
+    "T_RJSM_B05MainEast_Opaque_Roughness.png": "af85e4a826da41dff94400477932286709e5669106e59bc5409f5015fa31e6ff"
+  },
+  "MS-Arc-B": {
+    "manifest": "b2ac29cd71225c968ea73ea3ec67b1d1032821386713504dea19038c20284199",
+    "10_LOD0": {
+      "mesh": "ea01fea85490cc1c3f5173f1d51ec0e53e7c88041b536622b737f4dacf18b7d1",
+      "uv": "beaed38c07357fd7b955d2968a6adb5c8502ae16d7e355c0ab7888718df47cf7"
+    },
+    "20_LOD1": {
+      "mesh": "17a867b32b0b23e677f5d98f86d40967a280df380404d1fad2770640d600fe93",
+      "uv": "1176b52fd7b0dbed3fa955b5d54e00ca2d6cc81b97f599e7d10f0abc6e6fc7a1"
+    },
+    "30_LOD2": {
+      "mesh": "38760670369980af457c28f4dfaf6a1ce4c0f87fd16667b38e272c2b695fa77e",
+      "uv": "6ba07453184b47d944b8a386ec15e7307ef4fa7150e81aabd9e17c0d301a683b"
+    },
+    "40_LOD3": {
+      "mesh": "6175a02445ac989e07563fdac811ebe26f3fa6d65244835967df24cd89c0389c",
+      "uv": "a11d9341c8d1c20a2d7b4f8a221698ede91f218c2e692bb715572c9a53b93fc1"
+    },
+    "T_RJSM_B05MainArc_Opaque_BaseColor.png": "2bce939dc78cbcd4a0503529eb71f8088c211dc322f8cfaf20d6aba0aadf3b42",
+    "T_RJSM_B05MainArc_Opaque_Emissive.png": "d69112264db6c2c1b6f6bc930b7d7cf38c27a4fead1b5000259265c5405c66ef",
+    "T_RJSM_B05MainArc_Opaque_Metallic.png": "6a8b242822aab6d0244c793f3ea37db504cc788d64a5b98e977dbb0cdda8f8b7",
+    "T_RJSM_B05MainArc_Opaque_Normal.png": "cb81adaf396253742fbe6aa93168bd7bacff2d976365e2d2f6bc014947984875",
+    "T_RJSM_B05MainArc_Opaque_Roughness.png": "af85e4a826da41dff94400477932286709e5669106e59bc5409f5015fa31e6ff"
+  },
+  "MS-Tower": {
+    "manifest": "205bfafb09d94be0a51430f87bf26ff530de556ec4670b1b1c9680d0a247ef14",
+    "10_LOD0": {
+      "mesh": "625e6057ae9565fea10e2ce5362fa8060002cab2166958570ef94cb74d5d4f60",
+      "uv": "8e23385981c39bc10f32cb9a8f2a1debbf3823d74b38433cd5ac5c6e13c8ec04"
+    },
+    "20_LOD1": {
+      "mesh": "37fa6a313bbec0cec8df841102bda4c1a165283b4a06e774069358dff5ba11bd",
+      "uv": "379d17d6fae0d0c792a232b4f1a1e0a6a512a1def449c85e780c94249ce4f6b1"
+    },
+    "30_LOD2": {
+      "mesh": "555e9c9274c5830d47519312d8a552de1054003def380ae924c3ebc630dac1b5",
+      "uv": "29f69012b8cc9b589a4eeea9305fce432ef9713ec27b56a005081f055536e992"
+    },
+    "40_LOD3": {
+      "mesh": "9beb2abef53e0775951622b2cfdaaa678c1af945fb3551b081838ce60a7a2060",
+      "uv": "6952e02cb0139c3e8a3d97fab3115b05708adc9e5b42edbcefd33a8c830bb2a3"
+    },
+    "T_RJSM_B05MainTower_Opaque_BaseColor.png": "60637dec64be0288c8a4881c07a14efc79f92fc369d6f4084d79c4fb0b2cb52b",
+    "T_RJSM_B05MainTower_Opaque_Emissive.png": "d69112264db6c2c1b6f6bc930b7d7cf38c27a4fead1b5000259265c5405c66ef",
+    "T_RJSM_B05MainTower_Opaque_Metallic.png": "6a8b242822aab6d0244c793f3ea37db504cc788d64a5b98e977dbb0cdda8f8b7",
+    "T_RJSM_B05MainTower_Opaque_Normal.png": "cb81adaf396253742fbe6aa93168bd7bacff2d976365e2d2f6bc014947984875",
+    "T_RJSM_B05MainTower_Opaque_Roughness.png": "910d7fade6b22487a7195374e443ecc525de9166a88df3b790f5dbe6109890de"
+  }
+}

@@ -20,6 +20,12 @@ GitHub Releases を含む自作の Blender モデル、画像、映像、文書�
 
 [参考資料](airports/ROMY/references/SOURCES.md)の写真、地図、フォント、商標、各 SDK など第三者の権利は許諾対象外です。個々の資料や製品の利用条件をご確認ください。事実や数値そのものに新たな権利を主張しません。
 
+## 三沢飛行場（RJSM）v0.6.0
+
+[民航地区の出典](airports/RJSM/release04/docs/NOTICE.md)と[基地地区の出典](airports/RJSM/scenery/base05_context/packaging/NOTICE.md)に、国土地理院の航空写真などを参考にした範囲と加工内容を記載しています。写真、地図タイル、標高格子、フォント本体は同梱していません。案内表示には [Noto Sans JP](airports/RJSM/release04/docs/OFL-NotoSansJP.txt) を使用しています。
+
+X-Plane 12 では、既定の建物などと重なる部分を調べて除外範囲を設定しました。両地区とも自作のオーバーレイを使用し、Global Airports の空港定義や配置行は収録していません。両シムとも既定の滑走路や駐機位置、搭乗橋を利用します。自作のモデル、テクスチャ、文書、創作性のある配置データには CC BY-SA 4.0 を適用します。各 ZIP の `NOTICE.md` に表示例があります。
+
 ## 宮古空港 ROMY — MSFS 2024（v0.4.0 以降） / Third-party data since v0.4.0
 
 宮古空港の既定の誘導路点・接続関係・駐機場・名称情報を Microsoft Flight Simulator 2024 の SimConnect で取得し、3基の搭乗橋に合わせて駐機位置と進入経路を変更しました。既定の接続関係や灯火設定等を引き継いだ経路網が、SDK でコンパイルした `placement.bgl` に含まれます。取得時の JSON、既定の BGL、SDK 本体は同梱していません。

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Report terminal glTF per-primitive POSITION totals and check local index bounds."""
+"""Report facility glTF per-primitive POSITION totals and check local index bounds."""
 
 import argparse
 import json
@@ -83,11 +83,16 @@ def inspect(path):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("folder", type=Path)
+    cli.add_argument(
+        "--asset",
+        default="RJSM_Terminal",
+        help="Filename prefix before _LOD (default: RJSM_Terminal)",
+    )
     args = cli.parse_args()
     print(
         json.dumps(
             [
-                dict(lod=i, **inspect(args.folder / f"RJSM_Terminal_LOD{i}.gltf"))
+                dict(lod=i, **inspect(args.folder / f"{args.asset}_LOD{i}.gltf"))
                 for i in range(4)
             ],
             indent=2,

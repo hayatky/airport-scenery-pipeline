@@ -2,14 +2,27 @@
 
 **日本語** | [English](README.en.md)
 
-**X-Plane 12** と **Microsoft Flight Simulator 2024** 向けに、Blender で編集できる空港シーナリーを制作する手順と成果を公開しています。どちらの空港も、2つのシミュレーターで昼夜の表示を確認しました。実際の航法には使用できません。
+**X-Plane 12** と **Microsoft Flight Simulator 2024** 向けに、Blender で編集できる空港シーナリーを制作する手順と成果を公開しています。3空港とも両シミュレーターで昼夜の表示を確認しました。実際の航法には使用できません。
 
 | 空港 | 制作・検証した内容 | ダウンロード |
 | --- | --- | --- |
+| [三沢飛行場（RJSM / MSJ）](airports/RJSM/README.md) | 民航地区の旅客棟と車寄せ、任意で追加できる基地側の建物外観 | [両シム用 ZIP・Blender ソース v0.6.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.6.0) |
 | [のと里山空港（RJNW / NTQ）](airports/RJNW/README.md) | 4番搭乗口の連絡通路と待合室を改修し、夜間照明を調整 | [シミュレーター用 ZIP v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender ソース・映像・楽曲 v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) |
 | [宮古空港（ROMY / MMY）](#宮古空港の導入方法) | 旅客棟のアーチとガラス面、窓越しに見える待合室を改修 | [両シム用 ZIP v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender ソース v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
 
-**[v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0)** では両空港のシミュレーター用 ZIP 4点を配布します。両シムで旅客棟の昼夜の表示を確認しました。以下の搭乗橋の操作試験と編集用 Blender ファイルは過去のリリースのものです。
+## 三沢飛行場（RJSM）
+
+[導入方法と動作確認の範囲](airports/RJSM/README.md)をご覧ください。旅客棟を追加するには、お使いのシミュレーター用の **Civil** を選びます。南側の建物も追加する場合は **Base** を別に導入します。滑走路や搭乗橋には既定の設備を使います。
+
+| X-Plane 12 | Microsoft Flight Simulator 2024 |
+| --- | --- |
+| ![エプロンから見た三沢空港の旅客棟 — X-Plane 12](docs/images/v0.6.0/RJSM-XP12-terminal-apron-day.jpg) | ![エプロンから見た三沢空港の旅客棟 — MSFS 2024](docs/images/v0.6.0/RJSM-MSFS2024-terminal-west-day.jpg) |
+
+X-Plane の夜間到着試験では、Gate 2 の既定搭乗橋が3回目の操作で伸びました。MSFS の写真は西側の舗装を更新した West02 です。
+
+## 宮古と能登の更新内容
+
+**[v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0)** では宮古と能登のシミュレーター用 ZIP 4点を配布します。両シムで旅客棟の昼夜の表示を確認しました。以下の搭乗橋の操作試験と編集用 Blender ファイルは過去のリリースのものです。
 
 | X-Plane 12 | 更新前 | v0.5.0 |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Rebuild the v0.6.0 terminal apron details and hangar joints in Blender."""
+"""Rebuild the terminal apron details and hangar joints in Blender."""
 
 import hashlib
 import shutil
@@ -260,13 +260,21 @@ def save(out):
     bpy.ops.wm.save_as_mainfile(filepath=str(out), relative_remap=False, compress=True)
 
 
-def main(src, dest):
+MSFS_LINK = "675e787c42b6d50f9866aff5b3382622e94bdce6b40085110455fbcb326f1b02"
+
+
+def main(src, dest, fixed_link=False):
     sim = src.parent.name
     key = (sim, src.name)
     asset = "RJSM_Terminal" if src.name == "Terminal" else src.name
     model = src / (asset + ".blend")
     digest = hashlib.sha256(model.read_bytes()).hexdigest()
-    if not __debug__ or key not in SOURCES or digest not in SOURCES[key]:
+    ms_terminal = key == ("MSFS", "Terminal")
+    if fixed_link and not ms_terminal:
+        raise ValueError("--fixed-link requires MSFS/Terminal")
+    fixed_link = fixed_link or (ms_terminal and digest == MSFS_LINK)
+    allowed = (SOURCES[key][1], MSFS_LINK) if fixed_link else SOURCES.get(key, ())
+    if not __debug__ or digest not in allowed:
         raise ValueError(f"Unexpected source {key} {digest}")
     version = (5, 3, 1) if key == ("XPlane", "Terminal") else (4, 5, 17)
     if bpy.app.version != version:
@@ -283,7 +291,11 @@ def main(src, dest):
         if p.parent != src / "textures" or p.suffix != ".png":
             raise ValueError(p)
         shutil.copyfile(p, images / p.name)
-    if src.name == "Terminal":
+    if fixed_link:
+        from fixed_link import generate
+
+        generate()
+    elif src.name == "Terminal":
         for level in range(3):
             if not refresh:
                 terminal_shell(level)
@@ -294,4 +306,7 @@ def main(src, dest):
 
 
 if __name__ == "__main__":
-    main(*(Path(p).resolve() for p in sys.argv[-2:]))
+    main(
+        *(Path(p).resolve() for p in sys.argv[-2:]),
+        fixed_link="--fixed-link" in sys.argv[1:-2],
+    )

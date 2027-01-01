@@ -6,17 +6,17 @@
 
 | 空港 | 制作・検証した内容 | ダウンロード |
 | --- | --- | --- |
-| [三沢飛行場（RJSM / MSJ）](airports/RJSM/README.md) | 民航地区の旅客棟と車寄せ、任意で追加できる基地側の建物外観 | [両シム用 ZIP・Blender ソース v0.6.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.6.0) |
+| [三沢飛行場（RJSM / MSJ）](airports/RJSM/README.md) | 民航地区の旅客棟と車寄せ、任意で追加できる基地側の建物外観 | [現行6点のダウンロード](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.6.1) |
 | [のと里山空港（RJNW / NTQ）](airports/RJNW/README.md) | 4番搭乗口の連絡通路と待合室を改修し、夜間照明を調整 | [シミュレーター用 ZIP v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender ソース・映像・楽曲 v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) |
 | [宮古空港（ROMY / MMY）](#宮古空港の導入方法) | 旅客棟のアーチとガラス面、窓越しに見える待合室を改修 | [両シム用 ZIP v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender ソース v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
 
 ## 三沢飛行場（RJSM）
 
-[導入方法と動作確認の範囲](airports/RJSM/README.md)をご覧ください。旅客棟を追加するには、お使いのシミュレーター用の **Civil** を選びます。南側の建物も追加する場合は **Base** を別に導入します。滑走路や搭乗橋には既定の設備を使います。
+[導入方法と動作確認の範囲](airports/RJSM/README.md)をご覧ください。旅客棟を追加するには、お使いのシミュレーター用の **Civil** を選びます。南側の建物も追加する場合は **Base** を別に導入します。MSFS 民航 v0.6.1 は Gate 1 の固定通路に外装を追加します。可動橋は既定のままで、歩行機能はありません。更新時は旧民航フォルダーを Community の外へ移し、新しいものだけを入れてください。X-Plane と基地地区は v0.6.0 のままです。
 
 | X-Plane 12 | Microsoft Flight Simulator 2024 |
 | --- | --- |
-| ![エプロンから見た三沢空港の旅客棟 — X-Plane 12](docs/images/v0.6.0/RJSM-XP12-terminal-apron-day.jpg) | ![エプロンから見た三沢空港の旅客棟 — MSFS 2024](docs/images/v0.6.0/RJSM-MSFS2024-terminal-west-day.jpg) |
+| ![エプロンから見た三沢空港の旅客棟 — X-Plane 12](docs/images/v0.6.0/RJSM-XP12-terminal-apron-day.jpg) | ![エプロンから見た三沢空港の旅客棟 — MSFS 2024](docs/images/v0.6.1/RJSM-MSFS2024-terminal-west-day.jpg) |
 
 X-Plane の夜間到着試験では、Gate 2 の既定搭乗橋が3回目の操作で伸びました。MSFS の写真は西側の舗装を更新した West02 です。
 

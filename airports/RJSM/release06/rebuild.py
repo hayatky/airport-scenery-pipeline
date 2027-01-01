@@ -16,7 +16,7 @@ from targets.xplane12.scaffold import scaffold  # noqa: E402
 from tools.pack_textures import pack  # noqa: E402
 
 
-def rebuild(source, output, blender):
+def rebuild(source, output, blender, fixed_link=False):
     if output.exists() or output.is_relative_to(source):
         raise ValueError("Choose a new output outside the source directory")
     asset = {"Terminal": "terminal", "RJSM_B05MainArc": "base05_main/MainArc"}[
@@ -49,7 +49,14 @@ def rebuild(source, output, blender):
             command = [*native, *([model] if load else []), "-P", script, "--", *args]
         subprocess.run(command, cwd=ROOT, check=True)
 
-    run(HERE / "model.py", source, output, version45=not xp or asset != "terminal")
+    options = ["--fixed-link"] if fixed_link else []
+    run(
+        HERE / "model.py",
+        *options,
+        source,
+        output,
+        version45=not xp or asset != "terminal",
+    )
     if not xp and asset == "terminal":
         run(AIRPORT / "scenery/terminal/lounge_reload.py", output, version45=True)
     else:
@@ -90,5 +97,10 @@ if __name__ == "__main__":
         default="blender",
         help="Blender 5.3.1 executable on PATH or absolute path",
     )
+    parser.add_argument(
+        "--fixed-link",
+        action="store_true",
+        help="Add the v0.6.1 exterior to a v0.6.0 MSFS/Terminal model",
+    )
     args = parser.parse_args()
-    rebuild(args.source.resolve(), args.output.resolve(), args.blender)
+    rebuild(args.source.resolve(), args.output.resolve(), args.blender, args.fixed_link)

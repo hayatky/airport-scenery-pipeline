@@ -6,17 +6,17 @@ This project documents how we build editable Blender assets and test airport sce
 
 | Airport | What we tested | Downloads |
 | --- | --- | --- |
-| [Misawa (RJSM / MSJ)](airports/RJSM/README.md) | Civil terminal and curbside area, with optional base buildings | [Simulator packages and Blender sources v0.6.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.6.0) |
+| [Misawa (RJSM / MSJ)](airports/RJSM/README.md) | Civil terminal and curbside area, with optional base buildings | [All six current downloads](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.6.1) |
 | [Noto Satoyama (RJNW / NTQ)](airports/RJNW/README.en.md) | Reworked the Gate 4 corridor, waiting area and night lighting | [Simulator ZIPs v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender sources, film and music v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) |
 | [Miyako (ROMY / MMY)](#miyako-installation) | Rebuilt the terminal arches, glass frontage and waiting area | [Simulator ZIPs v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender sources v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
 
 ## Misawa (RJSM)
 
-Choose **Civil** for your simulator to add the terminal. Install **Base** separately for selected buildings on the south side. Runways and jetways use the default airport. See the [installation instructions and test limits](airports/RJSM/README.md) and the English README in each ZIP.
+Choose **Civil** for your simulator to add the terminal. Install **Base** separately for selected buildings on the south side. MSFS Civil v0.6.1 adds a non-walkable shell over the fixed passage at Gate 1. The default moving jetway is unchanged. Move the old Civil folder out of Community before installing the new one. X-Plane and Base packages stay at v0.6.0. See the [installation instructions and test limits](airports/RJSM/README.md) and the English README in each ZIP.
 
 | X-Plane 12 | Microsoft Flight Simulator 2024 |
 | --- | --- |
-| ![Misawa terminal from the apron — X-Plane 12](docs/images/v0.6.0/RJSM-XP12-terminal-apron-day.jpg) | ![Misawa terminal from the apron — MSFS 2024](docs/images/v0.6.0/RJSM-MSFS2024-terminal-west-day.jpg) |
+| ![Misawa terminal from the apron — X-Plane 12](docs/images/v0.6.0/RJSM-XP12-terminal-apron-day.jpg) | ![Misawa terminal from the apron — MSFS 2024](docs/images/v0.6.1/RJSM-MSFS2024-terminal-west-day.jpg) |
 
 In the X-Plane night arrival test, the default jetway at Gate 2 extended on the third request. The MSFS photo shows the updated West02 pavement.
 

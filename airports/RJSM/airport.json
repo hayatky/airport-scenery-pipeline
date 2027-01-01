@@ -1,14 +1,16 @@
 {
   "icao": "RJSM",
   "name": "三沢飛行場",
-  "release": "v0.6.0",
+  "release": "v0.6.1",
   "assets": {
     "scenery/RJSM_Misawa_Base_Blender_v0.6.0.zip": "0731f27d754f77c8b4212c5e7991ea3ce0e5ca69fbbd186bceb2967af8e4b5b3",
     "scenery/RJSM_Misawa_Base_MSFS2024_v0.6.0.zip": "b0bdfbda437412336f283a56d65fb1fe26675f0c92783eaacb15af555c7e31f5",
     "scenery/RJSM_Misawa_Base_XPlane12_v0.6.0.zip": "24bfe21064fd91cc03f71b394ae5233d31cc46724c3f509f200f5ca29e9bde04",
     "scenery/RJSM_Misawa_Civil_Blender_v0.6.0.zip": "ca55af5e34ea721fa1aa3bf977a66ad19f18cff83322132983069203a27dabf5",
     "scenery/RJSM_Misawa_Civil_MSFS2024_v0.6.0.zip": "de75bfef538609f4fabd585b09315321eadbde362c95901b74fc84acb7aa958d",
-    "scenery/RJSM_Misawa_Civil_XPlane12_v0.6.0.zip": "5452bb6d836b884f28ff98765ff3ad8c4b33f22dcd8c158375dbee8623f1b04b"
+    "scenery/RJSM_Misawa_Civil_XPlane12_v0.6.0.zip": "5452bb6d836b884f28ff98765ff3ad8c4b33f22dcd8c158375dbee8623f1b04b",
+    "scenery/RJSM_Misawa_Civil_MSFS2024_v0.6.1.zip": "991a3611990e964bea5d8937507ca79a5026cd981f001c81284ab4fd44b4385d",
+    "scenery/RJSM_Misawa_Civil_Blender_v0.6.1.zip": "61bb27e0fb961bf2454ce049622e304913eed616c62f5c585df96d45ebba76b7"
   },
   "lat": 40.703055556,
   "lon": 141.368333333,
@@ -21,7 +23,9 @@
     "scenery/RJSM_Misawa_Base_XPlane12_v0.6.0.zip": "v0.6.0",
     "scenery/RJSM_Misawa_Civil_Blender_v0.6.0.zip": "v0.6.0",
     "scenery/RJSM_Misawa_Civil_MSFS2024_v0.6.0.zip": "v0.6.0",
-    "scenery/RJSM_Misawa_Civil_XPlane12_v0.6.0.zip": "v0.6.0"
+    "scenery/RJSM_Misawa_Civil_XPlane12_v0.6.0.zip": "v0.6.0",
+    "scenery/RJSM_Misawa_Civil_MSFS2024_v0.6.1.zip": "v0.6.1",
+    "scenery/RJSM_Misawa_Civil_Blender_v0.6.1.zip": "v0.6.1"
   },
   "sim_verification": {
     "xplane12": {
@@ -33,8 +37,8 @@
     "msfs2024": {
       "status": "verified",
       "verified_in_sim": true,
-      "verified_release": "v0.6.0",
-      "scope": "2027年1月1日、MSFS 2024 1.9.37.0。民航West02と基地base01を併用。Visual02との昼夜の舗装比較で西壁際と庇下の青い面が解消。低い視点で舗装端の短い黒い縁、駐車場端の車列の伸びは残る。昼の滑走路28への進入、着陸、Gate 1駐機と既定橋の自動接続、退避、再接続、再退避はVisual02とbase01で確認。West02でも昼に操縦支援で滑走路28に着陸し、Gate 1で既定橋の自動接続と退避を確認。駐機直前の操縦席からも西壁脇の青い面が解消したことを3組の画像で確認。民航144件と基地22件は各試験ZIPと実行用の相対パス・SHA-256が全件一致。内部バージョンは両方0.1.0。再梱包後の再試験なし。"
+      "verified_release": "v0.6.1",
+      "scope": "2027年1月1日、MSFS 2024 1.9.37.0。民航 v0.6.1 と基地 v0.6.0 の実行用ファイルは実機で併用した民航144件・基地22件と全相対パス・SHA-256が一致。再梱包後の再試験なし。Gate 1 の固定通路に歩行機能のない外装を追加。AI機接続時の約35〜280 mと交通設定変更・再読み込み後の空き状態で外観を確認。同じ起動中にBBJ 737-8で滑走路28からGate 1へ到着した1回で自動接続し、同じ位置で退避と再接続を2回確認。別起動での反復到着や扉の密着は未確認。支点下の暗い継ぎ目、夜間の暗さが残る。v0.6.0で確認した低い視点での舗装外周の黒い縁と車列の伸びは今回の修正対象外。"
     }
   }
 }

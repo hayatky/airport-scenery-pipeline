@@ -1,7 +1,7 @@
 {
   "icao": "RJSM",
   "name": "三沢飛行場",
-  "release": "v0.6.1",
+  "release": "v0.7.0",
   "assets": {
     "scenery/RJSM_Misawa_Base_Blender_v0.6.0.zip": "0731f27d754f77c8b4212c5e7991ea3ce0e5ca69fbbd186bceb2967af8e4b5b3",
     "scenery/RJSM_Misawa_Base_MSFS2024_v0.6.0.zip": "b0bdfbda437412336f283a56d65fb1fe26675f0c92783eaacb15af555c7e31f5",
@@ -10,7 +10,10 @@
     "scenery/RJSM_Misawa_Civil_MSFS2024_v0.6.0.zip": "de75bfef538609f4fabd585b09315321eadbde362c95901b74fc84acb7aa958d",
     "scenery/RJSM_Misawa_Civil_XPlane12_v0.6.0.zip": "5452bb6d836b884f28ff98765ff3ad8c4b33f22dcd8c158375dbee8623f1b04b",
     "scenery/RJSM_Misawa_Civil_MSFS2024_v0.6.1.zip": "991a3611990e964bea5d8937507ca79a5026cd981f001c81284ab4fd44b4385d",
-    "scenery/RJSM_Misawa_Civil_Blender_v0.6.1.zip": "61bb27e0fb961bf2454ce049622e304913eed616c62f5c585df96d45ebba76b7"
+    "scenery/RJSM_Misawa_Civil_Blender_v0.6.1.zip": "61bb27e0fb961bf2454ce049622e304913eed616c62f5c585df96d45ebba76b7",
+    "scenery/RJSM_Misawa_Base_XPlane12_v0.7.0.zip": "914788eb778207e0211203d1d64f97c66d2d542d5d2151a82990ed915fe06b1f",
+    "scenery/RJSM_Misawa_Base_MSFS2024_v0.7.0.zip": "6c8ffcd4c6096dfcf2e8ae3ebba7f6ca1be073ca62fcf5f6bdfa61d0803f993c",
+    "scenery/RJSM_Misawa_Base_Blender_v0.7.0.zip": "8b72163b94ffa441ca560e255e51d8f9b08ab48f4772e165232a308bf376900a"
   },
   "lat": 40.703055556,
   "lon": 141.368333333,
@@ -25,20 +28,23 @@
     "scenery/RJSM_Misawa_Civil_MSFS2024_v0.6.0.zip": "v0.6.0",
     "scenery/RJSM_Misawa_Civil_XPlane12_v0.6.0.zip": "v0.6.0",
     "scenery/RJSM_Misawa_Civil_MSFS2024_v0.6.1.zip": "v0.6.1",
-    "scenery/RJSM_Misawa_Civil_Blender_v0.6.1.zip": "v0.6.1"
+    "scenery/RJSM_Misawa_Civil_Blender_v0.6.1.zip": "v0.6.1",
+    "scenery/RJSM_Misawa_Base_XPlane12_v0.7.0.zip": "v0.7.0",
+    "scenery/RJSM_Misawa_Base_MSFS2024_v0.7.0.zip": "v0.7.0",
+    "scenery/RJSM_Misawa_Base_Blender_v0.7.0.zip": "v0.7.0"
   },
   "sim_verification": {
     "xplane12": {
       "status": "verified",
       "verified_in_sim": true,
-      "verified_release": "v0.6.0",
-      "scope": "2027年1月1日、民航 Visual02 と基地 base01 の併用で外観を確認。X-Plane 12.4.4-r2。民航31件・基地13件。昼夜・薄暮の外観を比較し、9経路の位置・姿勢入力が一致。旅客棟東壁の同経路で昼夜・新旧各420フレーム（計1,680）を比較。屋根直下の83,200画素のうち緑成分が昼68未満・夜20未満の画素を数え、隣接フレーム間の画素数の差の絶対値が2万画素を超えた組は各419組中、昼57→0、夜19→0。出現と消失を別々に数えるため、ちらつきの回数は示さない。短い継ぎ目と低い屋根の暗色部分は残る。試験用ZIPと実行ファイルの全相対パス・SHA-256が一致。再梱包後の再試験なし。夜間、操縦支援でB737-800が滑走路28に着陸。Gate 2手前で空きを確認し、一時停止なしで駐機。既定橋は最初の2回は動かず、3回目に左前扉へ伸び、4回目で退避。"
+      "verified_release": "v0.7.0",
+      "scope": "2027年1月1日、X-Plane 12で民航 v0.6.0 と基地 v0.7.0 を併用。基地41件と民航31件の実行用ファイルを相対パスとSHA-256で照合。既存3棟に北13棟と南4棟を追加。追加17棟を各2方向から、昼8画角、薄暮4画角、移動映像3本で確認。既定棟と交差した付属棟1棟を追加対象から外し、既定棟が残ることを確認。見た範囲で新たな明瞭な重複、浮き沈み、ちらつき、周囲の建物や樹木のまとまった消失なし。個々の樹木の一致は未確認。再梱包後の実機再試験、離着陸と搭乗橋の再試験は実施していません。"
     },
     "msfs2024": {
       "status": "verified",
       "verified_in_sim": true,
-      "verified_release": "v0.6.1",
-      "scope": "2027年1月1日、MSFS 2024 1.9.37.0。民航 v0.6.1 と基地 v0.6.0 の実行用ファイルは実機で併用した民航144件・基地22件と全相対パス・SHA-256が一致。再梱包後の再試験なし。Gate 1 の固定通路に歩行機能のない外装を追加。AI機接続時の約35〜280 mと交通設定変更・再読み込み後の空き状態で外観を確認。同じ起動中にBBJ 737-8で滑走路28からGate 1へ到着した1回で自動接続し、同じ位置で退避と再接続を2回確認。別起動での反復到着や扉の密着は未確認。支点下の暗い継ぎ目、夜間の暗さが残る。v0.6.0で確認した低い視点での舗装外周の黒い縁と車列の伸びは今回の修正対象外。"
+      "verified_release": "v0.7.0",
+      "scope": "2027年1月1日、MSFS 2024 PCで民航 v0.6.1 と基地 v0.7.0 を併用。基地78件と民航144件の実行用ファイルを相対パスとSHA-256で照合。基地の内部バージョンは0.1.0のまま。既存2棟に北24棟と南6棟を追加し、32棟を各2方向から確認。北の既定棟と灯柱を保ち、南の黒い屋根と新棟の重なりを解消。主塔は7画角で旧棟の残存や基礎の浮き、隣棟との干渉なし。昼の移動映像3本で目視した範囲では大きなちらつきや建物の消失なし。薄暮と夜も確認。主塔の窓は自発光しません。LOD切替距離の計測、再梱包後の実機再試験、離着陸と搭乗橋の再試験は実施していません。"
     }
   }
 }

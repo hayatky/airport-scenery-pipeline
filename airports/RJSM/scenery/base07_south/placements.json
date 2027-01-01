@@ -1,0 +1,194 @@
+[
+  {
+    "id": "RJSM_B07SBow",
+    "origin_enu_m": [
+      314,
+      -461,
+      0
+    ],
+    "heading_deg": 5,
+    "footprint_local_xy_m": [
+      [
+        -29,
+        -27
+      ],
+      [
+        29,
+        -27
+      ],
+      [
+        29,
+        27
+      ],
+      [
+        -29,
+        27
+      ]
+    ],
+    "enabled": [
+      "XPlane",
+      "MSFS"
+    ],
+    "source": "Approximate exterior massing for simulation. Placement, dimensions and facade detail inferred."
+  },
+  {
+    "id": "RJSM_B07SBow",
+    "origin_enu_m": [
+      579,
+      -482,
+      0
+    ],
+    "heading_deg": 5,
+    "footprint_local_xy_m": [
+      [
+        -29,
+        -27
+      ],
+      [
+        29,
+        -27
+      ],
+      [
+        29,
+        27
+      ],
+      [
+        -29,
+        27
+      ]
+    ],
+    "enabled": [
+      "XPlane",
+      "MSFS"
+    ],
+    "source": "Approximate exterior massing for simulation. Placement, dimensions and facade detail inferred."
+  },
+  {
+    "id": "RJSM_B07SShed",
+    "origin_enu_m": [
+      392,
+      -467,
+      0
+    ],
+    "heading_deg": 5,
+    "footprint_local_xy_m": [
+      [
+        -34,
+        -22
+      ],
+      [
+        34,
+        -22
+      ],
+      [
+        34,
+        22
+      ],
+      [
+        -34,
+        22
+      ]
+    ],
+    "enabled": [
+      "XPlane",
+      "MSFS"
+    ],
+    "source": "Approximate exterior massing for simulation. Placement, dimensions and facade detail inferred."
+  },
+  {
+    "id": "RJSM_B07SShed",
+    "origin_enu_m": [
+      -14,
+      -430,
+      0
+    ],
+    "heading_deg": 5,
+    "footprint_local_xy_m": [
+      [
+        -34,
+        -22
+      ],
+      [
+        34,
+        -22
+      ],
+      [
+        34,
+        22
+      ],
+      [
+        -34,
+        22
+      ]
+    ],
+    "enabled": [
+      "XPlane",
+      "MSFS"
+    ],
+    "source": "Approximate exterior massing for simulation. Placement, dimensions and facade detail inferred."
+  },
+  {
+    "id": "RJSM_B07SRow",
+    "origin_enu_m": [
+      -510,
+      -925,
+      0
+    ],
+    "heading_deg": 5,
+    "footprint_local_xy_m": [
+      [
+        -44,
+        -9
+      ],
+      [
+        44,
+        -9
+      ],
+      [
+        44,
+        9
+      ],
+      [
+        -44,
+        9
+      ]
+    ],
+    "enabled": [
+      "XPlane",
+      "MSFS"
+    ],
+    "source": "Approximate exterior massing for simulation. Placement, dimensions and facade detail inferred."
+  },
+  {
+    "id": "RJSM_B07SRow",
+    "origin_enu_m": [
+      503,
+      -536,
+      0
+    ],
+    "heading_deg": 5,
+    "footprint_local_xy_m": [
+      [
+        -44,
+        -9
+      ],
+      [
+        44,
+        -9
+      ],
+      [
+        44,
+        9
+      ],
+      [
+        -44,
+        9
+      ]
+    ],
+    "enabled": [
+      "XPlane",
+      "MSFS"
+    ],
+    "source": "Approximate exterior massing for simulation. Placement, dimensions and facade detail inferred."
+  }
+]

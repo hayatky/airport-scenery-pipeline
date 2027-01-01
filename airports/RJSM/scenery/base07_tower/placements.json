@@ -1,0 +1,33 @@
+[
+  {
+    "id": "RJSM_B07SMainTower",
+    "origin_enu_m": [
+      35.8343,
+      -411.2761,
+      0
+    ],
+    "heading_deg": 5,
+    "footprint_local_xy_m": [
+      [
+        -3.305,
+        -3.305
+      ],
+      [
+        3.305,
+        -3.305
+      ],
+      [
+        3.305,
+        3.305
+      ],
+      [
+        -3.305,
+        3.305
+      ]
+    ],
+    "source": "Approximate MSFS visual reference. Requires isolated verification of stock building removal. Footprint is the plinth only, upper radius 5.51 m.",
+    "enabled": [
+      "MSFS"
+    ]
+  }
+]

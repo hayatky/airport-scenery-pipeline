@@ -1,26 +1,67 @@
 # RJSM 三沢飛行場（MSJ）
 
-三沢空港の旅客ターミナルと車寄せを追加します。南側の基地地区は、公開資料から外観を推定した建物だけを別パックにしました。滑走路、駐機位置、搭乗橋の可動部、地形には各シミュレーターの既定データを使います。非公式のシミュレーション用データです。実際の航法には使用できません。
+三沢空港の旅客ターミナルと車寄せを追加します。基地地区は、公開資料から外観を推定した建物だけを別パックにしました。滑走路、駐機位置、搭乗橋の可動部、地形には各シミュレーターの既定データを使います。非公式のシミュレーション用データです。実際の航法には使用できません。
 
 ## ダウンロード
 
-**MSFS 民航 v0.6.1** では、Gate 1 の旅客棟と搭乗橋の円筒支点の間に隙間が見えることがあったため、固定通路に中空の外装を追加しました。歩行機能はありません。今回の更新は MSFS 民航と民航 Blender の2点です。X-Plane と基地地区の4点は v0.6.0 を引き続き使います。
+**Base v0.7.0** では、北側に半円筒形の屋根が並び、南側では格納庫ごとに扉や屋根の違いが見えます。更新するのは基地地区の3点です。Base は単独でも Civil と併用しても使えます。民航地区を入れ直す必要はありません。
 
-まず、お使いのシミュレーターの **Civil（民航地区）** を選んでください。**Base（基地地区）** は単独でも併用でも使えます。各 ZIP に日本語と英語の説明書があります。
-
-| 用途 | 民航地区 | 基地地区（任意） |
+| 用途 | 民航地区（Civil） | 基地地区（Base、任意） |
 | --- | --- | --- |
-| X-Plane 12 | [Civil · XPlane12 v0.6.0](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.0/RJSM_Misawa_Civil_XPlane12_v0.6.0.zip) | [Base · XPlane12 v0.6.0](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.0/RJSM_Misawa_Base_XPlane12_v0.6.0.zip) |
-| MSFS 2024（PC） | [Civil · MSFS2024 v0.6.1](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.1/RJSM_Misawa_Civil_MSFS2024_v0.6.1.zip) | [Base · MSFS2024 v0.6.0](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.0/RJSM_Misawa_Base_MSFS2024_v0.6.0.zip) |
-| Blender 編集用 | [Civil · Blender v0.6.1](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.1/RJSM_Misawa_Civil_Blender_v0.6.1.zip) | [Base · Blender v0.6.0](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.0/RJSM_Misawa_Base_Blender_v0.6.0.zip) |
+| X-Plane 12 | [Civil v0.6.0 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.0/RJSM_Misawa_Civil_XPlane12_v0.6.0.zip) | [Base v0.7.0 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.7.0/RJSM_Misawa_Base_XPlane12_v0.7.0.zip) |
+| MSFS 2024 (PC) | [Civil v0.6.1 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.1/RJSM_Misawa_Civil_MSFS2024_v0.6.1.zip) | [Base v0.7.0 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.7.0/RJSM_Misawa_Base_MSFS2024_v0.7.0.zip) |
+| Blender | [Civil v0.6.1 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.1/RJSM_Misawa_Civil_Blender_v0.6.1.zip) | [Base v0.7.0 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.7.0/RJSM_Misawa_Base_Blender_v0.7.0.zip) |
 
-[v0.6.1](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.6.1) · [v0.6.0 の全6点](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.6.0) · [旧2点を含む全8点の SHA-256](airport.json) · [施設別の仕様と検査結果](scenery/README.md)
+[v0.6.1](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.6.1) · [v0.6.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.6.0) · [旧5点を含む全11点の SHA-256](airport.json) · [施設別の仕様と検査結果](scenery/README.md)
+
+## 基地地区の更新
+
+| シミュレーター | 新規（北＋南） | 従来 | 計 | モデルの種類（新規＋従来） |
+| --- | ---: | ---: | ---: | ---: |
+| X-Plane 12 | 17棟（13＋4） | 3棟 | **20棟** | 10種（7＋3） |
+| MSFS 2024 | 30棟（24＋6） | 2棟 | **32棟** | 9種（7＋2） |
+
+棟数は配置数です。同じモデルを複数の場所で使います。再現したのは基地の一部です。対象外の建物、滑走路、誘導路、駐機位置、地形は既定のままです。屋根の形や色、寸法、位置には推定を含みます。
+
+### X-Plane 12 の比較
+
+北側の5棟と南側の格納庫を、更新前後で同じ画角から撮影しました。
+
+| X-Plane 12 · Base v0.6.0 | X-Plane 12 · Base v0.7.0 |
+| --- | --- |
+| ![X-Plane 12 · 北側の格納庫 · 更新前](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-XP12-north-before.jpg) | ![X-Plane 12 · 北側の格納庫 · 更新後](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-XP12-north-after.jpg) |
+| ![X-Plane 12 · 南側の格納庫 · 更新前](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-XP12-south-before.jpg) | ![X-Plane 12 · 南側の格納庫 · 更新後](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-XP12-south-after.jpg) |
+
+X-Plane 12 では Civil v0.6.0 と併用し、追加17棟を各2方向から確認しました。昼8画角、薄暮4画角、移動映像3本の範囲で、明らかな重なり、浮き沈み、ちらつき、周辺の建物や樹木のまとまった欠落は見られませんでした。北側の大きな平屋根と南側の白い塔は既定のままです。X-Plane 12 の深夜の照明は未確認です。
+
+### MSFS 2024 の比較
+
+上段は北側の曲面屋根、下段は南側の格納庫です。各組を同じ画角で撮影しました。起動ごとに航空機や車両の位置、影に違いがあります。
+
+| MSFS 2024 · Base v0.6.0 | MSFS 2024 · Base v0.7.0 |
+| --- | --- |
+| ![MSFS 2024 · 北側の曲面屋根 · 更新前](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-MSFS2024-north-before.jpg) | ![MSFS 2024 · 北側の曲面屋根 · 更新後](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-MSFS2024-north-after.jpg) |
+| ![MSFS 2024 · 南側の格納庫 · 更新前](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-MSFS2024-south-before.jpg) | ![MSFS 2024 · 南側の格納庫 · 更新後](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-MSFS2024-south-after.jpg) |
+
+主塔の近景は、主塔を追加する直前の試験構成と比較しました。中央の水色の建物が主塔に替わり、右手前の格納庫と奥の建物は残っています。
+
+| MSFS 2024 · 主塔追加前（試験時） | MSFS 2024 · Base v0.7.0 |
+| --- | --- |
+| ![MSFS 2024 · 主塔 · 更新前](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-MSFS2024-tower-before.jpg) | ![MSFS 2024 · 主塔 · 更新後](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-MSFS2024-tower-after.jpg) |
+
+MSFS 2024 では Civil v0.6.1 と併用し、昼に全32棟を各2方向から確認しました。北側では既定の建物と灯柱、南側では黒い平屋根と両脇の駐車帯を残しました。主塔は7画角で確認し、既定の水色棟との重なりや基礎の浮きは見られませんでした。北側・南側・主塔の移動映像3本を目視した範囲で、大きなちらつきや建物全体の欠落は見られませんでした。
+
+薄暮（現地18時10分頃）と夜（21時頃）にも各7画角を確認しました。夜の主塔は周囲の明かりで輪郭が見えます。窓に自発光はありません。
+
+今回の試験は外観が対象です。すべての距離での表示、樹木一本ごとの一致は未確認です。過去の着陸や搭乗橋の操作試験は基地 v0.6.0 以前の記録です。
+
+**出典と再生成手順**　[北側](scenery/base07_north/README.md) · [南側](scenery/base07_south/README.md) · [主塔](scenery/base07_tower/README.md) · [両シムへの書き出し](export_trials/base07/README.md)
 
 編集用の ZIP から旅客棟と曲面屋根の格納庫を書き出すには、[再生成手順](release06/README.md)をご覧ください。空港全体の配置や配布 ZIP の作成は対象外です。
 
 [Gate 1 の固定通路を再生成する手順](release06/FIXED_LINK.md) · [MSFS 旅客棟西側の舗装を再生成する手順](release06/WEST02.md)
 
-## 三沢飛行場の昼と薄暮
+## v0.6.0・v0.6.1 公開時の昼と薄暮
 
 上から順に、昼の旅客棟、薄暮の旅客棟、昼の車寄せ、薄暮の基地地区と滑走路です。MSFS の上2枚は民航 v0.6.1 と基地 v0.6.0 の併用時に撮影しました。ほかの6枚は v0.6.0 公開時の写真です。MSFS の車寄せは西側舗装の更新後、基地全景は更新前に撮影しました。
 
@@ -37,7 +78,7 @@
 
 ### X-Plane 12
 
-民航地区には旅客棟、事務所棟、白線、バス停の標柱と上屋が含まれます。基地地区には MainArc、MainGable、MainEast の3棟が入っています。
+民航地区には旅客棟、事務所棟、白線、バス停の標柱と上屋が含まれます。基地地区の更新時は旧 `RJSM_B05_Base` を Custom Scenery の外に移し、新しいフォルダーを1つだけ置きます。旧3棟も含むため、上書きや併用は避けてください。
 
 ZIP の `Custom Scenery` 内のフォルダーをそのまま X-Plane の `Custom Scenery` 直下にコピーします。`scenery_packs.ini` をバックアップし、導入した分の行を次の順序で `SCENERY_PACK *GLOBAL_AIRPORTS*` の直前に置きます。すでにある行は移動します。名前に `Test` が付く3件も民航地区の一部です。基地地区を使わない場合は最後の1行を省きます。
 
@@ -52,12 +93,11 @@ SCENERY_PACK Custom Scenery/RJSM_B05_Base/
 
 ### Microsoft Flight Simulator 2024
 
-民航地区には旅客棟、車寄せ、第1・第2駐車場、従業員用駐車場、作業区画、灯柱9基が含まれます。基地地区は MainArc と ContextWest の2棟です。
+民航地区には旅客棟、車寄せ、第1・第2駐車場、従業員用駐車場、作業区画、灯柱9基が含まれます。基地地区は `rjsm-b05-pair` です。
 
-1. MSFS を終了し、ZIP を Community の外に展開します。
-2. v0.6.0 の民航フォルダー `rjsm-b48-native-m06-g07` を Community の外へ退避します。リンク経由で読み込んでいる場合も旧パッケージを無効にしてください。フォルダー名が同じでも上書きや結合は避けてください。既定空港と任意の基地地区 `rjsm-b05-pair` はそのまま使えます。
-3. 使用中の Community 直下に `rjsm-b48-native-m06-g07` を1つだけ置き、その直下に manifest.json と layout.json があることを確認します。内部バージョンは `0.1.0` です。
-4. RJSM Gate 1 で、旅客棟から円筒支点までの通路と可動橋の位置、建物や橋の重複を確認します。元に戻すときは MSFS を終了し、新しい民航フォルダーを外してから退避した旧フォルダーを戻します。
+1. MSFS を終了し、ZIP を Community の外に展開します。既定空港は有効にしておきます。
+2. 旧基地フォルダーを Community の外へ退避し、リンク経由の旧パックも無効にします。新しい `rjsm-b05-pair` を Community 直下に1つだけ置きます。結合や上書きは避けてください。MSFS の基地パッケージは内部バージョン（`package_version`）を `0.1.0` のまま維持しています。更新時は ZIP 名の `v0.7.0` を確認してください。
+3. 民航地区を使う場合は `rjsm-b48-native-m06-g07` を隣に置きます。民航 v0.6.1 を導入済みならそのまま使います。各フォルダー直下に manifest.json と layout.json があることを確認します。
 
 旧バージョンとフォルダー名も内部バージョンも同じです。取得した ZIP の名前と SHA-256 で区別してください。
 
@@ -66,6 +106,8 @@ SCENERY_PACK Custom Scenery/RJSM_B05_Base/
 昼の RJSM で建物の重複や隣棟の欠落を確認します。撤去する場合はシミュレーターを終了し、対象パックのフォルダーと、X-Plane では対応する設定行だけを外します。Blender 用 ZIP は編集専用です。新しい空フォルダーに構成を保って展開し、作業用コピーを開いてください。
 
 ## MSFS 民航 v0.6.1 の実機試験
+
+Gate 1 の固定通路に中空の外装を追加しました。既定の可動橋を使い、歩行機能はありません。
 
 2027年1月1日、PC の MSFS 2024 1.9.37.0 で MSFS 民航 v0.6.1 と基地 v0.6.0 の配布物と同じ実行用ファイルを併用して試験しました。AI機の接続時と、交通設定を変更してフライトを再読み込みした後の空き状態で、外装が旅客棟から支点まで続くことを確認しました。AI機への接続時に約35〜280 mから確認した範囲では、外装だけが消える現象は見られませんでした。
 

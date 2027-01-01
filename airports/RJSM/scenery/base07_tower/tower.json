@@ -1,0 +1,38 @@
+{
+  "asset": "RJSM_B07SMainTower",
+  "guid": "121e869c-d9ba-5e07-bf90-708b0b9d1362",
+  "package": "rjsm-misawa",
+  "creator": "RJSM",
+  "profile": "building",
+  "min_size": [
+    32,
+    14,
+    4,
+    0
+  ],
+  "materials": {
+    "Opaque": "T_RJSM_B07SMainTower_Opaque"
+  },
+  "lod_materials": [
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ],
+    [
+      "Opaque"
+    ]
+  ],
+  "verified_in_sim": false,
+  "msfs_night_emissive_scale": 4,
+  "placement": {
+    "lat": 40.699351971,
+    "lon": 141.368757326,
+    "heading": 5,
+    "approximate": true
+  }
+}

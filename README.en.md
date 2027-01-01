@@ -6,13 +6,33 @@ This project documents how we build editable Blender assets and test airport sce
 
 | Airport | What we tested | Downloads |
 | --- | --- | --- |
-| [Misawa (RJSM / MSJ)](airports/RJSM/README.md) | Civil terminal and curbside area, with optional base buildings | [All six current downloads](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.6.1) |
+| [Misawa (RJSM / MSJ)](airports/RJSM/README.md) | Civil terminal and curbside area, with optional base buildings | [All six current downloads](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.7.0) |
 | [Noto Satoyama (RJNW / NTQ)](airports/RJNW/README.en.md) | Reworked the Gate 4 corridor, waiting area and night lighting | [Simulator ZIPs v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender sources, film and music v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) |
 | [Miyako (ROMY / MMY)](#miyako-installation) | Rebuilt the terminal arches, glass frontage and waiting area | [Simulator ZIPs v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender sources v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
 
 ## Misawa (RJSM)
 
-Choose **Civil** for your simulator to add the terminal. Install **Base** separately for selected buildings on the south side. MSFS Civil v0.6.1 adds a non-walkable shell over the fixed passage at Gate 1. The default moving jetway is unchanged. Move the old Civil folder out of Community before installing the new one. X-Plane and Base packages stay at v0.6.0. See the [installation instructions and test limits](airports/RJSM/README.md) and the English README in each ZIP.
+**Base v0.7.0** adds rows of curved roofs in the north and hangars in the south. X-Plane 12 uses 10 models for 20 buildings (17 new, 3 retained). MSFS 2024 uses 9 models for 32 buildings, including a new tower (30 new buildings, 2 retained). Other buildings and airport operations still use the default scenery.
+
+Exit the simulator and move the old Base folder out of Custom Scenery (`RJSM_B05_Base`) or Community (`rjsm-b05-pair`) before installing its replacement. The MSFS Base package still reports version `0.1.0` internally. Check the ZIP filename for `v0.7.0`. Keep your current Civil package for the terminal. See the [installation and test notes](airports/RJSM/README.md) and the English instructions in each ZIP.
+
+| Platform | Civil | Base (optional) |
+| --- | --- | --- |
+| X-Plane 12 | [Civil v0.6.0 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.0/RJSM_Misawa_Civil_XPlane12_v0.6.0.zip) | [Base v0.7.0 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.7.0/RJSM_Misawa_Base_XPlane12_v0.7.0.zip) |
+| MSFS 2024 (PC) | [Civil v0.6.1 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.1/RJSM_Misawa_Civil_MSFS2024_v0.6.1.zip) | [Base v0.7.0 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.7.0/RJSM_Misawa_Base_MSFS2024_v0.7.0.zip) |
+| Blender | [Civil v0.6.1 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.1/RJSM_Misawa_Civil_Blender_v0.6.1.zip) | [Base v0.7.0 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.7.0/RJSM_Misawa_Base_Blender_v0.7.0.zip) |
+
+[All 11 files and SHA-256 hashes, including five earlier downloads](airports/RJSM/airport.json)
+
+| X-Plane 12 · Base v0.6.0 | X-Plane 12 · Base v0.7.0 |
+| --- | --- |
+| ![X-Plane 12 · Northern shelters · before](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-XP12-north-before.jpg) | ![X-Plane 12 · Northern shelters · after](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-XP12-north-after.jpg) |
+
+| MSFS 2024 · Base v0.6.0 | MSFS 2024 · Base v0.7.0 |
+| --- | --- |
+| ![MSFS 2024 · Southern hangars · before](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-MSFS2024-south-before.jpg) | ![MSFS 2024 · Southern hangars · after](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-MSFS2024-south-after.jpg) |
+
+The terminal photos below show the earlier Civil releases.
 
 | X-Plane 12 | Microsoft Flight Simulator 2024 |
 | --- | --- |

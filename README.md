@@ -6,13 +6,33 @@
 
 | 空港 | 制作・検証した内容 | ダウンロード |
 | --- | --- | --- |
-| [三沢飛行場（RJSM / MSJ）](airports/RJSM/README.md) | 民航地区の旅客棟と車寄せ、任意で追加できる基地側の建物外観 | [現行6点のダウンロード](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.6.1) |
+| [三沢飛行場（RJSM / MSJ）](airports/RJSM/README.md) | 民航地区の旅客棟と車寄せ、任意で追加できる基地側の建物外観 | [現行6点のダウンロード](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.7.0) |
 | [のと里山空港（RJNW / NTQ）](airports/RJNW/README.md) | 4番搭乗口の連絡通路と待合室を改修し、夜間照明を調整 | [シミュレーター用 ZIP v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender ソース・映像・楽曲 v0.3.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.3.0) |
 | [宮古空港（ROMY / MMY）](#宮古空港の導入方法) | 旅客棟のアーチとガラス面、窓越しに見える待合室を改修 | [両シム用 ZIP v0.5.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.5.0) · [Blender ソース v0.2.0](https://github.com/hayatky/airport-scenery-pipeline/releases/tag/v0.2.0) |
 
 ## 三沢飛行場（RJSM）
 
-[導入方法と動作確認の範囲](airports/RJSM/README.md)をご覧ください。旅客棟を追加するには、お使いのシミュレーター用の **Civil** を選びます。南側の建物も追加する場合は **Base** を別に導入します。MSFS 民航 v0.6.1 は Gate 1 の固定通路に外装を追加します。可動橋は既定のままで、歩行機能はありません。更新時は旧民航フォルダーを Community の外へ移し、新しいものだけを入れてください。X-Plane と基地地区は v0.6.0 のままです。
+**Base v0.7.0** で北側に曲面屋根が並び、南側には格納庫が増えます。X-Plane 12 は新規17棟と従来3棟の計20棟（10種）。MSFS 2024 は主塔を含む新規30棟と従来2棟の計32棟（9種）です。対象外の建物や滑走路は既定のままです。
+
+シミュレーターを終了し、旧基地フォルダーを Custom Scenery（`RJSM_B05_Base`）または Community（`rjsm-b05-pair`）の外へ移してから置き換えます。MSFS の基地パッケージは内部バージョン（`package_version`）を `0.1.0` のまま維持しています。更新時は ZIP 名の `v0.7.0` を確認してください。旅客棟用の Civil は継続して使えます。[導入方法と確認範囲](airports/RJSM/README.md)をご覧ください。
+
+| 用途 | 民航地区（Civil） | 基地地区（Base、任意） |
+| --- | --- | --- |
+| X-Plane 12 | [Civil v0.6.0 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.0/RJSM_Misawa_Civil_XPlane12_v0.6.0.zip) | [Base v0.7.0 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.7.0/RJSM_Misawa_Base_XPlane12_v0.7.0.zip) |
+| MSFS 2024 (PC) | [Civil v0.6.1 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.1/RJSM_Misawa_Civil_MSFS2024_v0.6.1.zip) | [Base v0.7.0 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.7.0/RJSM_Misawa_Base_MSFS2024_v0.7.0.zip) |
+| Blender | [Civil v0.6.1 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.6.1/RJSM_Misawa_Civil_Blender_v0.6.1.zip) | [Base v0.7.0 · ZIP](https://github.com/hayatky/airport-scenery-pipeline/releases/download/v0.7.0/RJSM_Misawa_Base_Blender_v0.7.0.zip) |
+
+[旧5点を含む全11点の SHA-256](airports/RJSM/airport.json)
+
+| X-Plane 12 · Base v0.6.0 | X-Plane 12 · Base v0.7.0 |
+| --- | --- |
+| ![X-Plane 12 · 北側の格納庫 · 更新前](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-XP12-north-before.jpg) | ![X-Plane 12 · 北側の格納庫 · 更新後](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-XP12-north-after.jpg) |
+
+| MSFS 2024 · Base v0.6.0 | MSFS 2024 · Base v0.7.0 |
+| --- | --- |
+| ![MSFS 2024 · 南側の格納庫 · 更新前](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-MSFS2024-south-before.jpg) | ![MSFS 2024 · 南側の格納庫 · 更新後](https://raw.githubusercontent.com/hayatky/airport-scenery-pipeline/v0.7.0/docs/images/v0.7.0/RJSM-MSFS2024-south-after.jpg) |
+
+以下は民航地区の公開時に撮影した旅客棟です。
 
 | X-Plane 12 | Microsoft Flight Simulator 2024 |
 | --- | --- |
